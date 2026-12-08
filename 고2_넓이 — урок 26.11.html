@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>넓이 — урок</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif:ital,wght@0,400;1,400;1,600&family=Unbounded:wght@500;700&display=swap">
+<style>
+/* Layout: одна колонка-тетрадь: словарь → разминка → кривая и ось → парабола → две кривые → лаборатория → обратная функция → рецепт → учебник → сборник → шпаргалка. */
+:root{
+  --bg:#f6f7f9;
+  --paper:#ffffff;
+  --ink:#1c2230;
+  --muted:#5b6475;
+  --line:#dfe3ea;
+  --blue:#2457c5;      /* плюс: над осью, f сверху */
+  --blue-soft:#e8eefb;
+  --coral:#d9483b;     /* минус: под осью, g сверху */
+  --coral-soft:#fbeceb;
+  --green:#1f8a5b;     /* пример, ответ */
+  --green-soft:#e6f4ec;
+  --amber:#a86a00;     /* аналогия */
+  --amber-soft:#fbf2e0;
+  --violet:#7346c2;    
+  --violet-soft:#f0eafb;
+  --grid:#eef0f4;
+  --f-display:"Unbounded","Golos Text","Noto Sans KR",sans-serif;
+  --f-body:"Golos Text","Noto Sans KR",system-ui,sans-serif;
+  --f-kr:"Noto Sans KR","Golos Text",sans-serif;
+  --f-math:"Noto Serif","Times New Roman",serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12151c;--paper:#1a1f29;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2c3342;
+  --blue:#7ea2ff;--blue-soft:#1f2a45;--coral:#ff8a7d;--coral-soft:#3a2224;
+  --green:#5fd39b;--green-soft:#173126;--amber:#f0b54a;--amber-soft:#33291a;
+  --violet:#b99bff;--violet-soft:#2a2240;--grid:#222836;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12151c;--paper:#1a1f29;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2c3342;
+  --blue:#7ea2ff;--blue-soft:#1f2a45;--coral:#ff8a7d;--coral-soft:#3a2224;
+  --green:#5fd39b;--green-soft:#173126;--amber:#f0b54a;--amber-soft:#33291a;
+  --violet:#b99bff;--violet-soft:#2a2240;--grid:#222836;
+  color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.65;padding-block:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:820px;margin:0 auto;padding-block:40px 80px;display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{text-wrap:balance;margin:0}
+h1{font-family:var(--f-display);font-weight:700;font-size:clamp(26px,5.6vw,42px);line-height:1.15;letter-spacing:-.01em}
+h2{font-family:var(--f-display);font-weight:600;font-size:clamp(21px,4vw,27px);line-height:1.25}
+h3{font-size:19px;font-weight:600;margin-top:8px}
+p{margin:0}
+section{display:flex;flex-direction:column;gap:18px}
+.kr{font-family:var(--f-kr);font-weight:500}
+.lead{font-size:19px;color:var(--muted);max-width:62ch}
+.m{font-family:var(--f-math);font-style:italic;white-space:nowrap}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .15em;line-height:1.25;font-style:italic;font-family:var(--f-math)}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .25em}
+.frac>span:last-child{padding:0 .25em}
+.sec-num{font-family:var(--f-display);color:var(--blue);font-size:15px;font-weight:700}
+.head{display:flex;flex-direction:column;gap:6px}
+.pos{color:var(--blue);font-weight:600}
+.neg{color:var(--coral);font-weight:600}
+.acc{color:var(--violet);font-weight:600}
+.zero{color:var(--green);font-weight:600}
+
+header{display:flex;flex-direction:column;gap:14px}
+.crumb{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--paper);border:1px solid var(--line);color:var(--muted)}
+
+.vocab{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.term{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.term .k{font-family:var(--f-kr);font-weight:700;font-size:17px}
+.term .r{color:var(--blue);font-weight:600;font-size:15px}
+.term .n{color:var(--muted);font-size:14px;line-height:1.45}
+
+.box{border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.theorem{background:var(--paper);border:2px solid var(--blue)}
+.theorem .tk{font-family:var(--f-kr);font-size:17px;line-height:1.85}
+.theorem .tr{border-top:1px dashed var(--line);padding-top:10px}
+.label{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.theorem .label{color:var(--blue)}
+.analogy{background:var(--amber-soft)}
+.analogy .label{color:var(--amber)}
+.warn{background:var(--coral-soft)}
+.warn .label{color:var(--coral)}
+.note{background:var(--blue-soft)}
+.note .label{color:var(--blue)}
+.ex{background:var(--paper);border:1px solid var(--line)}
+.ex .label{color:var(--green)}
+.steps{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:6px}
+.steps li::marker{color:var(--muted);font-weight:600}
+ul.plain{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+.calc{font-family:var(--f-math);background:var(--bg);border-radius:8px;padding:10px 14px;display:flex;flex-direction:column;gap:4px;overflow-x:auto}
+.calc .ok{color:var(--green);font-style:normal;font-family:var(--f-body);font-size:15px}
+
+/* цепочка 위치 → 속도 → 가속도 */
+.chain{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px}
+.chain .node{flex:1 1 150px;border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;align-items:center;text-align:center;min-width:0}
+.chain .node .k{font-family:var(--f-kr);font-weight:700}
+.chain .node .r{font-size:14px}
+.chain .n1{background:var(--grid)}
+.chain .n2{background:var(--blue-soft);color:var(--ink)}
+.chain .n3{background:var(--violet-soft)}
+.chain .arrow{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;color:var(--muted);flex:0 0 auto;padding:0 4px;text-align:center}
+.chain .arrow b{font-size:22px;color:var(--coral);line-height:1}
+
+.cond{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.cond>div{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.cond .n{font-family:var(--f-display);font-size:13px}
+
+figure{margin:0;display:flex;flex-direction:column;gap:8px;min-width:0}
+figcaption{font-size:14px;color:var(--muted)}
+figure svg{width:100%;height:auto;display:block}
+.fig-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;align-items:start}
+svg text{font-family:var(--f-math);font-style:italic}
+
+.lab{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.lab svg{width:100%;height:auto;display:block;touch-action:none}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.controls label{font-weight:600}
+input[type=range]{flex:1 1 240px;accent-color:var(--green);min-width:0}
+button{font:inherit;font-size:15px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--blue)}
+button[aria-pressed="true"]{background:var(--blue);color:var(--paper);border-color:var(--blue)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.readout>div{border-radius:10px;padding:10px 12px;font-size:15px;display:flex;flex-direction:column;gap:2px;background:var(--bg);border:1px solid var(--line)}
+.readout b{font-family:var(--f-math);font-size:20px;font-weight:400;font-variant-numeric:tabular-nums}
+.status{border-radius:10px;padding:10px 14px;font-weight:600;border:1px solid var(--line);background:var(--bg)}
+.status.st-pos{background:var(--blue-soft);border-color:var(--blue);color:var(--blue)}
+.status.st-neg{background:var(--coral-soft);border-color:var(--coral);color:var(--coral)}
+.status.st-hit{background:var(--green-soft);border-color:var(--green);color:var(--green)}
+.status.st-trap{background:var(--amber-soft);border-color:var(--amber);color:var(--amber)}
+
+.prob{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.prob-top{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.pnum{font-family:var(--f-display);font-weight:700;color:var(--blue);font-size:22px}
+.lvl{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--bg);color:var(--muted);font-family:var(--f-kr)}
+.src{font-size:12px;color:var(--muted);font-family:var(--f-kr)}
+.tag{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--green-soft);color:var(--green);font-weight:600}
+.tag.hint{background:var(--amber-soft);color:var(--amber)}
+.opts{display:flex;flex-wrap:wrap;gap:6px 22px;font-family:var(--f-math)}
+.pk{font-size:16px;line-height:1.85}
+details{border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;font-weight:600;color:var(--blue)}
+details[open] summary{margin-bottom:10px}
+details+details{border-top:none;padding-top:0}
+details>div,details>p,details>figure{margin-bottom:8px}
+.answer{display:inline-block;background:var(--green-soft);color:var(--green);font-weight:700;padding:2px 10px;border-radius:6px}
+.type-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hint-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.hint-grid .prob{padding:14px 16px;gap:8px}
+.hint-grid .pnum{font-size:18px}
+
+.tbl-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:520px;background:var(--paper);border-radius:10px;overflow:hidden}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:15px}
+th{background:var(--blue-soft);font-weight:600}
+footer{color:var(--muted);font-size:14px}
+@media (max-width:480px){.hint-grid{grid-template-columns:1fr}.chain .arrow{flex-basis:100%;flex-direction:row;gap:6px}.chain .arrow b{transform:rotate(90deg)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* знак определённого интеграла с пределами справа: ∫ₐᵇ */
+.dint{display:inline-flex;align-items:center;vertical-align:middle;font-family:var(--f-math);font-style:italic;white-space:nowrap;margin:0 .05em}
+.dint .s{font-size:1.5em;line-height:1}
+.lim{display:inline-flex;flex-direction:column;justify-content:space-between;font-size:.62em;line-height:1.05;height:2.35em;margin-left:.08em;font-family:var(--f-math);font-style:italic;white-space:nowrap}
+.lim span:last-child{margin-left:-.45em}
+.bl{display:inline-flex;align-items:center;vertical-align:middle;font-family:var(--f-math)}
+.bl .s{font-size:1.45em;line-height:1;font-style:normal}
+
+.sol{display:flex;flex-direction:column;gap:14px}
+.st{border-left:3px solid var(--green);padding:2px 0 2px 14px;min-width:0}
+.st>*+*{margin-top:6px}
+.st>.calc,.st>p{margin-bottom:0}
+.st>b{color:var(--green)}
+.why{font-size:15px;color:var(--muted);line-height:1.55}
+.use{font-size:15px;border-top:1px dashed var(--amber);padding-top:10px;line-height:1.55}
+.calc>span{white-space:nowrap}
+.calc .frac{font-size:.92em}
+.cond .n{font-weight:700;letter-spacing:.04em}
+figure svg{max-width:560px;margin:0 auto}
+.fig-row figure svg{max-width:340px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="crumb">
+    <span class="chip kr">미적분1</span>
+    <span class="chip kr">III 적분 › 2 정적분의 활용</span>
+    <span class="chip"><span class="kr">개념+문제</span> (учебник), стр. 176–177</span>
+    <span class="chip"><span class="kr">문제집</span> (<span class="kr">단원별 유형학습</span>), стр. 175–189</span>
+  </div>
+  <h1><span class="kr">넓이</span><br>Площадь через интеграл</h1>
+  <p class="lead">Определённый интеграл считает площадь <strong>со знаком</strong>: что выше оси, идёт с плюсом, что ниже, с минусом. Настоящая площадь минусов не знает. Сегодня учимся превращать интеграл в честную площадь: между кривой и осью, между двумя кривыми и рядом с обратной функцией.</p>
+</header>
+
+<!-- ===== 0 словарь ===== -->
+<section id="vocab">
+  <div class="head">
+    <span class="sec-num">0 · <span class="kr">단어장</span></span>
+    <h2>Словарик: корейские слова из учебника</h2>
+  </div>
+  <p>Все слова взяты со стр. 176 и из задач 667–671. На контрольной условие будет на корейском, поэтому читай их именно так.</p>
+  <div class="vocab">
+    <div class="term"><span class="k">넓이</span><span class="r">площадь</span><span class="n">넓이를 구하시오 = найдите площадь</span></div>
+    <div class="term"><span class="k">둘러싸인 도형 (부분)</span><span class="r">фигура (часть), ограниченная…</span><span class="n">A와 B로 둘러싸인 = зажатая между A и B</span></div>
+    <div class="term"><span class="k">곡선</span><span class="r">кривая</span><span class="n">곡선 <span class="m">y = f(x)</span></span></div>
+    <div class="term"><span class="k">직선</span><span class="r">прямая</span><span class="n">두 직선 <span class="m">x = a, x = b</span> = две вертикальные прямые</span></div>
+    <div class="term"><span class="k">x축 · y축</span><span class="r">ось x · ось y</span><span class="n">x축 это прямая <span class="m">y = 0</span>, y축 это прямая <span class="m">x = 0</span></span></div>
+    <div class="term"><span class="k">사이</span><span class="r">между</span><span class="n">곡선과 x축 사이 = между кривой и осью x</span></div>
+    <div class="term"><span class="k">닫힌구간</span><span class="r">отрезок [a, b]</span><span class="n">концы входят</span></div>
+    <div class="term"><span class="k">연속</span><span class="r">непрерывна</span><span class="n">график без разрывов; у многочлена всегда так</span></div>
+    <div class="term"><span class="k">절댓값</span><span class="r">модуль</span><span class="n"><span class="m">|−3| = 3</span>: убирает минус</span></div>
+    <div class="term"><span class="k">양의 값 · 음의 값</span><span class="r">положительное · отрицательное значение</span><span class="n">양수 = число &gt; 0, 음수 = число &lt; 0</span></div>
+    <div class="term"><span class="k">나누다</span><span class="r">делить, разбивать</span><span class="n">부분을 나누어 구한다 = считаем по частям</span></div>
+    <div class="term"><span class="k">포물선</span><span class="r">парабола</span><span class="n">график квадратичной функции</span></div>
+    <div class="term"><span class="k">두 곡선</span><span class="r">две кривые</span><span class="n">두 곡선 사이의 넓이 = площадь между двумя кривыми</span></div>
+    <div class="term"><span class="k">대소</span><span class="r">больше-меньше</span><span class="n">대소가 바뀌면 = если графики меняются местами (кто выше)</span></div>
+    <div class="term"><span class="k">교점</span><span class="r">точка пересечения</span><span class="n">만나다 = пересекаться, встречаться</span></div>
+    <div class="term"><span class="k">접선</span><span class="r">касательная</span><span class="n">점 (2, −1)에서의 접선 = касательная в точке (2, −1)</span></div>
+    <div class="term"><span class="k">역함수</span><span class="r">обратная функция</span><span class="n">меняет местами <span class="m">x</span> и <span class="m">y</span></span></div>
+    <div class="term"><span class="k">대칭</span><span class="r">симметрия</span><span class="n">직선 <span class="m">y = x</span>에 대하여 대칭 = симметричны относительно прямой <span class="m">y = x</span></span></div>
+    <div class="term"><span class="k">사차함수 · 삼차함수</span><span class="r">функция 4-й · 3-й степени</span><span class="n">이차함수 = квадратичная</span></div>
+    <div class="term"><span class="k">각각 · 같을 때</span><span class="r">соответственно · когда равны</span><span class="n">넓이가 각각 6, 4, 1 = площади равны 6, 4 и 1 по порядку</span></div>
+  </div>
+</section>
+
+<!-- ===== 1 разминка ===== -->
+<section id="warmup">
+  <div class="head">
+    <span class="sec-num">1 · разминка</span>
+    <h2>Что нужно помнить с прошлых уроков</h2>
+  </div>
+  <div class="cond">
+    <div>
+      <span class="n pos">ИНТЕГРАЛ = ПЛОЩАДЬ СО ЗНАКОМ</span>
+      <p>Кусок <span class="pos">над осью x</span> входит в <span class="kr">정적분</span> с плюсом, кусок <span class="neg">под осью</span> с минусом.</p>
+    </div>
+    <div>
+      <span class="n" style="color:var(--green)">ФОРМУЛА</span>
+      <p><span class="dint"><span class="s">∫</span><span class="lim"><span>b</span><span>a</span></span></span><span class="m">f(x)dx = F(b) − F(a)</span>, где <span class="m">F′ = f</span>. Сначала подставляем верхний предел, потом вычитаем нижний.</p>
+    </div>
+    <div>
+      <span class="n neg">МОДУЛЬ (절댓값)</span>
+      <p><span class="m">|A| = A</span>, если <span class="m">A ≥ 0</span>, и <span class="m">|A| = −A</span>, если <span class="m">A &lt; 0</span>. Модуль делает из минуса плюс.</p>
+    </div>
+  </div>
+  <figure>
+    <svg id="figRev" role="img" aria-label="График: кусок над осью с плюсом, кусок под осью с минусом"></svg>
+    <figcaption>Один и тот же интеграл от <span class="m">a</span> до <span class="m">b</span>: синий кусок прибавляется, коралловый вычитается. Площадь фигуры при этом равна сумме обоих кусков. В этом вся разница между <span class="kr">정적분</span> и <span class="kr">넓이</span>.</figcaption>
+  </figure>
+</section>
+
+<!-- ===== 2 кривая и ось ===== -->
+<section id="axis">
+  <div class="head">
+    <span class="sec-num">2 · <span class="kr">곡선과 x축 사이의 넓이</span></span>
+    <h2>Площадь между кривой и осью x</h2>
+  </div>
+
+  <div class="box analogy">
+    <span class="label">Где это встречается: стройка дороги (и Minecraft)</span>
+    <p>Представь, что ты ровняешь землю под дорогу. Ось <span class="m">x</span> это уровень будущей дороги, кривая это рельеф. Холмы выше уровня надо <strong>срезать</strong>, ямы ниже уровня надо <strong>засыпать</strong>.</p>
+    <p>Обычный интеграл посчитает «холмы минус ямы». Если холмов и ям поровну, он скажет «ноль». Но экскаватор работал и там, и там! Сколько всего земли пришлось переместить, показывает сумма: холмы <strong>плюс</strong> ямы. Это и есть <span class="m">∫|f(x)|dx</span>.</p>
+    <p class="use"><strong>В жизни:</strong> инженеры-дорожники так и делают. Они рисуют профиль земли, проводят линию дороги и считают площади «выемка» и «насыпь» отдельно. В Minecraft то же самое: чтобы выровнять площадку, ты считаешь и блоки, которые сломал, и блоки, которые поставил.</p>
+  </div>
+
+  <div class="box theorem">
+    <span class="label">Учебник, стр. 176 · <span class="kr">1 곡선과 x축 사이의 넓이</span></span>
+    <p class="tk">함수 <span class="m">f(x)</span>가 닫힌구간 <span class="m">[a, b]</span>에서 연속일 때, 곡선 <span class="m">y = f(x)</span>와 <span class="m">x</span>축 및 두 직선 <span class="m">x = a</span>, <span class="m">x = b</span>로 둘러싸인 도형의 넓이를 <span class="m">S</span>라 하면<br><span class="m">S = </span><span class="dint"><span class="s">∫</span><span class="lim"><span>b</span><span>a</span></span></span><span class="m">|f(x)|dx</span></p>
+    <p class="tr">Если функция <span class="m">f(x)</span> непрерывна на отрезке <span class="m">[a, b]</span>, то площадь <span class="m">S</span> фигуры, ограниченной кривой <span class="m">y = f(x)</span>, осью <span class="m">x</span> и двумя прямыми <span class="m">x = a</span>, <span class="m">x = b</span>, равна интегралу от <strong>модуля</strong> функции.</p>
+  </div>
+
+  <div class="fig-row">
+    <figure>
+      <svg id="figS" role="img" aria-label="Кривая над осью, площадь S от a до b"></svg>
+      <figcaption>Простой случай: график весь над осью. Тогда <span class="m">|f(x)| = f(x)</span>, и площадь равна обычному интегралу.</figcaption>
+    </figure>
+    <figure>
+      <svg id="figS12" role="img" aria-label="Кривая пересекает ось в точке c: S1 над осью и S2 под осью"></svg>
+      <figcaption>Случай из <span class="kr">참고</span>: в точке <span class="m">c</span> график уходит под ось. Считаем <span class="pos">S₁</span> и <span class="neg">S₂</span> отдельно и складываем.</figcaption>
+    </figure>
+  </div>
+
+  <div class="box note">
+    <span class="label"><span class="kr">참고</span> · если знак меняется</span>
+    <p class="kr">닫힌구간 <span class="m">[a, b]</span>에서 함수 <span class="m">f(x)</span>가 양의 값과 음의 값을 모두 가지면 <span class="m">f(x)</span>의 값이 양수인 부분과 음수인 부분을 나누어 넓이를 구한다.</p>
+    <div class="calc">
+      <span>S = S₁ + S₂ = <span class="dint"><span class="s">∫</span><span class="lim"><span>c</span><span>a</span></span></span>|f(x)|dx + <span class="dint"><span class="s">∫</span><span class="lim"><span>b</span><span>c</span></span></span>|f(x)|dx</span>
+      <span>&nbsp;&nbsp; = <span class="dint"><span class="s">∫</span><span class="lim"><span>c</span><span>a</span></span></span>f(x)dx + <span class="dint"><span class="s">∫</span><span class="lim"><span>b</span><span>c</span></span></span>{−f(x)}dx</span>
+    </div>
+    <p>Перевод: если на <span class="m">[a, b]</span> функция бывает и положительной, и отрицательной, площадь считают отдельно там, где <span class="m">f(x) &gt; 0</span>, и там, где <span class="m">f(x) &lt; 0</span>. Модуль руками не интегрируют. Его «раскрывают»: над осью оставляем <span class="m">f(x)</span>, под осью ставим <span class="m">−f(x)</span>.</p>
+  </div>
+
+  <div class="cond">
+    <div><span class="n pos">ШАГ 1 · НУЛИ</span><p>Реши <span class="m">f(x) = 0</span>. Это точки, где график пересекает ось <span class="m">x</span>. Оставь только те, что внутри <span class="m">[a, b]</span>.</p></div>
+    <div><span class="n pos">ШАГ 2 · ЗНАК</span><p>На каждом куске подставь любое удобное число. Получился плюс: график сверху. Минус: снизу.</p></div>
+    <div><span class="n pos">ШАГ 3 · СЧИТАЕМ</span><p>Над осью интегрируем <span class="m">f(x)</span>, под осью <span class="m">−f(x)</span>. Все куски складываем.</p></div>
+  </div>
+
+  <div class="box ex">
+    <span class="label">Пример · площадь между <span class="m">y = x² − 2x</span> и осью x на [0, 3]</span>
+    <figure>
+      <svg id="figEx1" role="img" aria-label="Парабола y = x² − 2x: под осью от 0 до 2, над осью от 2 до 3"></svg>
+    </figure>
+    <div class="sol">
+      <div class="st"><b>Шаг 1. Нули.</b>
+        <div class="calc"><span>x² − 2x = 0 ⇒ x(x − 2) = 0 ⇒ x = 0, x = 2</span></div>
+        <p class="why">Внутри отрезка <span class="m">[0, 3]</span> график пересекает ось в точке <span class="m">x = 2</span>. Значит, кусков два: <span class="m">[0, 2]</span> и <span class="m">[2, 3]</span>.</p>
+      </div>
+      <div class="st"><b>Шаг 2. Знак.</b>
+        <div class="calc"><span>x = 1: 1 − 2 = −1 &lt; 0 ⇒ на [0, 2] график под осью</span><span>x = 2,5: 6,25 − 5 = 1,25 &gt; 0 ⇒ на [2, 3] график над осью</span></div>
+      </div>
+      <div class="st"><b>Шаг 3. Два интеграла.</b>
+        <div class="calc">
+          <span>S₁ = <span class="dint"><span class="s">∫</span><span class="lim"><span>2</span><span>0</span></span></span>(−x² + 2x)dx = [−<span class="frac"><span>x³</span><span>3</span></span> + x²]<span class="lim"><span>2</span><span>0</span></span> = −<span class="frac"><span>8</span><span>3</span></span> + 4 = <span class="frac"><span>4</span><span>3</span></span></span>
+          <span>S₂ = <span class="dint"><span class="s">∫</span><span class="lim"><span>3</span><span>2</span></span></span>(x² − 2x)dx = [<span class="frac"><span>x³</span><span>3</span></span> − x²]<span class="lim"><span>3</span><span>2</span></span> = (9 − 9) − (<span class="frac"><span>8</span><span>3</span></span> − 4) = <span class="frac"><span>4</span><span>3</span></span></span>
+          <span class="ok">S = S₁ + S₂ = 4/3 + 4/3 = 8/3 ✓</span>
+        </div>
+        <p class="why">На <span class="m">[0, 2]</span> функция отрицательная, поэтому берём <span class="m">−f(x) = −x² + 2x</span>. Так площадь получается положительной.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="box warn">
+    <span class="label"><span class="kr">주의</span> · главная ловушка темы</span>
+    <p>Если в этом примере не делить на куски, получится <span class="dint"><span class="s">∫</span><span class="lim"><span>3</span><span>0</span></span></span><span class="m">(x² − 2x)dx = 9 − 9 = 0</span>. Площадь «ноль» у фигуры, которую видно на рисунке! Холм <span class="m">4/3</span> и яма <span class="m">4/3</span> просто съели друг друга.</p>
+    <p>Правило: увидел слово <span class="kr">넓이</span>, сначала ищи нули и знак. Площадь никогда не бывает отрицательной и равна нулю только у «пустой» фигуры.</p>
+  </div>
+</section>
+
+<!-- ===== 3 парабола ===== -->
+<section id="parabola">
+  <div class="head">
+    <span class="sec-num">3 · <span class="kr">포물선과 x축</span></span>
+    <h2>Быстрая формула для параболы</h2>
+  </div>
+
+  <div class="box analogy">
+    <span class="label">Где это встречается: арочное окно</span>
+    <p>Мастеру нужно вырезать стекло для окна в форме параболической арки. Ширина окна 2 м, высота 1,5 м. Сколько стекла уйдёт? Интеграл ему считать некогда.</p>
+    <p>Ещё Архимед заметил: парабола всегда занимает ровно <strong>2/3 прямоугольника</strong>, в который она вписана. Значит, стекла нужно <span class="m">2/3 · 2 · 1,5 = 2</span> м². Формула из учебника говорит то же самое, только через корни <span class="m">α</span> и <span class="m">β</span>.</p>
+    <p class="use"><strong>В жизни:</strong> арки мостов, ворота, тросы подвесных мостов, траектория мяча. Везде, где есть парабола, площадь под ней находят одной строкой.</p>
+  </div>
+
+  <div class="box theorem">
+    <span class="label">Учебник, стр. 176 · <span class="kr">참고</span></span>
+    <p class="tk">포물선 <span class="m">y = a(x − α)(x − β)</span> <span class="m">(a ≠ 0, α &lt; β)</span>와 <span class="m">x</span>축으로 둘러싸인 도형의 넓이를 <span class="m">S</span>라 하면<br><span class="m">S = </span><span class="dint"><span class="s">∫</span><span class="lim"><span>β</span><span>α</span></span></span><span class="m">|a(x − α)(x − β)|dx = </span><span class="frac"><span>|a|(β − α)³</span><span>6</span></span></p>
+    <p class="tr">Площадь между параболой <span class="m">y = a(x − α)(x − β)</span> и осью <span class="m">x</span> равна <span class="m">|a|(β − α)³ / 6</span>. Здесь <span class="m">α</span> и <span class="m">β</span> это корни (точки, где парабола пересекает ось), а <span class="m">a</span> это коэффициент при <span class="m">x²</span>.</p>
+  </div>
+
+  <figure>
+    <svg id="figPar" role="img" aria-label="Парабола между корнями α и β и прямоугольник, в который она вписана"></svg>
+    <figcaption>Ширина арки <span class="m">β − α</span>, высота <span class="m">|a|(β − α)²/4</span>. Две трети прямоугольника дают как раз <span class="m">|a|(β − α)³/6</span>.</figcaption>
+  </figure>
+
+  <div class="box ex">
+    <span class="label">Пример · <span class="m">y = x² − 4x + 3</span> и ось x</span>
+    <div class="sol">
+      <div class="st"><b>Шаг 1. Корни.</b>
+        <div class="calc"><span>x² − 4x + 3 = (x − 1)(x − 3) ⇒ α = 1, β = 3, a = 1</span></div>
+      </div>
+      <div class="st"><b>Шаг 2. Формула.</b>
+        <div class="calc"><span>S = <span class="frac"><span>|a|(β − α)³</span><span>6</span></span> = <span class="frac"><span>1 · (3 − 1)³</span><span>6</span></span> = <span class="frac"><span>8</span><span>6</span></span> = <span class="frac"><span>4</span><span>3</span></span></span></div>
+      </div>
+      <div class="st"><b>Проверка обычным способом.</b>
+        <div class="calc"><span>На (1, 3) парабола под осью: S = <span class="dint"><span class="s">∫</span><span class="lim"><span>3</span><span>1</span></span></span>(−x² + 4x − 3)dx = [−<span class="frac"><span>x³</span><span>3</span></span> + 2x² − 3x]<span class="lim"><span>3</span><span>1</span></span> = 0 − (−<span class="frac"><span>4</span><span>3</span></span>) = <span class="frac"><span>4</span><span>3</span></span></span><span class="ok">Совпало ✓</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="box warn">
+    <span class="label"><span class="kr">주의</span> · когда формула работает</span>
+    <ul class="plain">
+      <li>Только когда пределы интеграла это <strong>ровно два корня</strong>. Если в задаче сказано «от <span class="m">x = 0</span> до <span class="m">x = 2</span>», а корни другие, считай обычным интегралом (как в № 667).</li>
+      <li>Формула годится и для фигуры «парабола + прямая» или «две параболы». Тогда <span class="m">α, β</span> это абсциссы точек пересечения, а <span class="m">a</span> это коэффициент при <span class="m">x²</span> в <strong>разности</strong> двух функций.</li>
+      <li>Не забудь модуль: при <span class="m">a = −2</span> в формулу идёт <span class="m">2</span>.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===== 4 две кривые ===== -->
+<section id="two">
+  <div class="head">
+    <span class="sec-num">4 · <span class="kr">두 곡선 사이의 넓이</span></span>
+    <h2>Площадь между двумя кривыми</h2>
+  </div>
+
+  <div class="box analogy">
+    <span class="label">Где это встречается: сечение крыла самолёта</span>
+    <p>Разрежь крыло самолёта поперёк. В разрезе видна фигура: сверху одна кривая, снизу другая. От площади этого сечения зависит, сколько металла уйдёт на крыло и сколько топлива в него поместится. Инженер считает её так: в каждой точке берёт <strong>толщину</strong> крыла (верх минус низ) и складывает все толщины по длине. Это интеграл от <span class="m">f(x) − g(x)</span>.</p>
+    <p>Важная деталь: толщина не зависит от того, на какой высоте летит самолёт. Твой рост тоже одинаковый на 1-м и на 20-м этаже. Поэтому для площади между кривыми неважно, где проходит ось <span class="m">x</span>. Обе кривые могут быть хоть под осью. Важно только, <strong>кто сверху</strong>.</p>
+    <p class="use"><strong>В жизни:</strong> ещё так считают прибыль (график доходов минус график расходов) и отставание бегуна (скорость первого минус скорость второго).</p>
+  </div>
+
+  <div class="box theorem">
+    <span class="label">Учебник, стр. 176 · <span class="kr">2 두 곡선 사이의 넓이</span></span>
+    <p class="tk">두 함수 <span class="m">f(x)</span>, <span class="m">g(x)</span>가 닫힌구간 <span class="m">[a, b]</span>에서 연속일 때, 두 곡선 <span class="m">y = f(x)</span>, <span class="m">y = g(x)</span> 및 두 직선 <span class="m">x = a</span>, <span class="m">x = b</span>로 둘러싸인 도형의 넓이를 <span class="m">S</span>라 하면<br><span class="m">S = </span><span class="dint"><span class="s">∫</span><span class="lim"><span>b</span><span>a</span></span></span><span class="m">|f(x) − g(x)|dx</span></p>
+    <p class="tr">Если <span class="m">f(x)</span> и <span class="m">g(x)</span> непрерывны на <span class="m">[a, b]</span>, то площадь фигуры между кривыми <span class="m">y = f(x)</span>, <span class="m">y = g(x)</span> и прямыми <span class="m">x = a</span>, <span class="m">x = b</span> равна интегралу от модуля разности. Проще: <strong>(верхняя − нижняя)</strong>.</p>
+  </div>
+
+  <div class="fig-row">
+    <figure>
+      <svg id="figTwo" role="img" aria-label="Две кривые, f выше g, площадь между ними от a до b"></svg>
+      <figcaption><span class="m">f</span> всё время выше <span class="m">g</span>. Тогда <span class="m">S = ∫(f − g)dx</span>, модуль не нужен.</figcaption>
+    </figure>
+    <figure>
+      <svg id="figTwo12" role="img" aria-label="Две кривые пересекаются в точке c и меняются местами"></svg>
+      <figcaption><span class="kr">참고</span>: в точке <span class="m">c</span> кривые меняются местами (<span class="kr">대소가 바뀐다</span>). До <span class="m">c</span> считаем <span class="pos">f − g</span>, после <span class="m">c</span> считаем <span class="neg">g − f</span>.</figcaption>
+    </figure>
+  </div>
+
+  <div class="box note">
+    <span class="label"><span class="kr">참고</span> · если кривые меняются местами</span>
+    <p class="kr">닫힌구간 <span class="m">[a, b]</span>에서 두 함수 <span class="m">f(x)</span>와 <span class="m">g(x)</span>의 대소가 바뀌면 <span class="m">f(x) − g(x)</span>의 값이 양수인 부분과 음수인 부분을 나누어 넓이를 구한다.</p>
+    <div class="calc">
+      <span>S = S₁ + S₂ = <span class="dint"><span class="s">∫</span><span class="lim"><span>c</span><span>a</span></span></span>{f(x) − g(x)}dx + <span class="dint"><span class="s">∫</span><span class="lim"><span>b</span><span>c</span></span></span>{g(x) − f(x)}dx</span>
+    </div>
+    <p>Это то же правило, что в части 2. Там «нижней кривой» была ось <span class="m">x</span>, то есть <span class="m">g(x) = 0</span>.</p>
+  </div>
+
+  <div class="cond">
+    <div><span class="n pos">ШАГ 1 · 교점</span><p>Реши <span class="m">f(x) = g(x)</span>. Корни это точки пересечения. Если в условии нет прямых <span class="m">x = a</span>, <span class="m">x = b</span>, то пределы интеграла это и есть эти корни.</p></div>
+    <div><span class="n pos">ШАГ 2 · КТО СВЕРХУ</span><p>Подставь число между корнями в обе функции. У кого значение больше, тот сверху.</p></div>
+    <div><span class="n pos">ШАГ 3 · ВЕРХ − НИЗ</span><p>Сначала вычти и упрости, потом интегрируй. Так меньше ошибок в знаках.</p></div>
+  </div>
+
+  <div class="box ex">
+    <span class="label">Пример · фигура между <span class="m">y = x²</span> и <span class="m">y = x + 2</span></span>
+    <figure>
+      <svg id="figEx2" role="img" aria-label="Парабола y = x² и прямая y = x + 2 пересекаются в точках −1 и 2"></svg>
+    </figure>
+    <div class="sol">
+      <div class="st"><b>Шаг 1. Точки пересечения.</b>
+        <div class="calc"><span>x² = x + 2 ⇒ x² − x − 2 = 0 ⇒ (x + 1)(x − 2) = 0 ⇒ x = −1, x = 2</span></div>
+        <p class="why">Фигура замкнута между <span class="m">x = −1</span> и <span class="m">x = 2</span>. Это пределы интеграла.</p>
+      </div>
+      <div class="st"><b>Шаг 2. Кто сверху.</b>
+        <div class="calc"><span>x = 0: прямая даёт 0 + 2 = 2, парабола даёт 0² = 0 ⇒ прямая сверху</span></div>
+      </div>
+      <div class="st"><b>Шаг 3. Верх − низ и интеграл.</b>
+        <div class="calc">
+          <span>S = <span class="dint"><span class="s">∫</span><span class="lim"><span>2</span><span>−1</span></span></span>{(x + 2) − x²}dx = [<span class="frac"><span>x²</span><span>2</span></span> + 2x − <span class="frac"><span>x³</span><span>3</span></span>]<span class="lim"><span>2</span><span>−1</span></span></span>
+          <span>&nbsp;&nbsp; = (2 + 4 − <span class="frac"><span>8</span><span>3</span></span>) − (<span class="frac"><span>1</span><span>2</span></span> − 2 + <span class="frac"><span>1</span><span>3</span></span>) = <span class="frac"><span>10</span><span>3</span></span> + <span class="frac"><span>7</span><span>6</span></span> = <span class="frac"><span>9</span><span>2</span></span></span>
+        </div>
+      </div>
+      <div class="st"><b>Быстрая проверка формулой параболы.</b>
+        <div class="calc"><span>Разность: (x + 2) − x² = −(x + 1)(x − 2), значит a = −1, α = −1, β = 2</span><span>S = <span class="frac"><span>|−1| · (2 − (−1))³</span><span>6</span></span> = <span class="frac"><span>27</span><span>6</span></span> = <span class="frac"><span>9</span><span>2</span></span> <span class="ok">✓</span></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 5 лаборатория ===== -->
+<section id="labsec">
+  <div class="head">
+    <span class="sec-num">5 · лаборатория</span>
+    <h2>Интеграл против площади</h2>
+  </div>
+  <p>Двигай правую границу <span class="m">b</span> и следи за двумя числами. Пока знак не меняется, они идут вместе. Найди место, где интеграл стал нулём, а площадь нет.</p>
+  <div class="lab">
+    <div class="controls" role="group" aria-label="Режим">
+      <button id="modeA" aria-pressed="true">Кривая и ось x</button>
+      <button id="modeB" aria-pressed="false">Две кривые</button>
+    </div>
+    <p id="labDesc" style="font-size:15px;color:var(--muted)"></p>
+    <svg id="lab" role="img" aria-label="Интерактивный график"></svg>
+    <div class="controls">
+      <label for="bSlider">b = <span id="bVal" class="m">1</span></label>
+      <input type="range" id="bSlider" min="0" max="4" step="0.05" value="1">
+      <button id="jumpZero">Туда, где интеграл = 0</button>
+    </div>
+    <div class="readout">
+      <div><span>Интеграл (со знаком)</span><b id="rInt">0</b></div>
+      <div><span><span class="kr">넓이</span> (площадь)</span><b id="rS">0</b></div>
+      <div><span class="pos">Плюсовые куски</span><b id="rP">0</b></div>
+      <div><span class="neg">Минусовые куски</span><b id="rN">0</b></div>
+    </div>
+    <div class="status" id="labStatus" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- ===== 6 обратная функция ===== -->
+<section id="inverse">
+  <div class="head">
+    <span class="sec-num">6 · <span class="kr">역함수의 그래프와 넓이</span></span>
+    <h2>Обратная функция и площадь</h2>
+  </div>
+  <p>Обратную функцию <span class="m">g(x)</span> часто нельзя записать формулой, которую мы умеем интегрировать. Учебник даёт два приёма, как найти площадь, <strong>не зная</strong> <span class="m">g(x)</span>.</p>
+
+  <h3>(1) <span class="kr">함수와 그 역함수의 그래프로 둘러싸인 도형</span></h3>
+  <div class="box analogy">
+    <span class="label">Где это встречается: 데칼코마니</span>
+    <p>Помнишь <span class="kr">데칼코마니</span> на уроке рисования? Капаешь краску на половину листа, складываешь лист пополам, и на второй половине появляется зеркальная копия. Площадь всего пятна равна двум половинкам.</p>
+    <p>График функции и график её обратной это такой же отпечаток. Линия сгиба это прямая <span class="m">y = x</span>. Поэтому достаточно найти площадь между <span class="m">f</span> и прямой <span class="m">y = x</span> и умножить на 2. Сама <span class="m">g(x)</span> не нужна.</p>
+    <p class="use"><strong>В жизни:</strong> симметрию используют всегда, когда считают половину вместо целого. Так считают площадь листа металла для симметричной детали или ткани для выкройки «со сгибом».</p>
+  </div>
+  <div class="box theorem">
+    <span class="label">Учебник, стр. 176 · <span class="kr">3 (1)</span></span>
+    <p class="tk">함수 <span class="m">y = f(x)</span>의 그래프와 그 역함수 <span class="m">y = g(x)</span>의 그래프는 직선 <span class="m">y = x</span>에 대하여 대칭이다. 함수 <span class="m">y = f(x)</span>와 그 역함수 <span class="m">y = g(x)</span>의 그래프로 둘러싸인 도형의 넓이를 <span class="m">S</span>라 하면<br><span class="m">S = </span><span class="dint"><span class="s">∫</span><span class="lim"><span>b</span><span>a</span></span></span><span class="m">|f(x) − g(x)|dx = 2</span><span class="dint"><span class="s">∫</span><span class="lim"><span>b</span><span>a</span></span></span><span class="m">|x − f(x)|dx</span></p>
+    <p class="tr">Графики функции и её обратной симметричны относительно прямой <span class="m">y = x</span>. Поэтому площадь между ними равна <strong>удвоенной</strong> площади между <span class="m">y = f(x)</span> и прямой <span class="m">y = x</span>. Здесь <span class="m">a</span> и <span class="m">b</span> это абсциссы точек, где <span class="m">f(x) = x</span>.</p>
+  </div>
+  <div class="fig-row">
+    <figure>
+      <svg id="figInv1" role="img" aria-label="График f, обратной g и прямая y = x между ними"></svg>
+      <figcaption>Прямая <span class="m">y = x</span> делит «лепесток» на две равные половины.</figcaption>
+    </figure>
+    <div class="box ex">
+      <span class="label">Мини-пример (свой, не из учебника)</span>
+      <p><span class="m">f(x) = x³</span> при <span class="m">x ≥ 0</span> и её обратная <span class="m">g(x)</span>.</p>
+      <div class="sol">
+        <div class="st"><b>Шаг 1.</b> Где <span class="m">f(x) = x</span>?
+          <div class="calc"><span>x³ = x ⇒ x(x² − 1) = 0 ⇒ x = 0, x = 1 (при x ≥ 0)</span></div>
+        </div>
+        <div class="st"><b>Шаг 2.</b> Кто сверху на (0, 1)?
+          <div class="calc"><span>x = 0,5: прямая 0,5; куб 0,125 ⇒ прямая y = x сверху</span></div>
+        </div>
+        <div class="st"><b>Шаг 3.</b> Половина, потом ×2.
+          <div class="calc"><span>S = 2<span class="dint"><span class="s">∫</span><span class="lim"><span>1</span><span>0</span></span></span>(x − x³)dx = 2[<span class="frac"><span>x²</span><span>2</span></span> − <span class="frac"><span>x⁴</span><span>4</span></span>]<span class="lim"><span>1</span><span>0</span></span> = 2 · <span class="frac"><span>1</span><span>4</span></span> = <span class="frac"><span>1</span><span>2</span></span></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3>(2) <span class="kr">역함수의 그래프와 좌표축으로 둘러싸인 도형</span></h3>
+  <div class="box analogy">
+    <span class="label">Где это встречается: один график, два вопроса</span>
+    <p>Бегун смотрит на график «время → расстояние». Тренер спрашивает наоборот: «за сколько минут ты пробежал 3 км?» Это тот же график, только читать его надо от оси <span class="m">y</span>. Обратная функция это тот же рисунок, повёрнутый набок.</p>
+    <p>Поэтому площадь под обратной функцией <span class="m">g</span> равна площади <strong>слева</strong> от графика <span class="m">f</span> (между графиком и осью <span class="m">y</span>). А её легко найти: берём целый прямоугольник <span class="m">b × c</span> и откусываем кусок под графиком <span class="m">f</span>. Как плитка шоколада, от которой отломили часть.</p>
+    <p class="use"><strong>В жизни:</strong> на любой цистерне есть шкала «высота → объём». Заправщику нужно обратное: «сколько сантиметров соответствует 500 литрам». Таблицу для него получают именно из того же графика, прочитанного с другой оси.</p>
+  </div>
+  <div class="box theorem">
+    <span class="label">Учебник, стр. 176 · <span class="kr">3 (2)</span></span>
+    <p class="tk">함수 <span class="m">y = f(x)</span>의 역함수 <span class="m">y = g(x)</span>의 그래프와 <span class="m">x</span>축 및 직선 <span class="m">x = b</span>로 둘러싸인 도형의 넓이를 <span class="m">S</span>라 하면<br><span class="m">S = </span><span class="dint"><span class="s">∫</span><span class="lim"><span>b</span><span>a</span></span></span><span class="m">g(x)dx = bc − </span><span class="dint"><span class="s">∫</span><span class="lim"><span>c</span><span>0</span></span></span><span class="m">f(x)dx</span> &nbsp; (단, <span class="m">f(0) = a</span>, <span class="m">f(c) = b</span>)</p>
+    <p class="tr">Площадь под графиком обратной функции <span class="m">g</span> от <span class="m">a</span> до <span class="m">b</span> равна площади прямоугольника <span class="m">b × c</span> минус площадь под графиком <span class="m">f</span> от 0 до <span class="m">c</span>. Условие: <span class="m">f(0) = a</span> и <span class="m">f(c) = b</span>.</p>
+  </div>
+  <div class="fig-row">
+    <figure>
+      <svg id="figInv2" role="img" aria-label="Прямоугольник b на c: кусок под f и кусок слева от f, равный площади под g"></svg>
+      <figcaption>Два коралловых куска равны: один получается из другого отражением в прямой <span class="m">y = x</span>. Верхний кусок вместе с серым под графиком <span class="m">f</span> даёт прямоугольник <span class="m">c × b</span>.</figcaption>
+    </figure>
+    <div class="box ex">
+      <span class="label">Мини-пример (свой, не из учебника)</span>
+      <p><span class="m">f(x) = x² + 1</span> при <span class="m">x ≥ 0</span>, <span class="m">g</span> её обратная. Найти <span class="dint"><span class="s">∫</span><span class="lim"><span>5</span><span>1</span></span></span><span class="m">g(x)dx</span>.</p>
+      <div class="sol">
+        <div class="st"><b>Шаг 1.</b> Переводим пределы 1 и 5 на язык <span class="m">f</span>.
+          <div class="calc"><span>f(0) = 1 ⇒ a = 1; &nbsp; f(c) = 5 ⇒ c² + 1 = 5 ⇒ c = 2</span></div>
+          <p class="why">Пределы у <span class="m">g</span> это <strong>значения</strong> функции <span class="m">f</span>. Ищем, при каких <span class="m">x</span> функция <span class="m">f</span> их принимает.</p>
+        </div>
+        <div class="st"><b>Шаг 2.</b> Прямоугольник минус кусок под <span class="m">f</span>.
+          <div class="calc"><span>S = bc − <span class="dint"><span class="s">∫</span><span class="lim"><span>c</span><span>0</span></span></span>f(x)dx = 5 · 2 − <span class="dint"><span class="s">∫</span><span class="lim"><span>2</span><span>0</span></span></span>(x² + 1)dx</span><span>&nbsp;&nbsp; = 10 − [<span class="frac"><span>x³</span><span>3</span></span> + x]<span class="lim"><span>2</span><span>0</span></span> = 10 − (<span class="frac"><span>8</span><span>3</span></span> + 2) = <span class="frac"><span>16</span><span>3</span></span></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="box note">
+    <span class="label">Заметка</span>
+    <p>В разделе <span class="kr">개념 이해</span> на стр. 177 задач на <span class="kr">역함수</span> пока нет. Они появятся в сложных типах сборника. Сейчас достаточно понять два рисунка и запомнить идею: <strong>отражаем в прямой <span class="m">y = x</span> и считаем через <span class="m">f</span></strong>.</p>
+  </div>
+</section>
+
+<!-- ===== 7 рецепт ===== -->
+<section id="recipe">
+  <div class="head">
+    <span class="sec-num">7 · рецепт</span>
+    <h2>Как решать задачи на <span class="kr">넓이</span></h2>
+  </div>
+  <div class="box ex">
+    <ol class="steps">
+      <li><strong>Нарисуй эскиз.</strong> Даже кривой. Отметь, какие линии ограничивают фигуру: <span class="kr">곡선, 직선, x축, y축</span>.</li>
+      <li><strong>Найди границы.</strong> Реши <span class="m">f(x) = 0</span> (фигура у оси) или <span class="m">f(x) = g(x)</span> (фигура между линиями). Если в условии даны <span class="m">x = a</span>, <span class="m">x = b</span>, границы уже есть, но нули внутри всё равно нужны.</li>
+      <li><strong>Определи, кто сверху</strong> на каждом куске. Подставь пробное число.</li>
+      <li><strong>Запиши «верх − низ»</strong> и упрости до многочлена.</li>
+      <li><strong>Проинтегрируй каждый кусок</strong> и сложи. Если фигура это парабола между двумя точками пересечения, проверь ответ формулой <span class="m">|a|(β − α)³/6</span>.</li>
+    </ol>
+  </div>
+  <div class="box warn">
+    <span class="label">Где ошибаются чаще всего</span>
+    <p><strong>Шаг 3.</strong> Ученики сразу пишут один интеграл от <span class="m">a</span> до <span class="m">b</span> и получают слишком маленькое число или ноль. Если ответ вышел отрицательным, это сигнал: перепутаны верх и низ.</p>
+  </div>
+</section>
+
+<!-- ===== 8 задачи учебника ===== -->
+<section id="textbook">
+  <div class="head">
+    <span class="sec-num">8 · <span class="kr">개념 이해</span></span>
+    <h2>Задачи учебника <span class="kr">개념+문제</span>, стр. 177 · № 667–671</h2>
+  </div>
+  <p>Сначала попробуй сам. Не выходит: открой подсказку. Разбор открывай в последнюю очередь. В разборах каждый шаг объяснён так, чтобы его понял человек, который видит тему впервые.</p>
+
+  <!-- 667 -->
+  <div class="prob">
+    <div class="prob-top"><span class="pnum">667</span><span class="src">개념+문제 p.177</span><span class="lvl">하</span></div>
+    <p class="kr pk">그림과 같이 곡선 <span class="m">y = x² − 1</span>과 <span class="m">x</span>축 및 두 직선 <span class="m">x = 0</span>, <span class="m">x = 2</span>로 둘러싸인 도형의 넓이를 구하시오.</p>
+    <p><strong>Перевод:</strong> найдите площадь фигуры, ограниченной кривой <span class="m">y = x² − 1</span>, осью <span class="m">x</span> и двумя прямыми <span class="m">x = 0</span>, <span class="m">x = 2</span> (см. рисунок).</p>
+    <figure>
+      <svg id="p667" role="img" aria-label="Парабола y = x² − 1, закрашены кусок под осью от 0 до 1 и кусок над осью от 1 до 2"></svg>
+      <figcaption>Рисунок перерисован, пропорции могут немного отличаться от учебника.</figcaption>
+    </figure>
+    <details><summary>Подсказка</summary><p>На рисунке два закрашенных куска: один под осью, другой над осью. В какой точке между 0 и 2 парабола пересекает ось?</p></details>
+    <details><summary>Разбор</summary>
+      <div class="sol">
+        <div class="st"><b>Шаг 1. Что за фигура.</b>
+          <p>Слева её ограничивает прямая <span class="m">x = 0</span> (это ось <span class="m">y</span>), справа прямая <span class="m">x = 2</span>. Сверху и снизу: парабола и ось <span class="m">x</span>. Значит, интегрировать будем от 0 до 2.</p>
+        </div>
+        <div class="st"><b>Шаг 2. Где парабола пересекает ось x.</b>
+          <div class="calc"><span>x² − 1 = 0 ⇒ x² = 1 ⇒ x = −1 или x = 1</span></div>
+          <p class="why">В наш отрезок <span class="m">[0, 2]</span> попадает только <span class="m">x = 1</span>. Он делит фигуру на два куска: <span class="m">[0, 1]</span> и <span class="m">[1, 2]</span>.</p>
+        </div>
+        <div class="st"><b>Шаг 3. Знак на каждом куске.</b>
+          <div class="calc"><span>x = 0,5: 0,25 − 1 = −0,75 &lt; 0 ⇒ на [0, 1] парабола под осью</span><span>x = 1,5: 2,25 − 1 = 1,25 &gt; 0 ⇒ на [1, 2] парабола над осью</span></div>
+        </div>
+        <div class="st"><b>Шаг 4. Левый кусок (под осью).</b>
+          <div class="calc"><span>S₁ = <span class="dint"><span class="s">∫</span><span class="lim"><span>1</span><span>0</span></span></span>{−(x² − 1)}dx = <span class="dint"><span class="s">∫</span><span class="lim"><span>1</span><span>0</span></span></span>(1 − x²)dx = [x − <span class="frac"><span>x³</span><span>3</span></span>]<span class="lim"><span>1</span><span>0</span></span> = (1 − <span class="frac"><span>1</span><span>3</span></span>) − 0 = <span class="frac"><span>2</span><span>3</span></span></span></div>
+          <p class="why">Функция здесь отрицательная, поэтому меняем её знак: <span class="m">−(x² − 1) = 1 − x²</span>. Первообразная от 1 это <span class="m">x</span>, от <span class="m">x²</span> это <span class="m">x³/3</span>.</p>
+        </div>
+        <div class="st"><b>Шаг 5. Правый кусок (над осью).</b>
+          <div class="calc"><span>S₂ = <span class="dint"><span class="s">∫</span><span class="lim"><span>2</span><span>1</span></span></span>(x² − 1)dx = [<span class="frac"><span>x³</span><span>3</span></span> − x]<span class="lim"><span>2</span><span>1</span></span> = (<span class="frac"><span>8</span><span>3</span></span> − 2) − (<span class="frac"><span>1</span><span>3</span></span> − 1) = <span class="frac"><span>2</span><span>3</span></span> − (−<span class="frac"><span>2</span><span>3</span></span>) = <span class="frac"><span>4</span><span>3</span></span></span></div>
+          <p class="why">Подставляем сначала 2, потом 1 и вычитаем. Осторожно со скобкой: <span class="m">1/3 − 1 = −2/3</span>, а минус на минус даёт плюс.</p>
+        </div>
+        <div class="st"><b>Шаг 6. Складываем.</b>
+          <div class="calc"><span>S = S₁ + S₂ = <span class="frac"><span>2</span><span>3</span></span> + <span class="frac"><span>4</span><span>3</span></span> = <span class="frac"><span>6</span><span>3</span></span> = 2</span></div>
+        </div>
+      </div>
+      <p><strong>Ловушка:</strong> один интеграл <span class="dint"><span class="s">∫</span><span class="lim"><span>2</span><span>0</span></span></span><span class="m">(x² − 1)dx = 8/3 − 2 = 2/3</span> даёт неверный ответ. Это <span class="m">S₂ − S₁</span>, а не <span class="m">S₂ + S₁</span>.</p>
+      <p>Ответ: <span class="answer">2</span></p>
+    </details>
+  </div>
+
+  <!-- 668 -->
+  <div class="prob">
+    <div class="prob-top"><span class="pnum">668</span><span class="src">개념+문제 p.177</span><span class="lvl">중하</span><span class="src">2015년 10월 고3 문과 10번</span></div>
+    <p class="kr pk">곡선 <span class="m">y = x³ − 2x² + k</span>와 직선 <span class="m">y = k</span>로 둘러싸인 부분의 넓이는? (단, <span class="m">k</span>는 상수이다.)</p>
+    <p><strong>Перевод:</strong> чему равна площадь части, ограниченной кривой <span class="m">y = x³ − 2x² + k</span> и прямой <span class="m">y = k</span>? (<span class="m">k</span> — константа.)</p>
+    <div class="opts"><span>① <span class="frac"><span>1</span><span>3</span></span></span><span>② <span class="frac"><span>2</span><span>3</span></span></span><span>③ 1</span><span>④ <span class="frac"><span>4</span><span>3</span></span></span><span>⑤ <span class="frac"><span>5</span><span>3</span></span></span></div>
+    <details><summary>Подсказка</summary><p>Число <span class="m">k</span> не дано, и оно не нужно. Запиши разность «прямая − кривая»: что случится с <span class="m">k</span>?</p></details>
+    <details><summary>Разбор</summary>
+      <figure>
+        <svg id="p668s" role="img" aria-label="Кубическая кривая и горизонтальная прямая y = k, фигура между ними от 0 до 2"></svg>
+        <figcaption>Эскиз для <span class="m">k = 1,5</span>. При другом <span class="m">k</span> вся картинка просто едет вверх или вниз, а фигура не меняется.</figcaption>
+      </figure>
+      <div class="sol">
+        <div class="st"><b>Шаг 1. Точки пересечения.</b>
+          <div class="calc"><span>x³ − 2x² + k = k ⇒ x³ − 2x² = 0 ⇒ x²(x − 2) = 0 ⇒ x = 0, x = 2</span></div>
+          <p class="why">Приравняли кривую и прямую. Число <span class="m">k</span> есть слева и справа, оно сокращается. Вот почему ответ от <span class="m">k</span> не зависит. Вспомни про рост и этаж.</p>
+        </div>
+        <div class="st"><b>Шаг 2. Кто сверху на (0, 2).</b>
+          <div class="calc"><span>x = 1: кривая даёт 1 − 2 + k = k − 1, прямая даёт k ⇒ прямая выше на 1</span></div>
+          <p class="why">Корень <span class="m">x = 0</span> двойной (множитель <span class="m">x²</span>): там кривая только касается прямой и не переходит на другую сторону. Замкнутая фигура одна, между 0 и 2.</p>
+        </div>
+        <div class="st"><b>Шаг 3. Верх − низ.</b>
+          <div class="calc"><span>k − (x³ − 2x² + k) = −x³ + 2x²</span></div>
+        </div>
+        <div class="st"><b>Шаг 4. Интеграл.</b>
+          <div class="calc"><span>S = <span class="dint"><span class="s">∫</span><span class="lim"><span>2</span><span>0</span></span></span>(−x³ + 2x²)dx = [−<span class="frac"><span>x⁴</span><span>4</span></span> + <span class="frac"><span>2x³</span><span>3</span></span>]<span class="lim"><span>2</span><span>0</span></span> = −<span class="frac"><span>16</span><span>4</span></span> + <span class="frac"><span>16</span><span>3</span></span> = −4 + <span class="frac"><span>16</span><span>3</span></span> = <span class="frac"><span>4</span><span>3</span></span></span></div>
+          <p class="why">Нижний предел 0 даёт ноль, поэтому считаем только при <span class="m">x = 2</span>: <span class="m">2⁴ = 16</span>, <span class="m">2 · 2³ = 16</span>.</p>
+        </div>
+      </div>
+      <p>Ответ: <span class="answer">④ 4/3</span></p>
+    </details>
+  </div>
+
+  <!-- 669 -->
+  <div class="prob">
+    <div class="prob-top"><span class="pnum">669</span><span class="src">개념+문제 p.177</span><span class="lvl">중하</span></div>
+    <p class="kr pk">다음 그림과 같이 두 사차함수 <span class="m">y = f(x)</span>와 <span class="m">y = g(x)</span>의 그래프로 둘러싸인 세 도형 <span class="m">A</span>, <span class="m">B</span>, <span class="m">C</span>의 넓이가 각각 6, 4, 1일 때, 정적분 <span class="dint"><span class="s">∫</span><span class="lim"><span>6</span><span>−1</span></span></span><span class="m">{f(x) − g(x)}dx</span>의 값을 구하시오.</p>
+    <p><strong>Перевод:</strong> графики двух функций 4-й степени <span class="m">y = f(x)</span> и <span class="m">y = g(x)</span> ограничивают три фигуры <span class="m">A</span>, <span class="m">B</span>, <span class="m">C</span> с площадями 6, 4 и 1 соответственно. Найдите значение интеграла.</p>
+    <figure>
+      <svg id="p669" role="img" aria-label="Два графика пересекаются при x = −1, 1, 4, 6 и образуют фигуры A, B, C"></svg>
+      <figcaption>Рисунок перерисован: точки пересечения и порядок «кто выше» как в учебнике, размеры фигур условные.</figcaption>
+    </figure>
+    <div class="controls"><button id="b669" aria-pressed="false">Показать знаки f − g</button></div>
+    <details><summary>Подсказка</summary><p>Здесь просят <strong>интеграл</strong>, а не площадь. У интеграла от <span class="m">f − g</span> есть знак: плюс там, где <span class="m">f</span> выше, минус там, где выше <span class="m">g</span>. Посмотри на каждую фигуру: какая кривая у неё сверху?</p></details>
+    <details><summary>Разбор</summary>
+      <div class="sol">
+        <div class="st"><b>Шаг 1. Разбиваем интеграл по точкам пересечения.</b>
+          <div class="calc"><span><span class="dint"><span class="s">∫</span><span class="lim"><span>6</span><span>−1</span></span></span>(f − g)dx = <span class="dint"><span class="s">∫</span><span class="lim"><span>1</span><span>−1</span></span></span>(f − g)dx + <span class="dint"><span class="s">∫</span><span class="lim"><span>4</span><span>1</span></span></span>(f − g)dx + <span class="dint"><span class="s">∫</span><span class="lim"><span>6</span><span>4</span></span></span>(f − g)dx</span></div>
+          <p class="why">Графики пересекаются при <span class="m">x = −1, 1, 4, 6</span>. Между соседними точками лежит ровно одна фигура: <span class="m">A</span>, потом <span class="m">B</span>, потом <span class="m">C</span>.</p>
+        </div>
+        <div class="st"><b>Шаг 2. Узнаём, какая кривая где.</b>
+          <p>Смотрим на подписи справа: <span class="m">y = f(x)</span> уходит вверх, <span class="m">y = g(x)</span> уходит вниз. Значит, правее 6 сверху <span class="m">f</span>. В каждой точке пересечения кривые меняются местами. Идём справа налево:</p>
+          <div class="calc"><span>C (от 4 до 6): сверху g ⇒ f − g &lt; 0</span><span>B (от 1 до 4): сверху f ⇒ f − g &gt; 0</span><span>A (от −1 до 1): сверху g ⇒ f − g &lt; 0</span></div>
+        </div>
+        <div class="st"><b>Шаг 3. Площади превращаем в интегралы со знаком.</b>
+          <div class="calc"><span><span class="dint"><span class="s">∫</span><span class="lim"><span>1</span><span>−1</span></span></span>(f − g)dx = −6, &nbsp; <span class="dint"><span class="s">∫</span><span class="lim"><span>4</span><span>1</span></span></span>(f − g)dx = +4, &nbsp; <span class="dint"><span class="s">∫</span><span class="lim"><span>6</span><span>4</span></span></span>(f − g)dx = −1</span></div>
+          <p class="why">Где <span class="m">f</span> сверху, интеграл равен площади. Где <span class="m">f</span> снизу, интеграл равен площади с минусом.</p>
+        </div>
+        <div class="st"><b>Шаг 4. Складываем.</b>
+          <div class="calc"><span>−6 + 4 − 1 = −3</span></div>
+        </div>
+      </div>
+      <p>Это задача «наоборот»: по площадям находим интеграл. Отрицательный ответ здесь нормален, потому что спрашивают не <span class="kr">넓이</span>, а <span class="kr">정적분</span>.</p>
+      <p>Ответ: <span class="answer">−3</span></p>
+    </details>
+  </div>
+
+  <!-- 670 -->
+  <div class="prob">
+    <div class="prob-top"><span class="pnum">670</span><span class="src">개념+문제 p.177</span><span class="lvl">중하</span></div>
+    <p class="kr pk">포물선 <span class="m">y = −</span><span class="frac"><span>1</span><span>4</span></span><span class="m">x²</span>과 이 곡선 위의 점 <span class="m">(2, −1)</span>에서의 접선 및 <span class="m">y</span>축으로 둘러싸인 부분의 넓이를 구하시오.</p>
+    <p><strong>Перевод:</strong> найдите площадь части, ограниченной параболой <span class="m">y = −¼x²</span>, касательной к ней в точке <span class="m">(2, −1)</span> и осью <span class="m">y</span>.</p>
+    <details><summary>Подсказка</summary><p>Сначала найди уравнение касательной: наклон равен <span class="m">y′(2)</span>. Потом фигура лежит между <span class="m">x = 0</span> (ось <span class="m">y</span>) и <span class="m">x = 2</span> (точка касания).</p></details>
+    <details><summary>Разбор</summary>
+      <figure>
+        <svg id="p670s" role="img" aria-label="Парабола y = −x²/4, касательная y = −x + 1 и ось y"></svg>
+        <figcaption>Фигура зажата между касательной (сверху), параболой (снизу) и осью <span class="m">y</span> (слева).</figcaption>
+      </figure>
+      <div class="sol">
+        <div class="st"><b>Шаг 1. Наклон касательной.</b>
+          <div class="calc"><span>y = −<span class="frac"><span>1</span><span>4</span></span>x² ⇒ y′ = −<span class="frac"><span>1</span><span>4</span></span> · 2x = −<span class="frac"><span>1</span><span>2</span></span>x</span><span>при x = 2: y′ = −<span class="frac"><span>1</span><span>2</span></span> · 2 = −1</span></div>
+          <p class="why">Наклон (<span class="kr">기울기</span>) касательной в точке равен значению производной в этой точке.</p>
+        </div>
+        <div class="st"><b>Шаг 2. Уравнение касательной.</b>
+          <div class="calc"><span>y − (−1) = −1 · (x − 2) ⇒ y + 1 = −x + 2 ⇒ y = −x + 1</span></div>
+          <p class="why">Формула прямой через точку <span class="m">(x₁, y₁)</span> с наклоном <span class="m">m</span>: <span class="m">y − y₁ = m(x − x₁)</span>. У нас <span class="m">(2, −1)</span> и <span class="m">m = −1</span>.</p>
+        </div>
+        <div class="st"><b>Шаг 3. Границы фигуры.</b>
+          <p>Ось <span class="m">y</span> это прямая <span class="m">x = 0</span>. Касательная и парабола встречаются только в точке касания <span class="m">x = 2</span>. Значит, интегрируем от 0 до 2.</p>
+        </div>
+        <div class="st"><b>Шаг 4. Кто сверху.</b>
+          <div class="calc"><span>x = 0: касательная даёт −0 + 1 = 1, парабола даёт 0 ⇒ касательная сверху</span></div>
+        </div>
+        <div class="st"><b>Шаг 5. Верх − низ.</b>
+          <div class="calc"><span>(−x + 1) − (−<span class="frac"><span>1</span><span>4</span></span>x²) = <span class="frac"><span>1</span><span>4</span></span>x² − x + 1</span></div>
+          <p class="why">Вычитаем отрицательное число, поэтому <span class="m">−(−¼x²) = +¼x²</span>.</p>
+        </div>
+        <div class="st"><b>Шаг 6. Интеграл.</b>
+          <div class="calc"><span>S = <span class="dint"><span class="s">∫</span><span class="lim"><span>2</span><span>0</span></span></span>(<span class="frac"><span>1</span><span>4</span></span>x² − x + 1)dx = [<span class="frac"><span>x³</span><span>12</span></span> − <span class="frac"><span>x²</span><span>2</span></span> + x]<span class="lim"><span>2</span><span>0</span></span> = <span class="frac"><span>8</span><span>12</span></span> − 2 + 2 = <span class="frac"><span>2</span><span>3</span></span></span></div>
+          <p class="why">Первообразная от <span class="m">¼x²</span> это <span class="m">¼ · x³/3 = x³/12</span>. При <span class="m">x = 2</span>: <span class="m">8/12 = 2/3</span>, а <span class="m">−2 + 2</span> сокращается.</p>
+        </div>
+      </div>
+      <p><strong>Красивая деталь:</strong> <span class="m">¼x² − x + 1 = ¼(x − 2)²</span>. Разность «кривая − касательная» всегда даёт полный квадрат с корнем в точке касания. Так можно проверить, что касательная найдена верно.</p>
+      <p>Ответ: <span class="answer">2/3</span></p>
+    </details>
+  </div>
+
+  <!-- 671 -->
+  <div class="prob">
+    <div class="prob-top"><span class="pnum">671</span><span class="src">개념+문제 p.177</span><span class="lvl">중하</span></div>
+    <p class="kr pk">곡선 <span class="m">y = x(x − a)(x − a − 1)</span>과 <span class="m">x</span>축으로 둘러싸인 두 부분의 넓이가 같을 때 <span class="m">a</span>의 값을 구하시오. (단, <span class="m">a &gt; 0</span>)</p>
+    <p><strong>Перевод:</strong> кривая <span class="m">y = x(x − a)(x − a − 1)</span> и ось <span class="m">x</span> ограничивают две части. Их площади равны. Найдите <span class="m">a</span> (<span class="m">a &gt; 0</span>).</p>
+    <details><summary>Подсказка</summary><p>Один кусок над осью, другой под осью, и они равны. Чему тогда равен обычный интеграл от первого нуля до последнего? Вспомни лабораторию.</p></details>
+    <details><summary>Разбор</summary>
+      <figure>
+        <svg id="p671s" role="img" aria-label="Кубическая кривая с нулями 0, a и a + 1: кусок над осью и кусок под осью"></svg>
+        <figcaption>Эскиз: нули в точках 0, <span class="m">a</span> и <span class="m">a + 1</span>.</figcaption>
+      </figure>
+      <div class="sol">
+        <div class="st"><b>Шаг 1. Нули.</b>
+          <div class="calc"><span>x(x − a)(x − a − 1) = 0 ⇒ x = 0, x = a, x = a + 1</span></div>
+          <p class="why">Произведение равно нулю, когда один из множителей равен нулю. Так как <span class="m">a &gt; 0</span>, порядок такой: <span class="m">0 &lt; a &lt; a + 1</span>.</p>
+        </div>
+        <div class="st"><b>Шаг 2. Где график сверху, где снизу.</b>
+          <p>Коэффициент при <span class="m">x³</span> равен +1, поэтому справа график уходит вверх. Идём справа налево и меняем знак в каждом нуле: на <span class="m">(a, a + 1)</span> график <span class="neg">под осью</span>, на <span class="m">(0, a)</span> <span class="pos">над осью</span>.</p>
+        </div>
+        <div class="st"><b>Шаг 3. Главная идея.</b>
+          <div class="calc"><span>S₁ = <span class="dint"><span class="s">∫</span><span class="lim"><span>a</span><span>0</span></span></span>f(x)dx, &nbsp; S₂ = −<span class="dint"><span class="s">∫</span><span class="lim"><span>a+1</span><span>a</span></span></span>f(x)dx</span><span>S₁ = S₂ ⇒ <span class="dint"><span class="s">∫</span><span class="lim"><span>a</span><span>0</span></span></span>f(x)dx + <span class="dint"><span class="s">∫</span><span class="lim"><span>a+1</span><span>a</span></span></span>f(x)dx = 0 ⇒ <span class="dint"><span class="s">∫</span><span class="lim"><span>a+1</span><span>0</span></span></span>f(x)dx = 0</span></div>
+          <p class="why">Кусок над осью входит в интеграл с плюсом, кусок под осью с минусом. Если они равны, вместе дают ноль. Модуль раскрывать не нужно!</p>
+        </div>
+        <div class="st"><b>Шаг 4. Раскрываем скобки.</b>
+          <div class="calc"><span>(x − a)(x − a − 1) = x² − (2a + 1)x + a(a + 1)</span><span>f(x) = x³ − (2a + 1)x² + a(a + 1)x</span></div>
+        </div>
+        <div class="st"><b>Шаг 5. Интегрируем от 0 до a + 1.</b>
+          <div class="calc"><span>[<span class="frac"><span>x⁴</span><span>4</span></span> − <span class="frac"><span>(2a + 1)x³</span><span>3</span></span> + <span class="frac"><span>a(a + 1)x²</span><span>2</span></span>]<span class="lim"><span>a+1</span><span>0</span></span> = <span class="frac"><span>(a + 1)⁴</span><span>4</span></span> − <span class="frac"><span>(2a + 1)(a + 1)³</span><span>3</span></span> + <span class="frac"><span>a(a + 1)³</span><span>2</span></span></span></div>
+          <p class="why">Буква <span class="m">a</span> здесь обычное число. В последнем слагаемом <span class="m">(a + 1) · (a + 1)² = (a + 1)³</span>.</p>
+        </div>
+        <div class="st"><b>Шаг 6. Выносим общий множитель.</b>
+          <div class="calc"><span>= <span class="frac"><span>(a + 1)³</span><span>12</span></span> · {3(a + 1) − 4(2a + 1) + 6a} = <span class="frac"><span>(a + 1)³</span><span>12</span></span> · (a − 1)</span></div>
+          <p class="why">В фигурных скобках: <span class="m">3a + 3 − 8a − 4 + 6a = a − 1</span>.</p>
+        </div>
+        <div class="st"><b>Шаг 7. Приравниваем к нулю.</b>
+          <div class="calc"><span><span class="frac"><span>(a + 1)³(a − 1)</span><span>12</span></span> = 0 ⇒ a = 1 &nbsp; (a = −1 не подходит, так как a &gt; 0)</span><span class="ok">Проверка: y = x(x − 1)(x − 2): ∫₀¹ = 1/4, ∫₁² = −1/4 ✓</span></div>
+        </div>
+      </div>
+      <p><strong>Быстрый способ.</strong> График кубической функции симметричен относительно своей центральной точки. Два куска равны только тогда, когда средний нуль стоит ровно посередине между крайними: <span class="m">a = (0 + a + 1)/2</span>, откуда <span class="m">a = 1</span>.</p>
+      <p>Ответ: <span class="answer">a = 1</span></p>
+    </details>
+  </div>
+</section>
+
+<!-- ===== 9 сборник ===== -->
+<section id="workbook">
+  <div class="head">
+    <span class="sec-num">9 · <span class="kr">문제집</span></span>
+    <h2>Домашнее задание · <span class="kr">문제집</span>, стр. 175–189</h2>
+  </div>
+  <div class="box warn">
+    <span class="label">Сначала проверь книгу</span>
+    <p>Домашнее задание взято из книги <strong><span class="kr">문제집</span></strong>. Вверху её страниц написано <span class="kr">단원별 유형학습</span>, раздел называется <span class="kr">III 적분 › 3. 넓이</span>.</p>
+    <p>В учебнике <span class="kr">개념+문제</span> на страницах 181–192 (<span class="kr">유형 연습</span>) есть задачи с <strong>такими же номерами</strong> 691–733. Это другие задачи. Если условие в книге не совпадает с условием на этой странице, ты открыл не ту книгу.</p>
+  </div>
+  <div class="box ex">
+    <span class="label">Что решать · 16 задач из <span class="kr">문제집</span></span>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Стр.</th><th>Разобрана здесь</th><th>Реши сам (есть подсказка)</th></tr></thead>
+      <tbody>
+        <tr><td>175</td><td></td><td>691</td></tr>
+        <tr><td>177</td><td></td><td>696</td></tr>
+        <tr><td>178</td><td>701</td><td>699</td></tr>
+        <tr><td>179</td><td>703</td><td>702</td></tr>
+        <tr><td>180</td><td>706</td><td></td></tr>
+        <tr><td>182</td><td></td><td>711, 714, 715</td></tr>
+        <tr><td>183</td><td></td><td>717</td></tr>
+        <tr><td>184</td><td></td><td>720, 721</td></tr>
+        <tr><td>186</td><td></td><td>726</td></tr>
+        <tr><td>188</td><td>730</td><td></td></tr>
+        <tr><td>189</td><td></td><td>733</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <p>В каждом типе одна задача разобрана полностью. Остальные только с подсказкой: реши сам и сверь ответ с учителем.</p>
+
+  <!-- A -->
+  <div class="type-h"><h3>Тип A · кривая и ось x</h3></div>
+  <div class="prob">
+    <div class="prob-top"><span class="pnum">703</span><span class="src">문제집 p.179</span><span class="lvl">중</span><span class="tag">ключевая задача</span></div>
+    <p class="kr pk">함수 <span class="m">y = f(x)</span>의 도함수 <span class="m">f′(x)</span>가 <span class="m">f′(x) = x² − 1</span>일 때, 다음 물음에 답하시오.<br><span class="m">f(0) = 0</span>일 때, 곡선 <span class="m">y = f(x)</span>와 <span class="m">x</span>축으로 둘러싸인 부분의 넓이는?</p>
+    <p><strong>Перевод:</strong> производная функции равна <span class="m">f′(x) = x² − 1</span> и <span class="m">f(0) = 0</span>. Чему равна площадь части между кривой <span class="m">y = f(x)</span> и осью <span class="m">x</span>?</p>
+    <div class="opts"><span>① <span class="frac"><span>9</span><span>8</span></span></span><span>② <span class="frac"><span>5</span><span>4</span></span></span><span>③ <span class="frac"><span>11</span><span>8</span></span></span><span>④ <span class="frac"><span>3</span><span>2</span></span></span><span>⑤ <span class="frac"><span>13</span><span>8</span></span></span></div>
+    <details><summary>Разбор</summary>
+      <figure>
+        <svg id="w703" role="img" aria-label="График f(x) = x³/3 − x с нулями −√3, 0, √3"></svg>
+        <figcaption>В сборнике нарисован график <span class="m">f′</span>. Здесь нарисована сама <span class="m">f</span>, площадь нужна у неё.</figcaption>
+      </figure>
+      <div class="sol">
+        <div class="st"><b>Шаг 1. Восстанавливаем f по производной.</b>
+          <div class="calc"><span>f(x) = ∫(x² − 1)dx = <span class="frac"><span>x³</span><span>3</span></span> − x + C</span><span>f(0) = 0 ⇒ C = 0 ⇒ f(x) = <span class="frac"><span>x³</span><span>3</span></span> − x</span></div>
+          <p class="why">Площадь спрашивают у кривой <span class="m">y = f(x)</span>, а дана <span class="m">f′</span>. Сначала <span class="kr">부정적분</span>, потом находим <span class="m">C</span> из условия <span class="m">f(0) = 0</span>.</p>
+        </div>
+        <div class="st"><b>Шаг 2. Нули f.</b>
+          <div class="calc"><span><span class="frac"><span>x³</span><span>3</span></span> − x = 0 ⇒ x(<span class="frac"><span>x²</span><span>3</span></span> − 1) = 0 ⇒ x = 0 или x² = 3 ⇒ x = −√3, 0, √3</span></div>
+        </div>
+        <div class="st"><b>Шаг 3. Знак.</b>
+          <div class="calc"><span>x = 1: <span class="frac"><span>1</span><span>3</span></span> − 1 &lt; 0 ⇒ на (0, √3) график под осью</span><span>x = −1: −<span class="frac"><span>1</span><span>3</span></span> + 1 &gt; 0 ⇒ на (−√3, 0) график над осью</span></div>
+          <p class="why">Функция нечётная (только нечётные степени), график симметричен относительно начала координат. Два куска равны, достаточно посчитать один и удвоить.</p>
+        </div>
+        <div class="st"><b>Шаг 4. Один кусок, потом ×2.</b>
+          <div class="calc"><span>S = 2<span class="dint"><span class="s">∫</span><span class="lim"><span>√3</span><span>0</span></span></span>(x − <span class="frac"><span>x³</span><span>3</span></span>)dx = 2[<span class="frac"><span>x²</span><span>2</span></span> − <span class="frac"><span>x⁴</span><span>12</span></span>]<span class="lim"><span>√3</span><span>0</span></span> = 2(<span class="frac"><span>3</span><span>2</span></span> − <span class="frac"><span>9</span><span>12</span></span>) = 2 · <span class="frac"><span>3</span><span>4</span></span> = <span class="frac"><span>3</span><span>2</span></span></span></div>
+          <p class="why">На <span class="m">(0, √3)</span> функция отрицательная, берём <span class="m">−f(x) = x − x³/3</span>. При подстановке: <span class="m">(√3)² = 3</span>, <span class="m">(√3)⁴ = 9</span>.</p>
+        </div>
+      </div>
+      <p>Ответ: <span class="answer">④ 3/2</span></p>
+    </details>
+  </div>
+  <div class="hint-grid">
+    <div class="prob">
+      <div class="prob-top"><span class="pnum">696</span><span class="src">문제집 p.177</span><span class="lvl">중하</span><span class="tag hint">подсказка</span></div>
+      <p class="kr">함수 <span class="m">y = |x² − 2x| + 1</span>의 그래프와 <span class="m">x</span>축, <span class="m">y</span>축 및 직선 <span class="m">x = 2</span>로 둘러싸인 부분의 넓이는?</p>
+      <div class="opts"><span>① <span class="frac"><span>8</span><span>3</span></span></span><span>② 3</span><span>③ <span class="frac"><span>10</span><span>3</span></span></span><span>④ <span class="frac"><span>11</span><span>3</span></span></span><span>⑤ 4</span></div>
+      <details><summary>Подсказка</summary><p>На <span class="m">[0, 2]</span> выражение <span class="m">x² − 2x ≤ 0</span>, поэтому модуль раскрывается как <span class="m">−x² + 2x</span>. График весь над осью: один интеграл от 0 до 2.</p></details>
+    </div>
+    <div class="prob">
+      <div class="prob-top"><span class="pnum">702</span><span class="src">문제집 p.179</span><span class="lvl">중</span><span class="tag hint">подсказка</span></div>
+      <p class="kr">두 양수 <span class="m">a, b (a &lt; b)</span>에 대하여 함수 <span class="m">f(x) = (x − a)(x − b)</span>라 하자. <span class="dint"><span class="s">∫</span><span class="lim"><span>a</span><span>0</span></span></span><span class="m">f(x)dx = </span><span class="frac"><span>11</span><span>6</span></span>, <span class="dint"><span class="s">∫</span><span class="lim"><span>b</span><span>0</span></span></span><span class="m">f(x)dx = −</span><span class="frac"><span>8</span><span>3</span></span>일 때, 곡선 <span class="m">y = f(x)</span>와 <span class="m">x</span>축으로 둘러싸인 부분의 넓이는?</p>
+      <div class="opts"><span>① 4</span><span>② <span class="frac"><span>9</span><span>2</span></span></span><span>③ 5</span><span>④ <span class="frac"><span>11</span><span>2</span></span></span><span>⑤ 6</span></div>
+      <details><summary>Подсказка</summary><p>Фигура лежит между корнями <span class="m">a</span> и <span class="m">b</span>, под осью. Найди <span class="dint"><span class="s">∫</span><span class="lim"><span>b</span><span>a</span></span></span><span class="m">f(x)dx</span> как разность двух данных интегралов и убери минус. Искать <span class="m">a</span> и <span class="m">b</span> не нужно.</p></details>
+    </div>
+  </div>
+
+  <!-- B -->
+  <div class="type-h"><h3>Тип B · кривая и прямая, две кривые</h3></div>
+  <div class="prob">
+    <div class="prob-top"><span class="pnum">706</span><span class="src">문제집 p.180</span><span class="lvl">중하</span><span class="tag">ключевая задача</span></div>
+    <p class="kr pk">곡선 <span class="m">y = x² − 7x + 10</span>과 직선 <span class="m">y = −x + 10</span>으로 둘러싸인 부분의 넓이를 구하시오.</p>
+    <p><strong>Перевод:</strong> найдите площадь части, ограниченной кривой <span class="m">y = x² − 7x + 10</span> и прямой <span class="m">y = −x + 10</span>.</p>
+    <details><summary>Разбор</summary>
+      <figure>
+        <svg id="w706s" role="img" aria-label="Парабола и прямая пересекаются при x = 0 и x = 6"></svg>
+      </figure>
+      <div class="sol">
+        <div class="st"><b>Шаг 1. Точки пересечения.</b>
+          <div class="calc"><span>x² − 7x + 10 = −x + 10 ⇒ x² − 6x = 0 ⇒ x(x − 6) = 0 ⇒ x = 0, x = 6</span></div>
+          <p class="why">Перенесли всё влево: <span class="m">−7x + x = −6x</span>, а десятки сократились.</p>
+        </div>
+        <div class="st"><b>Шаг 2. Кто сверху на (0, 6).</b>
+          <div class="calc"><span>x = 1: парабола 1 − 7 + 10 = 4, прямая −1 + 10 = 9 ⇒ прямая сверху</span></div>
+        </div>
+        <div class="st"><b>Шаг 3. Верх − низ.</b>
+          <div class="calc"><span>(−x + 10) − (x² − 7x + 10) = −x² + 6x</span></div>
+        </div>
+        <div class="st"><b>Шаг 4. Интеграл.</b>
+          <div class="calc"><span>S = <span class="dint"><span class="s">∫</span><span class="lim"><span>6</span><span>0</span></span></span>(−x² + 6x)dx = [−<span class="frac"><span>x³</span><span>3</span></span> + 3x²]<span class="lim"><span>6</span><span>0</span></span> = −<span class="frac"><span>216</span><span>3</span></span> + 108 = −72 + 108 = 36</span></div>
+        </div>
+        <div class="st"><b>Проверка формулой параболы.</b>
+          <div class="calc"><span>Разность −x² + 6x = −x(x − 6): a = −1, α = 0, β = 6 ⇒ S = <span class="frac"><span>1 · 6³</span><span>6</span></span> = 36 <span class="ok">✓</span></span></div>
+        </div>
+      </div>
+      <p>Ответ: <span class="answer">36</span></p>
+    </details>
+  </div>
+  <div class="hint-grid">
+    <div class="prob">
+      <div class="prob-top"><span class="pnum">717</span><span class="src">문제집 p.183</span><span class="lvl">중하</span><span class="tag hint">подсказка</span></div>
+      <p class="kr">곡선 <span class="m">y = x² − x + 2</span>와 직선 <span class="m">y = 2</span>로 둘러싸인 부분의 넓이는?</p>
+      <div class="opts"><span>① <span class="frac"><span>1</span><span>9</span></span></span><span>② <span class="frac"><span>1</span><span>6</span></span></span><span>③ <span class="frac"><span>2</span><span>9</span></span></span><span>④ <span class="frac"><span>5</span><span>18</span></span></span><span>⑤ <span class="frac"><span>1</span><span>3</span></span></span></div>
+      <details><summary>Подсказка</summary><p>Приравняй: двойки сократятся, останется <span class="m">x(x − 1) = 0</span>. Дальше формула параболы.</p></details>
+    </div>
+    <div class="prob">
+      <div class="prob-top"><span class="pnum">711</span><span class="src">문제집 p.182</span><span class="lvl">중하</span><span class="tag hint">подсказка</span></div>
+      <p class="kr">곡선 <span class="m">y = x² − 4x + 3</span>과 직선 <span class="m">y = 3</span>으로 둘러싸인 부분의 넓이는?</p>
+      <div class="opts"><span>① 10</span><span>② <span class="frac"><span>31</span><span>3</span></span></span><span>③ <span class="frac"><span>32</span><span>3</span></span></span><span>④ 11</span><span>⑤ <span class="frac"><span>34</span><span>3</span></span></span></div>
+      <details><summary>Подсказка</summary><p>Точки пересечения: <span class="m">x² − 4x = 0</span>. Не путай с корнями самой параболы (1 и 3): нужны точки встречи с прямой <span class="m">y = 3</span>.</p></details>
+    </div>
+    <div class="prob">
+      <div class="prob-top"><span class="pnum">715</span><span class="src">문제집 p.182</span><span class="lvl">중하</span><span class="tag hint">подсказка</span></div>
+      <p class="kr">곡선 <span class="m">y = 3x² − x</span>와 직선 <span class="m">y = 5x</span>로 둘러싸인 부분의 넓이는?</p>
+      <div class="opts"><span>① 1</span><span>② 2</span><span>③ 3</span><span>④ 4</span><span>⑤ 5</span></div>
+      <details><summary>Подсказка</summary><p>В формуле параболы <span class="m">a</span> это коэффициент при <span class="m">x²</span> в разности. Здесь он равен 3, а не 1.</p></details>
+    </div>
+    <div class="prob">
+      <div class="prob-top"><span class="pnum">720</span><span class="src">문제집 p.184</span><span class="lvl">중하</span><span class="tag hint">подсказка</span></div>
+      <p class="kr">곡선 <span class="m">y = −x² + 6</span>과 직선 <span class="m">y = 2x + 3</span>으로 둘러싸인 부분의 넓이는?</p>
+      <div class="opts"><span>① <span class="frac"><span>23</span><span>3</span></span></span><span>② <span class="frac"><span>26</span><span>3</span></span></span><span>③ <span class="frac"><span>29</span><span>3</span></span></span><span>④ <span class="frac"><span>32</span><span>3</span></span></span><span>⑤ <span class="frac"><span>35</span><span>3</span></span></span></div>
+      <details><summary>Подсказка</summary><p>Получится <span class="m">x² + 2x − 3 = 0</span>. Один корень отрицательный: в формуле <span class="m">β − α</span> это расстояние между корнями.</p></details>
+    </div>
+    <div class="prob">
+      <div class="prob-top"><span class="pnum">714</span><span class="src">문제집 p.182</span><span class="lvl">중하</span><span class="tag hint">подсказка</span></div>
+      <p class="kr">양수 <span class="m">a</span>에 대하여 곡선 <span class="m">y = x²</span>과 직선 <span class="m">y = ax</span>로 둘러싸인 부분의 넓이는?</p>
+      <div class="opts"><span>① <span class="frac"><span>a³</span><span>12</span></span></span><span>② <span class="frac"><span>a³</span><span>8</span></span></span><span>③ <span class="frac"><span>a³</span><span>6</span></span></span><span>④ <span class="frac"><span>a³</span><span>4</span></span></span><span>⑤ <span class="frac"><span>a³</span><span>3</span></span></span></div>
+      <details><summary>Подсказка</summary><p>Решай так, будто <span class="m">a</span> обычное число: точки пересечения 0 и <span class="m">a</span>. Осторожно: буква <span class="m">a</span> в задаче и буква <span class="m">a</span> в формуле параболы это разные вещи.</p></details>
+    </div>
+    <div class="prob">
+      <div class="prob-top"><span class="pnum">721</span><span class="src">문제집 p.184</span><span class="lvl">중하</span><span class="tag hint">подсказка</span></div>
+      <p class="kr">두 곡선 <span class="m">y = x² + 3</span>, <span class="m">y = −</span><span class="frac"><span>1</span><span>5</span></span><span class="m">x² + 3</span>과 직선 <span class="m">x = 2</span>로 둘러싸인 부분의 넓이는?</p>
+      <div class="opts"><span>① <span class="frac"><span>18</span><span>5</span></span></span><span>② <span class="frac"><span>7</span><span>2</span></span></span><span>③ <span class="frac"><span>17</span><span>5</span></span></span><span>④ <span class="frac"><span>33</span><span>10</span></span></span><span>⑤ <span class="frac"><span>16</span><span>5</span></span></span></div>
+      <details><summary>Подсказка</summary><p>Параболы встречаются только при <span class="m">x = 0</span>. Правая граница дана: <span class="m">x = 2</span>. Формула параболы тут не работает, считай интеграл от «верх − низ» от 0 до 2.</p></details>
+    </div>
+    <div class="prob">
+      <div class="prob-top"><span class="pnum">699</span><span class="src">문제집 p.178</span><span class="lvl">중하</span><span class="tag hint">подсказка</span></div>
+      <p class="kr">곡선 <span class="m">y = x²</span>과 <span class="m">y</span>축 및 두 직선 <span class="m">y = x − 2</span>, <span class="m">x = 2</span>로 둘러싸인 부분의 넓이는?</p>
+      <div class="opts"><span>① <span class="frac"><span>11</span><span>3</span></span></span><span>② 4</span><span>③ <span class="frac"><span>13</span><span>3</span></span></span><span>④ <span class="frac"><span>14</span><span>3</span></span></span><span>⑤ 5</span></div>
+      <details><summary>Подсказка</summary><p>Парабола и прямая <span class="m">y = x − 2</span> не пересекаются, парабола всегда выше. Границы даны: <span class="m">x = 0</span> и <span class="m">x = 2</span>. Ось <span class="m">x</span> в этой задаче границей не является.</p></details>
+    </div>
+    <div class="prob">
+      <div class="prob-top"><span class="pnum">726</span><span class="src">문제집 p.186</span><span class="lvl">중</span><span class="tag hint">подсказка</span></div>
+      <p class="kr">두 곡선 <span class="m">y = 3x³ − 7x²</span>과 <span class="m">y = −x²</span>으로 둘러싸인 부분의 넓이를 구하시오.</p>
+      <details><summary>Подсказка</summary><p>Приравняй и вынеси <span class="m">3x²</span>. Корень <span class="m">x = 0</span> двойной (касание), как в № 668. Проверь, кто сверху, при <span class="m">x = 1</span>.</p></details>
+    </div>
+  </div>
+
+  <!-- C -->
+  <div class="type-h"><h3>Тип C · площади и интеграл со знаком</h3></div>
+  <div class="prob">
+    <div class="prob-top"><span class="pnum">701</span><span class="src">문제집 p.178</span><span class="lvl">중</span><span class="tag">ключевая задача</span></div>
+    <p class="kr pk">양수 <span class="m">k</span>에 대하여 함수 <span class="m">f(x)</span>는 <span class="m">f(x) = kx(x − 2)(x − 3)</span>이다. 곡선 <span class="m">y = f(x)</span>와 <span class="m">x</span>축이 원점 O와 두 점 P, Q (OP &lt; OQ)에서 만난다. 곡선 <span class="m">y = f(x)</span>와 선분 OP로 둘러싸인 영역을 <span class="m">A</span>, 곡선 <span class="m">y = f(x)</span>와 선분 PQ로 둘러싸인 영역을 <span class="m">B</span>라 하자.<br>(<span class="m">A</span>의 넓이) − (<span class="m">B</span>의 넓이) = 3일 때, <span class="m">k</span>의 값은?</p>
+    <p><strong>Перевод:</strong> <span class="m">k &gt; 0</span>, <span class="m">f(x) = kx(x − 2)(x − 3)</span>. Кривая пересекает ось <span class="m">x</span> в начале координат O и в точках P, Q (P ближе к O). Область между кривой и отрезком OP назовём <span class="m">A</span>, между кривой и отрезком PQ назовём <span class="m">B</span>. Площадь <span class="m">A</span> минус площадь <span class="m">B</span> равна 3. Найдите <span class="m">k</span>.</p>
+    <div class="opts"><span>① <span class="frac"><span>7</span><span>6</span></span></span><span>② <span class="frac"><span>4</span><span>3</span></span></span><span>③ <span class="frac"><span>3</span><span>2</span></span></span><span>④ <span class="frac"><span>5</span><span>3</span></span></span><span>⑤ <span class="frac"><span>11</span><span>6</span></span></span></div>
+    <figure>
+      <svg id="w701" role="img" aria-label="Кубическая кривая с нулями 0, 2, 3: область A над осью, область B под осью"></svg>
+      <figcaption>Рисунок перерисован, масштаб по вертикали условный.</figcaption>
+    </figure>
+    <details><summary>Разбор</summary>
+      <div class="sol">
+        <div class="st"><b>Шаг 1. Нули и точки P, Q.</b>
+          <div class="calc"><span>kx(x − 2)(x − 3) = 0 ⇒ x = 0, 2, 3 ⇒ P(2, 0), Q(3, 0)</span></div>
+          <p class="why"><span class="kr">선분 OP</span> это отрезок оси <span class="m">x</span> от 0 до 2, <span class="kr">선분 PQ</span> это отрезок от 2 до 3.</p>
+        </div>
+        <div class="st"><b>Шаг 2. Знак.</b>
+          <p><span class="m">k &gt; 0</span>, поэтому справа график идёт вверх. Справа налево: на <span class="m">(2, 3)</span> <span class="neg">под осью</span>, на <span class="m">(0, 2)</span> <span class="pos">над осью</span>. Значит, <span class="m">A</span> над осью, <span class="m">B</span> под осью.</p>
+        </div>
+        <div class="st"><b>Шаг 3. Переводим условие на язык интегралов.</b>
+          <div class="calc"><span>A = <span class="dint"><span class="s">∫</span><span class="lim"><span>2</span><span>0</span></span></span>f(x)dx, &nbsp; B = −<span class="dint"><span class="s">∫</span><span class="lim"><span>3</span><span>2</span></span></span>f(x)dx</span><span>A − B = <span class="dint"><span class="s">∫</span><span class="lim"><span>2</span><span>0</span></span></span>f(x)dx + <span class="dint"><span class="s">∫</span><span class="lim"><span>3</span><span>2</span></span></span>f(x)dx = <span class="dint"><span class="s">∫</span><span class="lim"><span>3</span><span>0</span></span></span>f(x)dx = 3</span></div>
+          <p class="why">«Площадь над осью минус площадь под осью» это ровно то, что считает обычный интеграл. Та же идея, что в № 669 и № 671.</p>
+        </div>
+        <div class="st"><b>Шаг 4. Раскрываем скобки.</b>
+          <div class="calc"><span>x(x − 2)(x − 3) = x(x² − 5x + 6) = x³ − 5x² + 6x</span></div>
+        </div>
+        <div class="st"><b>Шаг 5. Интеграл без k.</b>
+          <div class="calc"><span><span class="dint"><span class="s">∫</span><span class="lim"><span>3</span><span>0</span></span></span>(x³ − 5x² + 6x)dx = [<span class="frac"><span>x⁴</span><span>4</span></span> − <span class="frac"><span>5x³</span><span>3</span></span> + 3x²]<span class="lim"><span>3</span><span>0</span></span> = <span class="frac"><span>81</span><span>4</span></span> − 45 + 27 = <span class="frac"><span>9</span><span>4</span></span></span></div>
+          <p class="why">Число <span class="m">k</span> выносится за знак интеграла, его допишем в конце. <span class="m">3⁴ = 81</span>, <span class="m">5 · 27/3 = 45</span>, <span class="m">3 · 9 = 27</span>.</p>
+        </div>
+        <div class="st"><b>Шаг 6. Уравнение.</b>
+          <div class="calc"><span>k · <span class="frac"><span>9</span><span>4</span></span> = 3 ⇒ k = 3 · <span class="frac"><span>4</span><span>9</span></span> = <span class="frac"><span>4</span><span>3</span></span></span></div>
+        </div>
+      </div>
+      <p>Ответ: <span class="answer">② 4/3</span></p>
+    </details>
+  </div>
+  <div class="hint-grid">
+    <div class="prob">
+      <div class="prob-top"><span class="pnum">691</span><span class="src">문제집 p.175</span><span class="lvl">중</span><span class="tag hint">подсказка</span></div>
+      <p class="kr">함수 <span class="m">f(x) = −x² + x + 2</span>에 대하여 그림과 같이 곡선 <span class="m">y = f(x)</span>와 <span class="m">x</span>축으로 둘러싸인 부분을 <span class="m">y</span>축과 직선 <span class="m">x = k (0 &lt; k &lt; 2)</span>로 나눈 세 부분의 넓이를 각각 <span class="m">S₁, S₂, S₃</span>이라 하자. <span class="m">S₁, S₂, S₃</span>이 이 순서대로 등차수열을 이룰 때, <span class="m">S₂</span>의 값은?</p>
+      <div class="opts"><span>① 1</span><span>② <span class="frac"><span>5</span><span>4</span></span></span><span>③ <span class="frac"><span>4</span><span>3</span></span></span><span>④ <span class="frac"><span>3</span><span>2</span></span></span><span>⑤ 2</span></div>
+      <details><summary>Подсказка</summary><p><span class="kr">등차수열</span> = арифметическая прогрессия: среднее число равно трети суммы, <span class="m">S₁ + S₂ + S₃ = 3S₂</span>. Вся сумма это площадь под параболой между корнями −1 и 2. Число <span class="m">k</span> искать не нужно.</p></details>
+    </div>
+  </div>
+
+  <!-- D -->
+  <div class="type-h"><h3>Тип D · кривая и касательная</h3></div>
+  <div class="prob">
+    <div class="prob-top"><span class="pnum">730</span><span class="src">문제집 p.188</span><span class="lvl">중하</span><span class="tag">ключевая задача</span></div>
+    <p class="kr pk">그림과 같이 곡선 <span class="m">y = x² − 4x + 6</span> 위의 점 A(3, 3)에서의 접선을 <span class="m">l</span>이라 할 때, 곡선 <span class="m">y = x² − 4x + 6</span>과 직선 <span class="m">l</span> 및 <span class="m">y</span>축으로 둘러싸인 부분의 넓이는?</p>
+    <p><strong>Перевод:</strong> <span class="m">l</span> — касательная к кривой <span class="m">y = x² − 4x + 6</span> в точке A(3, 3). Чему равна площадь части, ограниченной кривой, прямой <span class="m">l</span> и осью <span class="m">y</span>?</p>
+    <div class="opts"><span>① <span class="frac"><span>26</span><span>3</span></span></span><span>② 9</span><span>③ <span class="frac"><span>28</span><span>3</span></span></span><span>④ <span class="frac"><span>29</span><span>3</span></span></span><span>⑤ 10</span></div>
+    <figure>
+      <svg id="w730" role="img" aria-label="Парабола y = x² − 4x + 6, касательная в точке A(3, 3) и ось y"></svg>
+      <figcaption>Рисунок перерисован.</figcaption>
+    </figure>
+    <details><summary>Разбор</summary>
+      <div class="sol">
+        <div class="st"><b>Шаг 1. Касательная.</b>
+          <div class="calc"><span>y′ = 2x − 4, при x = 3: y′ = 2</span><span>l: y − 3 = 2(x − 3) ⇒ y = 2x − 3</span></div>
+        </div>
+        <div class="st"><b>Шаг 2. Границы и кто сверху.</b>
+          <div class="calc"><span>от x = 0 (ось y) до x = 3 (точка касания)</span><span>x = 0: парабола 6, прямая −3 ⇒ парабола сверху</span></div>
+          <p class="why">В № 670 сверху была касательная, здесь наоборот. Парабола с ветвями вверх лежит выше своей касательной, с ветвями вниз лежит ниже.</p>
+        </div>
+        <div class="st"><b>Шаг 3. Верх − низ.</b>
+          <div class="calc"><span>(x² − 4x + 6) − (2x − 3) = x² − 6x + 9 = (x − 3)²</span></div>
+          <p class="why">Снова полный квадрат с корнем в точке касания. Значит, касательная найдена верно.</p>
+        </div>
+        <div class="st"><b>Шаг 4. Интеграл.</b>
+          <div class="calc"><span>S = <span class="dint"><span class="s">∫</span><span class="lim"><span>3</span><span>0</span></span></span>(x² − 6x + 9)dx = [<span class="frac"><span>x³</span><span>3</span></span> − 3x² + 9x]<span class="lim"><span>3</span><span>0</span></span> = 9 − 27 + 27 = 9</span></div>
+        </div>
+      </div>
+      <p>Ответ: <span class="answer">② 9</span></p>
+    </details>
+  </div>
+  <div class="hint-grid">
+    <div class="prob">
+      <div class="prob-top"><span class="pnum">733</span><span class="src">문제집 p.189</span><span class="lvl">중하</span><span class="tag hint">подсказка</span></div>
+      <p class="kr">최고차항의 계수가 −3인 삼차함수 <span class="m">y = f(x)</span>의 그래프 위의 점 <span class="m">(2, f(2))</span>에서의 접선 <span class="m">y = g(x)</span>가 곡선 <span class="m">y = f(x)</span>와 원점에서 만난다. 곡선 <span class="m">y = f(x)</span>와 직선 <span class="m">y = g(x)</span>로 둘러싸인 도형의 넓이는?</p>
+      <div class="opts"><span>① <span class="frac"><span>7</span><span>2</span></span></span><span>② <span class="frac"><span>15</span><span>4</span></span></span><span>③ 4</span><span>④ <span class="frac"><span>17</span><span>4</span></span></span><span>⑤ <span class="frac"><span>9</span><span>2</span></span></span></div>
+      <details><summary>Подсказка</summary><p>Саму <span class="m">f</span> искать не надо. Разность <span class="m">f(x) − g(x)</span> это кубический многочлен со старшим коэффициентом −3. Касание при <span class="m">x = 2</span> даёт двойной корень, пересечение в начале координат даёт корень 0. Значит, <span class="m">f(x) − g(x) = −3x(x − 2)²</span>. Интегрируй модуль от 0 до 2.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 10 шпаргалка ===== -->
+<section id="cheat">
+  <div class="head">
+    <span class="sec-num">10 · шпаргалка</span>
+    <h2>Шпаргалка</h2>
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Что в условии</th><th>Формула</th><th>На что смотреть</th></tr></thead>
+      <tbody>
+        <tr><td><span class="kr">곡선과 x축</span><br>кривая и ось x</td><td><span class="m">S = ∫|f(x)|dx</span></td><td>Нули <span class="m">f(x) = 0</span>, знак на каждом куске</td></tr>
+        <tr><td><span class="kr">포물선과 x축</span><br>парабола между корнями</td><td><span class="m">S = |a|(β − α)³/6</span></td><td>Пределы это ровно два корня</td></tr>
+        <tr><td><span class="kr">두 곡선</span><br>две линии</td><td><span class="m">S = ∫|f(x) − g(x)|dx</span></td><td>Точки пересечения, кто сверху</td></tr>
+        <tr><td><span class="kr">함수와 역함수</span><br>функция и обратная</td><td><span class="m">S = 2∫|x − f(x)|dx</span></td><td>Точки, где <span class="m">f(x) = x</span></td></tr>
+        <tr><td><span class="kr">역함수와 x축</span><br>под обратной функцией</td><td><span class="m">S = bc − ∫₀ᶜ f(x)dx</span></td><td><span class="m">f(0) = a</span>, <span class="m">f(c) = b</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="box warn">
+    <span class="label">Частые ошибки</span>
+    <ul class="plain">
+      <li>Посчитал один интеграл через точку, где меняется знак. Куски съели друг друга.</li>
+      <li>Получил отрицательную площадь и записал её в ответ. Площадь всегда ≥ 0.</li>
+      <li>Перепутал вопрос: <span class="kr">넓이</span> (нужен модуль) и <span class="kr">정적분의 값</span> (модуль не нужен, ответ может быть отрицательным, как в № 669).</li>
+      <li>В формуле параболы взял коэффициент самой параболы вместо коэффициента разности или забыл куб.</li>
+      <li>При вычитании «верх − низ» не поставил скобки и потерял минус.</li>
+      <li>Двойной корень (касание) принял за смену знака.</li>
+    </ul>
+  </div>
+  <div class="box ex">
+    <span class="label">Ответы к разобранным задачам</span>
+    <p>Учебник: <strong>667</strong> — 2; <strong>668</strong> — ④; <strong>669</strong> — −3; <strong>670</strong> — 2/3; <strong>671</strong> — 1. <span class="kr">문제집</span> (ключевые): <strong>703</strong> — ④; <strong>706</strong> — 36; <strong>701</strong> — ②; <strong>730</strong> — ②.</p>
+  </div>
+</section>
+
+<footer>Урок по учебнику <span class="kr">NaBi School 미적분1</span>, стр. 176–177, и книге <span class="kr">문제집</span> (<span class="kr">단원별 유형학습</span>), стр. 175–189. Графики перерисованы и могут немного отличаться от оригинала.</footer>
+</div>
+
+<script>
+(function(){
+  const NS="http://www.w3.org/2000/svg";
+  function el(tag,attrs,parent,text){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;if(parent)parent.appendChild(e);return e;}
+  function mapper(x0,x1,y0,y1,L,R,T,B){return{X:x=>L+(x-x0)/(x1-x0)*(R-L),Y:y=>B-(y-y0)/(y1-y0)*(B-T),x0,x1,y0,y1};}
+  function path(f,a,b,M,n){n=n||160;let d="";for(let i=0;i<=n;i++){const x=a+(b-a)*i/n;d+=(i?"L":"M")+M.X(x).toFixed(1)+","+M.Y(f(x)).toFixed(1);}return d;}
+  const C={ink:"var(--ink)",muted:"var(--muted)",blue:"var(--blue)",coral:"var(--coral)",green:"var(--green)",amber:"var(--amber)",grid:"var(--grid)",paper:"var(--paper)",line:"var(--line)"};
+  const SANS={"font-style":"normal","font-family":"Golos Text, Noto Sans KR, sans-serif"};
+  function T(s,x,y,txt,o){return el("text",Object.assign({x,y,fill:C.ink,"font-size":13},o||{}),s,txt);}
+  function dot(s,M,x,y,col){return el("circle",{cx:M.X(x),cy:M.Y(y),r:4,fill:col||C.ink},s);}
+  function fig(id,W,H,x0,x1,y0,y1){
+    const s=document.getElementById(id);
+    while(s.firstChild)s.removeChild(s.firstChild);
+    s.setAttribute("viewBox","0 0 "+W+" "+H);
+    return {s,M:mapper(x0,x1,y0,y1,12,W-12,12,H-12)};
+  }
+  function axes(s,M,o){
+    o=o||{};
+    el("line",{x1:M.X(M.x0),y1:M.Y(0),x2:M.X(M.x1),y2:M.Y(0),stroke:C.muted,"stroke-width":1.2},s);
+    el("line",{x1:M.X(0),y1:M.Y(M.y0),x2:M.X(0),y2:M.Y(M.y1),stroke:C.muted,"stroke-width":1.2},s);
+    T(s,M.X(M.x1)-2,M.Y(0)+16,"x",{fill:C.muted,"text-anchor":"end"});
+    T(s,M.X(0)+7,M.Y(M.y1)+10,"y",{fill:C.muted});
+    if(!o.noO)T(s,M.X(0)-6,M.Y(0)+15,"O",{fill:C.muted,"font-size":12,"text-anchor":"end","font-style":"normal"});
+  }
+  function tick(s,M,x,lbl,o){o=o||{};el("line",{x1:M.X(x),y1:M.Y(0)-3,x2:M.X(x),y2:M.Y(0)+3,stroke:C.muted},s);T(s,M.X(x)+(o.dx||0),M.Y(0)+(o.up?-8:16),lbl,{"text-anchor":"middle","font-size":12,fill:o.col||C.ink});}
+  function ytick(s,M,y,lbl,o){o=o||{};el("line",{x1:M.X(0)-3,y1:M.Y(y),x2:M.X(0)+3,y2:M.Y(y),stroke:C.muted},s);T(s,M.X(0)-7,M.Y(y)+4,lbl,{"text-anchor":"end","font-size":12});}
+  function vline(s,M,x,ya,yb,col){el("line",{x1:M.X(x),y1:M.Y(ya),x2:M.X(x),y2:M.Y(yb),stroke:col||C.muted,"stroke-dasharray":"3 3"},s);}
+  function hline(s,M,y,xa,xb,col){el("line",{x1:M.X(xa),y1:M.Y(y),x2:M.X(xb),y2:M.Y(y),stroke:col||C.muted,"stroke-dasharray":"3 3"},s);}
+  function curve(s,M,f,a,b,col,w,n){return el("path",{d:path(f,a,b,M,n),fill:"none",stroke:col||C.ink,"stroke-width":w||2.2,"stroke-linejoin":"round"},s);}
+  // закрашиваем полосу между top(x) и bot(x)
+  function between(s,M,top,bot,lo,hi,col,op){
+    const n=120;let d="";
+    for(let i=0;i<=n;i++){const x=lo+(hi-lo)*i/n;d+=(i?"L":"M")+M.X(x).toFixed(1)+","+M.Y(top(x)).toFixed(1);}
+    for(let i=n;i>=0;i--){const x=lo+(hi-lo)*i/n;d+="L"+M.X(x).toFixed(1)+","+M.Y(bot(x)).toFixed(1);}
+    return el("path",{d:d+"Z",fill:col,opacity:op==null?.28:op},s);
+  }
+  const zero=()=>0;
+  const fmt=v=>{const r=Math.round(v*100)/100;return ((r<0?"−":"")+String(Math.abs(r))).replace(".",",");};
+
+  /* ---------- 1 разминка ---------- */
+  (function(){
+    const f=x=>1.7*Math.sin(1.45*(x-0.5)),c=0.5+Math.PI/1.45;
+    const {s,M}=fig("figRev",520,210,-0.4,4.6,-2.3,2.3);
+    between(s,M,f,zero,0.9,c,C.blue);between(s,M,zero,f,c,3.9,C.coral);
+    axes(s,M);curve(s,M,f,0.1,4.4);
+    vline(s,M,0.9,0,f(0.9));vline(s,M,3.9,0,f(3.9));
+    tick(s,M,0.9,"a");tick(s,M,3.9,"b",{up:true});
+    T(s,M.X(1.75),M.Y(0.55),"+",{"text-anchor":"middle",fill:C.blue,"font-size":26,"font-style":"normal"});
+    T(s,M.X(3.3),M.Y(-0.85),"−",{"text-anchor":"middle",fill:C.coral,"font-size":26,"font-style":"normal"});
+    T(s,M.X(4.4),M.Y(-1.9),"y = f(x)",{"text-anchor":"end","font-size":12});
+  })();
+
+  /* ---------- 2 кривая и ось ---------- */
+  (function(){
+    const f=x=>2+0.6*Math.sin(1.6*x+0.6);
+    const {s,M}=fig("figS",300,200,-0.5,4.2,-0.6,3.3);
+    between(s,M,f,zero,1,3.3,C.blue);
+    axes(s,M);curve(s,M,f,0.1,4.0);
+    vline(s,M,1,0,f(1));vline(s,M,3.3,0,f(3.3));
+    tick(s,M,1,"a");tick(s,M,3.3,"b");
+    T(s,M.X(2.15),M.Y(0.8),"S",{"text-anchor":"middle",fill:C.blue,"font-size":16});
+    T(s,M.X(4.1),M.Y(3.0),"y = f(x)",{"text-anchor":"end","font-size":12});
+  })();
+  (function(){
+    const f=x=>-1.8*Math.sin(1.9*(x-1.5));
+    const {s,M}=fig("figS12",300,200,-0.5,4.2,-2.6,2.6);
+    between(s,M,f,zero,0.7,1.5,C.blue);between(s,M,zero,f,1.5,2.85,C.coral);
+    axes(s,M);curve(s,M,f,-0.15,3.75);
+    vline(s,M,0.7,0,f(0.7));vline(s,M,2.85,0,f(2.85));
+    tick(s,M,0.7,"a");tick(s,M,1.5,"c",{dx:9});tick(s,M,2.85,"b",{up:true});
+    T(s,M.X(1.02),M.Y(0.45),"S₁",{"text-anchor":"middle",fill:C.blue,"font-size":13});
+    T(s,M.X(2.25),M.Y(-0.9),"S₂",{"text-anchor":"middle",fill:C.coral,"font-size":14});
+    T(s,M.X(4.1),M.Y(2.2),"y = f(x)",{"text-anchor":"end","font-size":12});
+  })();
+  (function(){
+    const f=x=>x*x-2*x;
+    const {s,M}=fig("figEx1",520,230,-1,4,-1.7,3.8);
+    between(s,M,zero,f,0,2,C.coral);between(s,M,f,zero,2,3,C.blue);
+    axes(s,M);curve(s,M,f,-0.9,3.3);
+    vline(s,M,3,0,3);
+    tick(s,M,2,"2",{dx:-9});tick(s,M,3,"3");
+    T(s,M.X(1),M.Y(-0.45),"S₁ = 4/3",{"text-anchor":"middle",fill:C.coral,"font-size":13});
+    T(s,M.X(2.72),M.Y(0.5),"S₂",{"text-anchor":"middle",fill:C.blue,"font-size":13});
+    T(s,M.X(3.4),M.Y(3.3),"y = x² − 2x",{"font-size":12});
+  })();
+
+  /* ---------- 3 парабола ---------- */
+  (function(){
+    const f=x=>-(x-1)*(x-4);
+    const {s,M}=fig("figPar",520,220,0,5,-0.7,3);
+    el("rect",{x:M.X(1),y:M.Y(2.25),width:M.X(4)-M.X(1),height:M.Y(0)-M.Y(2.25),fill:"none",stroke:C.amber,"stroke-dasharray":"5 4","stroke-width":1.5},s);
+    between(s,M,f,zero,1,4,C.amber,.3);
+    el("line",{x1:M.X(0.2),y1:M.Y(0),x2:M.X(4.9),y2:M.Y(0),stroke:C.muted,"stroke-width":1.2},s);
+    T(s,M.X(4.9),M.Y(0)+16,"x",{fill:C.muted,"text-anchor":"end"});
+    curve(s,M,f,0.75,4.25);
+    tick(s,M,1,"α");tick(s,M,4,"β");
+    T(s,M.X(2.5),M.Y(0.9),"S = ⅔ прямоугольника",Object.assign({"text-anchor":"middle",fill:C.amber,"font-size":14},SANS));
+    T(s,M.X(2.5),M.Y(-0.5),"β − α",{"text-anchor":"middle","font-size":13,fill:C.muted});
+    T(s,M.X(4.1),M.Y(1.1),"|a|(β − α)²/4",{"font-size":12,fill:C.muted});
+  })();
+
+  /* ---------- 4 две кривые ---------- */
+  (function(){
+    const f=x=>2.6+0.45*Math.sin(1.4*x+0.5),g=x=>1.1+0.4*Math.cos(1.2*x+2.6);
+    const {s,M}=fig("figTwo",300,200,-0.5,4.3,-0.5,3.5);
+    between(s,M,f,g,1,3.3,C.blue);
+    axes(s,M);curve(s,M,f,0.1,3.8);curve(s,M,g,0.1,3.8);
+    vline(s,M,1,0,f(1));vline(s,M,3.3,0,f(3.3));
+    tick(s,M,1,"a");tick(s,M,3.3,"b");
+    T(s,M.X(2.1),M.Y(1.75),"S",{"text-anchor":"middle",fill:C.blue,"font-size":16});
+    T(s,M.X(3.85),M.Y(f(3.8))+4,"f",{"font-size":13});T(s,M.X(3.85),M.Y(g(3.8))+4,"g",{"font-size":13});
+  })();
+  (function(){
+    const m=x=>1.9+0.1*x,d=x=>-1.5*Math.sin(1.9*(x-1.9));
+    const f=x=>m(x)+d(x)/2,g=x=>m(x)-d(x)/2;
+    const {s,M}=fig("figTwo12",300,200,-0.5,4.3,-0.5,3.5);
+    between(s,M,f,g,0.9,1.9,C.blue);between(s,M,g,f,1.9,3.1,C.coral);
+    axes(s,M);curve(s,M,f,0.45,3.35);curve(s,M,g,0.45,3.35);
+    vline(s,M,0.9,0,f(0.9));vline(s,M,1.9,0,f(1.9));vline(s,M,3.1,0,g(3.1));
+    tick(s,M,0.9,"a");tick(s,M,1.9,"c");tick(s,M,3.1,"b");
+    T(s,M.X(1.28),M.Y(m(1.3))+4,"S₁",{"text-anchor":"middle",fill:C.blue,"font-size":13});
+    T(s,M.X(2.6),M.Y(m(2.6))+4,"S₂",{"text-anchor":"middle",fill:C.coral,"font-size":13});
+    T(s,M.X(0.38),M.Y(f(0.45))+4,"f",{"font-size":13,"text-anchor":"end"});T(s,M.X(0.38),M.Y(g(0.45))+4,"g",{"font-size":13,"text-anchor":"end"});
+  })();
+  (function(){
+    const p=x=>x*x,l=x=>x+2;
+    const {s,M}=fig("figEx2",520,250,-2.6,3.6,-0.7,6.3);
+    between(s,M,l,p,-1,2,C.blue);
+    axes(s,M);curve(s,M,p,-2.45,2.45);curve(s,M,l,-2.5,3.4,C.ink,2.2,2);
+    vline(s,M,-1,0,1);vline(s,M,2,0,4);
+    tick(s,M,-1,"−1");tick(s,M,2,"2");
+    dot(s,M,-1,1,C.green);dot(s,M,2,4,C.green);
+    T(s,M.X(0.5),M.Y(1.5),"S = 9/2",{"text-anchor":"middle",fill:C.blue,"font-size":14});
+    T(s,M.X(2.5),M.Y(6.0)+4,"y = x²",{"font-size":12});T(s,M.X(3.55),M.Y(3.9),"y = x + 2",{"font-size":12,"text-anchor":"end"});
+  })();
+
+  /* ---------- 6 обратная ---------- */
+  (function(){
+    const f=x=>x*x*x,g=x=>Math.cbrt(x),id=x=>x;
+    const {s,M}=fig("figInv1",300,300,-0.2,1.45,-0.2,1.45);
+    between(s,M,g,id,0,1,C.blue,.3);between(s,M,id,f,0,1,C.coral,.3);
+    axes(s,M);
+    curve(s,M,id,-0.15,1.4,C.muted,1.3,2).setAttribute("stroke-dasharray","5 4");
+    curve(s,M,f,-0.15,1.12);curve(s,M,g,0,1.4,C.ink,2.2,300);
+    vline(s,M,1,0,1);tick(s,M,1,"b");
+    T(s,M.X(1.08),M.Y(1.38),"y = f(x)",{"font-size":12,"text-anchor":"end"});
+    T(s,M.X(1.42),M.Y(1.02),"y = g(x)",{"font-size":12,"text-anchor":"end"});
+    T(s,M.X(1.38),M.Y(1.3),"y = x",{"font-size":12,fill:C.muted});
+    T(s,M.X(0.36),M.Y(0.56),"½S",{"text-anchor":"middle",fill:C.blue,"font-size":13});
+    T(s,M.X(0.6),M.Y(0.38),"½S",{"text-anchor":"middle",fill:C.coral,"font-size":13});
+  })();
+  (function(){
+    const f=x=>0.5*x*x+1,g=x=>Math.sqrt(Math.max(0,2*(x-1))),id=x=>x;
+    const {s,M}=fig("figInv2",300,300,-0.4,3.9,-0.4,3.9);
+    between(s,M,f,zero,0,2,C.muted,.18);
+    between(s,M,()=>3,f,0,2,C.coral,.3);
+    between(s,M,g,zero,1,3,C.coral,.3);
+    axes(s,M);
+    curve(s,M,id,-0.3,3.8,C.muted,1.3,2).setAttribute("stroke-dasharray","5 4");
+    curve(s,M,f,0,2.35);curve(s,M,g,1,3.8,C.ink,2.2,300);
+    hline(s,M,3,0,3);vline(s,M,2,0,3);vline(s,M,3,0,3);
+    tick(s,M,1,"a");tick(s,M,2,"c");tick(s,M,3,"b");ytick(s,M,1,"a");ytick(s,M,3,"b");
+    T(s,M.X(0.75),M.Y(2.3),"S",{"text-anchor":"middle",fill:C.coral,"font-size":16});
+    T(s,M.X(2.45),M.Y(0.55),"S",{"text-anchor":"middle",fill:C.coral,"font-size":16});
+    T(s,M.X(2.3),M.Y(3.65),"y = f(x)",{"font-size":12,"text-anchor":"end"});
+    T(s,M.X(3.85),M.Y(2.0),"y = g(x)",{"font-size":12,"text-anchor":"end"});
+  })();
+
+  /* ---------- задачи учебника ---------- */
+  (function(){
+    const f=x=>x*x-1;
+    const {s,M}=fig("p667",520,250,-2.2,3.2,-1.6,3.9);
+    between(s,M,zero,f,0,1,C.coral);between(s,M,f,zero,1,2,C.blue);
+    axes(s,M);curve(s,M,f,-2.1,2.18);
+    vline(s,M,2,0,3);
+    tick(s,M,-1,"−1",{dx:-10});tick(s,M,1,"1",{dx:9});tick(s,M,2,"2");T(s,M.X(0)-8,M.Y(-1)+17,"−1",{"text-anchor":"end","font-size":12});
+    T(s,M.X(2.25),M.Y(3.5),"y = x² − 1",{"font-size":12});
+  })();
+  (function(){
+    const k=1.5,f=x=>x*x*x-2*x*x+k,l=()=>k;
+    const {s,M}=fig("p668s",520,220,-1.1,3,-0.6,3.4);
+    between(s,M,l,f,0,2,C.blue);
+    axes(s,M);curve(s,M,l,-1,2.9,C.ink,2,2);curve(s,M,f,-0.7,2.45);
+    vline(s,M,2,0,k);tick(s,M,2,"2");
+    dot(s,M,0,k,C.green);dot(s,M,2,k,C.green);
+    T(s,M.X(2.9),M.Y(k)-7,"y = k",{"font-size":12,"text-anchor":"end"});
+    T(s,M.X(1.9),M.Y(3.0),"y = x³ − 2x² + k",{"font-size":12,"text-anchor":"end"});
+    T(s,M.X(1.25),M.Y(1.05),"S",{"text-anchor":"middle",fill:C.blue,"font-size":15});
+  })();
+  function draw669(show){
+    const m=x=>1.5+0.12*x,d=x=>0.05*(x+1)*(x-1)*(x-4)*(x-6);
+    const f=x=>m(x)+d(x)/2,g=x=>m(x)-d(x)/2;
+    const {s,M}=fig("p669",520,280,-2,7.4,-0.8,4.4);
+    const neutral=C.muted;
+    between(s,M,g,f,-1,1,show?C.coral:neutral,show?.3:.16);
+    between(s,M,f,g,1,4,show?C.blue:neutral,show?.3:.16);
+    between(s,M,g,f,4,6,show?C.coral:neutral,show?.3:.16);
+    axes(s,M);
+    curve(s,M,f,-1.62,6.62);curve(s,M,g,-1.62,6.62);
+    [1,4,6].forEach(v=>vline(s,M,v,0,f(v)));
+    tick(s,M,-1,"−1",{dx:-11});tick(s,M,1,"1");tick(s,M,4,"4");tick(s,M,6,"6");
+    T(s,M.X(0.12),M.Y(m(0))+5,"A",{"text-anchor":"middle","font-size":14,"font-style":"normal"});
+    T(s,M.X(2.5),M.Y(m(2.5))+5,"B",{"text-anchor":"middle","font-size":14,"font-style":"normal"});
+    T(s,M.X(5),M.Y(m(5))+5,"C",{"text-anchor":"middle","font-size":14,"font-style":"normal"});
+    T(s,M.X(6.3),M.Y(4.1),"y = f(x)",{"font-size":12,"text-anchor":"end"});
+    T(s,M.X(6.7),M.Y(g(6.62))+4,"y = g(x)",{"font-size":12});
+    if(show){
+      T(s,M.X(0),M.Y(3.55),"g сверху: −6",Object.assign({"text-anchor":"middle",fill:C.coral,"font-size":13},SANS));
+      T(s,M.X(2.5),M.Y(3.55),"f сверху: +4",Object.assign({"text-anchor":"middle",fill:C.blue,"font-size":13},SANS));
+      T(s,M.X(5),M.Y(3.55),"g сверху: −1",Object.assign({"text-anchor":"middle",fill:C.coral,"font-size":13},SANS));
+    }
+  }
+  draw669(false);
+  (function(){
+    const b=document.getElementById("b669");
+    b.addEventListener("click",()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);b.textContent=on?"Скрыть знаки f − g":"Показать знаки f − g";draw669(on);});
+  })();
+  (function(){
+    const p=x=>-x*x/4,l=x=>-x+1;
+    const {s,M}=fig("p670s",520,240,-3,4.6,-3.6,2.2);
+    between(s,M,l,p,0,2,C.blue);
+    axes(s,M);curve(s,M,p,-2.9,3.75);curve(s,M,l,-1,4.4,C.coral,2,2);
+    vline(s,M,2,0,-1);tick(s,M,2,"2",{up:true});
+    dot(s,M,2,-1,C.green);
+    T(s,M.X(2.15),M.Y(-1)+4,"(2, −1)",{"font-size":12});
+    T(s,M.X(-1.15),M.Y(1.5),"y = −x + 1",{"font-size":12,fill:C.coral,"text-anchor":"end"});
+    T(s,M.X(-2.2),M.Y(-2.4),"y = −¼x²",{"font-size":12,"text-anchor":"end"});
+    ytick(s,M,1,"1");
+  })();
+  (function(){
+    const f=x=>x*(x-1)*(x-2);
+    const {s,M}=fig("p671s",520,220,-0.6,2.7,-0.62,0.62);
+    between(s,M,f,zero,0,1,C.blue);between(s,M,zero,f,1,2,C.coral);
+    axes(s,M);curve(s,M,f,-0.2,2.2);
+    tick(s,M,1,"a",{dx:10,up:true});tick(s,M,2,"a + 1",{dx:20});
+    T(s,M.X(0.45),M.Y(0.14),"S₁",{"text-anchor":"middle",fill:C.blue,"font-size":14});
+    T(s,M.X(1.55),M.Y(-0.2),"S₂",{"text-anchor":"middle",fill:C.coral,"font-size":14});
+  })();
+
+  /* ---------- сборник ---------- */
+  (function(){
+    const f=x=>x*x*x/3-x,r=Math.sqrt(3);
+    const {s,M}=fig("w703",520,220,-2.6,2.6,-1.3,1.3);
+    between(s,M,f,zero,-r,0,C.blue);between(s,M,zero,f,0,r,C.coral);
+    axes(s,M);curve(s,M,f,-2.2,2.2);
+    tick(s,M,-r,"−√3",{dx:-14,up:true});tick(s,M,r,"√3",{dx:12});
+    T(s,M.X(1.5),M.Y(1.05),"y = f(x)",{"font-size":12,"text-anchor":"end"});
+  })();
+  (function(){
+    const p=x=>x*x-7*x+10,l=x=>-x+10;
+    const {s,M}=fig("w706s",520,250,-1.6,8,-3.6,12.5);
+    between(s,M,l,p,0,6,C.blue);
+    axes(s,M);curve(s,M,p,-0.3,7.3);curve(s,M,l,-1.4,7.8,C.ink,2,2);
+    vline(s,M,6,0,4);tick(s,M,6,"6");
+    dot(s,M,0,10,C.green);dot(s,M,6,4,C.green);
+    T(s,M.X(3),M.Y(3.2),"S = 36",{"text-anchor":"middle",fill:C.blue,"font-size":14});
+    T(s,M.X(6.6),M.Y(11.8),"y = x² − 7x + 10",{"font-size":12,"text-anchor":"end"});
+    T(s,M.X(7.9),M.Y(0.9),"y = −x + 10",{"font-size":12,"text-anchor":"end"});
+  })();
+  (function(){
+    const f=x=>4/3*x*(x-2)*(x-3);
+    const {s,M}=fig("w701",520,230,-0.7,3.9,-1.5,3.5);
+    between(s,M,f,zero,0,2,C.blue);between(s,M,zero,f,2,3,C.coral);
+    axes(s,M);curve(s,M,f,-0.17,3.32);
+    T(s,M.X(2)-9,M.Y(0)+16,"P",{"font-size":13,"font-style":"normal","text-anchor":"middle"});
+    T(s,M.X(3)+11,M.Y(0)+16,"Q",{"font-size":13,"font-style":"normal","text-anchor":"middle"});
+    T(s,M.X(0.95),M.Y(1.1),"A",{"text-anchor":"middle",fill:C.blue,"font-size":15,"font-style":"normal"});
+    T(s,M.X(2.52),M.Y(-0.4),"B",{"text-anchor":"middle",fill:C.coral,"font-size":13,"font-style":"normal"});
+    T(s,M.X(3.4),M.Y(3.1),"y = f(x)",{"font-size":12});
+  })();
+  (function(){
+    const p=x=>x*x-4*x+6,l=x=>2*x-3;
+    const {s,M}=fig("w730",520,250,-2,5.6,-4.2,8.6);
+    between(s,M,p,l,0,3,C.blue);
+    axes(s,M);curve(s,M,p,-0.55,4.55);curve(s,M,l,-0.6,5.4,C.coral,2,2);
+    dot(s,M,3,3,C.green);
+    T(s,M.X(3.15),M.Y(3)+12,"A(3, 3)",{"font-size":12});
+    T(s,M.X(4.65),M.Y(8.2),"y = x² − 4x + 6",{"font-size":12});
+    T(s,M.X(5.45),M.Y(6.6),"l",{"font-size":14,fill:C.coral});
+  })();
+
+  /* ---------- лаборатория ---------- */
+  (function(){
+    const modes={
+      A:{desc:"Кривая y = x(x − 2)(x − 4) и ось x. Левая граница a = 0.",
+         top:x=>x*x*x-6*x*x+8*x,bot:zero,H:x=>x*x*x*x/4-2*x*x*x+4*x*x,zeros:[2],
+         view:[-0.5,4.5,-4,4],labels:(s,M)=>{T(s,M.X(4.2),M.Y(3.3),"y = f(x)",{"font-size":12,"text-anchor":"end"});},zeroAt:4,topName:"график над осью",botName:"график под осью"},
+      B:{desc:"Кривые f(x) = −x² + 4x и g(x) = x² − 4x + 6. Левая граница a = 0.",
+         top:x=>-x*x+4*x,bot:x=>x*x-4*x+6,H:x=>-2*x*x*x/3+4*x*x-6*x,zeros:[1,3],
+         view:[-0.5,4.5,-0.9,6.8],labels:(s,M)=>{T(s,M.X(4.35),M.Y(6.1),"g",{"font-size":14});T(s,M.X(4.35),M.Y(0.15),"f",{"font-size":14});},zeroAt:3,topName:"f выше g",botName:"g выше f"}
+    };
+    let cur="A";
+    const slider=document.getElementById("bSlider"),st=document.getElementById("labStatus");
+    function draw(){
+      const m=modes[cur],b=parseFloat(slider.value);
+      const {s,M}=fig("lab",640,320,m.view[0],m.view[1],m.view[2],m.view[3]);
+      const h=x=>m.top(x)-m.bot(x);
+      const pts=[0].concat(m.zeros.filter(z=>z<b),[b]);
+      let pos=0,neg=0;
+      for(let i=0;i<pts.length-1;i++){
+        const lo=pts[i],hi=pts[i+1];if(hi-lo<1e-9)continue;
+        const v=m.H(hi)-m.H(lo),mid=h((lo+hi)/2);
+        if(mid>=0){pos+=v;between(s,M,m.top,m.bot,lo,hi,C.blue,.3);}
+        else{neg+=-v;between(s,M,m.bot,m.top,lo,hi,C.coral,.3);}
+      }
+      axes(s,M);
+      [1,2,3,4].forEach(v=>tick(s,M,v,String(v),{col:C.muted}));
+      curve(s,M,m.top,m.view[0]+0.15,m.view[1]-0.1);
+      if(cur==="B")curve(s,M,m.bot,m.view[0]+0.4,m.view[1]-0.1);
+      m.labels(s,M);
+      el("line",{x1:M.X(b),y1:M.Y(m.view[2]),x2:M.X(b),y2:M.Y(m.view[3]),stroke:C.green,"stroke-width":2},s);
+      T(s,M.X(b)+6,M.Y(m.view[3])+12,"b",{fill:C.green,"font-size":14});
+      const I=pos-neg,S=pos+neg;
+      document.getElementById("bVal").textContent=fmt(b);
+      document.getElementById("rInt").textContent=fmt(I);
+      document.getElementById("rS").textContent=fmt(S);
+      document.getElementById("rP").textContent="+"+fmt(pos);
+      document.getElementById("rN").textContent=neg>0?"−"+fmt(neg):"0";
+      st.className="status";
+      if(b<0.03){st.textContent="Сдвинь b вправо.";}
+      else if(Math.abs(I)<0.03&&S>0.5){st.className="status st-hit";st.textContent="Интеграл = 0, а площадь = "+fmt(S)+". Плюсовой и минусовой куски равны и съели друг друга.";}
+      else if(neg<1e-6){st.className="status st-pos";st.textContent="Пока "+m.topName+": интеграл и площадь совпадают.";}
+      else if(pos<1e-6){st.className="status st-neg";st.textContent="Сейчас "+m.botName+": интеграл отрицательный, а площадь положительная. Это одно число с разными знаками.";}
+      else{st.className="status st-trap";st.textContent="Знак менялся: интеграл ("+fmt(I)+") меньше площади ("+fmt(S)+"). Площадь считаем по кускам.";}
+    }
+    function setMode(k){cur=k;document.getElementById("modeA").setAttribute("aria-pressed",k==="A");document.getElementById("modeB").setAttribute("aria-pressed",k==="B");document.getElementById("labDesc").textContent=modes[k].desc;slider.value=1.5;draw();}
+    document.getElementById("modeA").addEventListener("click",()=>setMode("A"));
+    document.getElementById("modeB").addEventListener("click",()=>setMode("B"));
+    document.getElementById("jumpZero").addEventListener("click",()=>{slider.value=modes[cur].zeroAt;draw();});
+    slider.addEventListener("input",draw);
+    setMode("A");
+  })();
+})();
+
+</script>
+</body>
+</html>
