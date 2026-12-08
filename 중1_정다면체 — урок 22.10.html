@@ -1,0 +1,754 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>정다면체 — урок</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif:ital,wght@0,400;1,400;1,600&family=Unbounded:wght@500;700&display=swap">
+<style>
+/* Layout: one reading column, same system as the previous m1 lessons; two labs (angle at a vertex, 3D viewer with dual) in the middle; problems grouped by 유형 */
+:root{
+  --bg:#F2F5FA; --surface:#FFFFFF; --sunk:#E9EEF6; --line:#D5DCE8;
+  --ink:#14203A; --muted:#566281;
+  --blue:#2457C5; --blue-soft:#E3EAFA; --blue-fill:rgba(36,87,197,.16);
+  --coral:#CF4429; --coral-soft:#FBE8E3; --coral-fill:rgba(207,68,41,.30);
+  --green:#1A7B51; --green-soft:#E0F2E8; --green-fill:rgba(26,123,81,.24);
+  --amber:#A86A12; --amber-soft:#FBF0DC; --amber-fill:rgba(214,150,40,.45);
+  --f-body:"Golos Text","Noto Sans KR",system-ui,sans-serif;
+  --f-kr:"Noto Sans KR","Golos Text",system-ui,sans-serif;
+  --f-disp:"Unbounded","Golos Text",system-ui,sans-serif;
+  --f-math:"Noto Serif",Georgia,serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F1522; --surface:#172034; --sunk:#1D2840; --line:#2C3A57;
+  --ink:#E6ECF7; --muted:#9AA7C3;
+  --blue:#7FA4F5; --blue-soft:#1E2D52; --blue-fill:rgba(127,164,245,.18);
+  --coral:#F2876F; --coral-soft:#3A2220; --coral-fill:rgba(242,135,111,.34);
+  --green:#5CCB97; --green-soft:#16352A; --green-fill:rgba(92,203,151,.24);
+  --amber:#E6B35C; --amber-soft:#382C17; --amber-fill:rgba(230,179,92,.42); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F1522; --surface:#172034; --sunk:#1D2840; --line:#2C3A57;
+  --ink:#E6ECF7; --muted:#9AA7C3;
+  --blue:#7FA4F5; --blue-soft:#1E2D52; --blue-fill:rgba(127,164,245,.18);
+  --coral:#F2876F; --coral-soft:#3A2220; --coral-fill:rgba(242,135,111,.34);
+  --green:#5CCB97; --green-soft:#16352A; --green-fill:rgba(92,203,151,.24);
+  --amber:#E6B35C; --amber-soft:#382C17; --amber-fill:rgba(230,179,92,.42); color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:400 17px/1.6 var(--f-body)}
+.wrap{max-width:820px;margin:0 auto;padding-block:28px 72px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:44px}
+section{display:flex;flex-direction:column;gap:16px;min-width:0}
+h1,h2,h3{text-wrap:balance;margin:0}
+h1{font:700 clamp(30px,6vw,44px)/1.15 var(--f-disp);display:flex;flex-direction:column;gap:6px}
+h1 .ru{font:500 clamp(17px,3vw,21px)/1.35 var(--f-body);color:var(--muted)}
+h2{font:700 21px/1.3 var(--f-body);display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+h2 .num{font:700 14px var(--f-disp);color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 8px}
+h3{font:700 18px/1.35 var(--f-body)}
+p{margin:0}
+.kr,.ko{font-family:var(--f-kr)}
+.m{font:italic 400 1.06em var(--f-math)}
+.muted{color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:500 13px var(--f-kr);padding:3px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--muted)}
+.lead{max-width:62ch}
+.hero{display:flex;flex-direction:column;gap:14px}
+.box{border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.box .tag{font:600 12px var(--f-body);letter-spacing:.06em;text-transform:uppercase}
+.analogy{background:var(--amber-soft)} .analogy .tag{color:var(--amber)}
+.warn{background:var(--coral-soft)} .warn .tag{color:var(--coral)}
+.ex{background:var(--green-soft)} .ex .tag{color:var(--green)}
+.vocab{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.vocab div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 11px;display:flex;flex-direction:column;gap:1px;min-width:0}
+.vocab b{font:700 17px var(--f-kr)}
+.vocab i{font-style:normal;font-weight:600;font-size:14.5px;color:var(--blue)}
+.vocab span{font-size:13.5px;color:var(--muted);line-height:1.4}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center;min-width:0}
+.card b{font:700 16px var(--f-kr)} .card span{font-size:14px;color:var(--muted)}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--f-kr);fill:var(--ink);font-size:13px}
+svg .lbl{font:italic 15px var(--f-math);fill:var(--ink)}
+.cap{font-size:14.5px;color:var(--muted)}
+.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:5px}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:460px;font-size:15px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--sunk);font-weight:600}
+.mini td,.mini th{text-align:center;font-variant-numeric:tabular-nums}
+.mini td:first-child,.mini th:first-child{text-align:left}
+.lab{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.lab-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:620px){.lab-grid{grid-template-columns:1fr}}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.btn{font:500 14.5px var(--f-body);border:1px solid var(--line);background:var(--sunk);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer}
+.seg button{font-family:var(--f-kr)}
+.seg button[aria-pressed="true"],.btn[aria-pressed="true"]{background:var(--blue);color:var(--surface);border-color:var(--blue)}
+.btn.c[aria-pressed="true"]{background:var(--coral);border-color:var(--coral)}
+.btn.a[aria-pressed="true"]{background:var(--amber);border-color:var(--amber)}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.ctrl{display:flex;flex-direction:column;gap:4px}
+.ctrl label{font-size:14px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--blue)}
+.readout{background:var(--sunk);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;font-size:15.5px;min-height:110px}
+.readout b{font-family:var(--f-kr)}
+.status{font-weight:600;color:var(--coral)}
+.status.ok{color:var(--green)}
+.status.flat{color:var(--amber)}
+.found{display:flex;flex-wrap:wrap;gap:6px}
+.found span{font:500 13.5px var(--f-kr);padding:3px 10px;border-radius:999px;border:1px dashed var(--line);color:var(--muted)}
+.found span.on{border-style:solid;border-color:var(--green);background:var(--green-soft);color:var(--green)}
+.type{display:flex;flex-direction:column;gap:12px;border-top:2px solid var(--line);padding-top:18px}
+.type-h{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.type-h .tn{font:700 14px var(--f-disp);color:var(--surface);background:var(--blue);border-radius:6px;padding:2px 8px}
+.type-h b{font:700 18px var(--f-kr)}
+.type-h span{color:var(--muted);font-size:15px}
+.prob{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.phead{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pno{font:700 22px var(--f-disp);color:var(--blue)}
+.badge{font:600 12px var(--f-kr);padding:2px 8px;border-radius:999px;background:var(--sunk);color:var(--muted)}
+.badge.rep{background:var(--green-soft);color:var(--green)}
+.pq{font:500 17px/1.6 var(--f-kr)}
+.pt{font-size:15px;color:var(--muted)}
+.opts{display:flex;flex-wrap:wrap;gap:4px 18px;font:500 16px var(--f-kr);margin:0;padding:0;list-style:none}
+.opts.col{flex-direction:column}
+.cond{font:500 16px/1.7 var(--f-kr);border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--sunk)}
+details{border-radius:10px;border:1px solid var(--line)}
+details>summary{cursor:pointer;padding:8px 12px;font-weight:600;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"▸ ";color:var(--muted)}
+details[open]>summary::before{content:"▾ "}
+details.h>summary{color:var(--amber)}
+details.s>summary{color:var(--green)}
+details>div{padding:0 14px 12px;display:flex;flex-direction:column;gap:6px}
+.ans{font-weight:700;color:var(--green)}
+.rest{display:flex;flex-direction:column;gap:8px}
+.rest details>summary b{font-family:var(--f-disp);margin-right:6px;color:var(--ink)}
+.rest details>div .pq{font-size:16px}
+.mistakes{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.figsm{max-width:320px}
+.src{background:var(--surface);border:1.5px solid var(--amber);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.src .tag{font:600 12px var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--amber)}
+.src .ko{font:500 16px/1.6 var(--f-kr)}
+.five{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+@media (max-width:620px){.five{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.five .card svg{max-width:120px}
+.five .card b{font-size:15px}
+.five .card span{font-size:13px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:560px){.two{grid-template-columns:1fr}}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media (max-width:560px){.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cond-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.cond-card b{font:700 16px var(--f-kr)}
+.recipe{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px}
+.recipe li::marker{font-weight:700;color:var(--blue)}
+.hot{background:var(--coral-soft);border-radius:8px;padding:6px 10px}
+.nets{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.ang{font:700 22px var(--f-disp);font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="wrap">
+
+<header class="hero">
+  <div class="chips">
+    <span class="chip">NaBi school</span>
+    <span class="chip">III 입체도형의 성질 › 1 다면체와 회전체</span>
+    <span class="chip">стр. 167 ③, 178–184 · 유형 91–96</span>
+  </div>
+  <h1>정다면체<span class="ru">Правильные многогранники: почему их ровно пять</span></h1>
+  <p class="lead">Сначала закроем последний тип про призмы и пирамиды (<span class="kr">유형</span> 91). Потом главная тема: тела, у которых все грани одинаковые правильные многоугольники. Таких тел во всём мире только пять, и мы сами проверим почему.</p>
+</header>
+
+<!-- 0 vocab -->
+<section id="vocab">
+  <h2><span class="num">0</span>Словарь · <span class="kr">단어장</span></h2>
+  <p class="muted">Эти слова встречаются в задачах 535–558. На контрольной они будут только по-корейски.</p>
+  <div class="vocab">
+    <div><b>정다면체</b><i>правильный многогранник</i><span>все грани — одинаковые правильные многоугольники</span></div>
+    <div><b>정다각형</b><i>правильный многоугольник</i><span>все стороны и все углы равны</span></div>
+    <div><b>정삼각형</b><i>правильный треугольник</i><span>угол 60°</span></div>
+    <div><b>정사각형</b><i>квадрат</i><span>угол 90°</span></div>
+    <div><b>정오각형</b><i>правильный пятиугольник</i><span>угол 108°</span></div>
+    <div><b>정육각형</b><i>правильный шестиугольник</i><span>угол 120°, гранью быть не может</span></div>
+    <div><b>정사면체</b><i>тетраэдр</i><span>4 грани</span></div>
+    <div><b>정육면체</b><i>куб</i><span>6 граней</span></div>
+    <div><b>정팔면체</b><i>октаэдр</i><span>8 граней</span></div>
+    <div><b>정십이면체</b><i>додекаэдр</i><span>12 граней</span></div>
+    <div><b>정이십면체</b><i>икосаэдр</i><span>20 граней</span></div>
+    <div><b>한 꼭짓점에 모인 면의 개수</b><i>граней в одной вершине</i><span>сколько граней сходится в точке</span></div>
+    <div><b>합동</b><i>равные (конгруэнтные)</i><span>совпадают при наложении</span></div>
+    <div><b>각의 크기의 합</b><i>сумма углов</i><span>сложить углы у вершины</span></div>
+    <div><b>전개도</b><i>развёртка</i><span>тело, разрезанное и разложенное на столе</span></div>
+    <div><b>겹치다</b><i>совпадать, накладываться</i><span>겹치는 꼭짓점 = вершина, которая совпадёт</span></div>
+    <div><b>주사위</b><i>игральный кубик</i><span>задача 548</span></div>
+    <div><b>한가운데 점 · 중심</b><i>центр</i><span>точка в середине грани</span></div>
+    <div><b>연결하다</b><i>соединить</i><span>провести отрезки между точками</span></div>
+    <div><b>단면</b><i>сечение</i><span>фигура на месте разреза</span></div>
+    <div><b>평면으로 자르다</b><i>разрезать плоскостью</i><span>ровный разрез ножом</span></div>
+    <div><b>마름모</b><i>ромб</i><span>4 равные стороны</span></div>
+    <div><b>직각삼각형</b><i>прямоугольный треугольник</i><span>есть угол 90°</span></div>
+    <div><b>조건을 만족하는</b><i>удовлетворяющий условию</i><span>подходит под все пункты (가)(나)(다)</span></div>
+    <div><b>옳은 / 옳지 않은</b><i>верное / неверное</i><span>читай внимательно, что ищем</span></div>
+    <div><b>모두 고르면</b><i>выбери все</i><span>ответов несколько (정답 2개)</span></div>
+  </div>
+</section>
+
+<!-- 1 warm-up -->
+<section id="warm">
+  <h2><span class="num">1</span>Разминка: правильные многоугольники · <span class="kr">정다각형</span></h2>
+  <p>Нам понадобится одно число про каждый правильный многоугольник: величина одного угла. Формула: сумма углов <span class="m">n</span>-угольника = 180°×(<span class="m">n</span>−2), делим на <span class="m">n</span>.</p>
+  <div class="four" id="polys"></div>
+  <p class="cap">Запомни четыре числа: 60, 90, 108, 120. Дальше всё решает только сравнение с 360°.</p>
+</section>
+
+<!-- 2 type 91 -->
+<section id="t91">
+  <h2><span class="num">2</span>Долг с прошлого урока: <span class="kr">유형</span> 91</h2>
+  <div class="type">
+    <div class="type-h"><span class="tn">91</span><b>조건을 만족시키는 다면체 찾기</b><span>Найти тело по условиям · стр. 178 · 535–538</span></div>
+    <div class="src"><span class="tag">Учебник</span>
+      <p class="ko">(1) 옆면의 모양 ⇨ 다면체의 종류 결정<br>&nbsp;&nbsp;① 직사각형 ⇨ 각기둥 &nbsp;② 삼각형 ⇨ 각뿔 &nbsp;③ 사다리꼴 ⇨ 각뿔대<br>(2) 면, 모서리, 꼭짓점의 개수 ⇨ 밑면의 모양 결정</p>
+      <p class="pt">(1) По форме боковых граней узнаём семью. (2) По числу граней, рёбер или вершин находим <span class="m">n</span>, то есть форму основания.</p>
+    </div>
+    <div class="box analogy">
+      <span class="tag">Представь</span>
+      <p>Это как игра «угадай животное». Подсказка «боковые грани — трапеции» говорит, из какой семьи тело (<span class="kr">각뿔대</span>). Подсказка «10 граней» говорит, какой это член семьи (<span class="m">n</span>). Таблицу формул бери с прошлого урока: <span class="kr">기둥·뿔대</span> — <span class="m">n</span>+2, 3<span class="m">n</span>, 2<span class="m">n</span>; <span class="kr">뿔</span> — <span class="m">n</span>+1, 2<span class="m">n</span>, <span class="m">n</span>+1.</p>
+    </div>
+    <div class="prob">
+      <div class="phead"><span class="pno">535</span><span class="badge">중</span><span class="badge rep">대표 유제</span></div>
+      <p class="pq">다음 조건을 모두 만족하는 입체도형은?</p>
+      <p class="cond">(가) 십면체이다.<br>(나) 두 밑면이 서로 평행하다.<br>(다) 옆면의 모양이 사다리꼴이다.</p>
+      <p class="pt">(가) у тела 10 граней; (나) два основания параллельны; (다) боковые грани — трапеции. Что это за тело?</p>
+      <ul class="opts"><li>① 삼각뿔대</li><li>② 사각뿔대</li><li>③ 육각뿔대</li><li>④ 칠각뿔대</li><li>⑤ 팔각뿔대</li></ul>
+      <details class="h"><summary>Подсказка</summary><div><p>Начни с (다): трапеции → какая семья? Потом <span class="kr">십면체</span> = 10 граней → уравнение для <span class="m">n</span>.</p></div></details>
+      <details class="s"><summary>Решение</summary><div>
+        <ol class="steps">
+          <li>(나)+(다): два параллельных основания и боковые <span class="kr">사다리꼴</span> → это <span class="kr">각뿔대</span>.</li>
+          <li>Пусть это <span class="m">n</span><span class="kr">각뿔대</span>. Граней <span class="m">n</span>+2.</li>
+          <li>(가) <span class="kr">십면체</span>: <span class="m">n</span>+2 = 10 → <span class="m">n</span> = 8.</li>
+          <li>Проверка: у <span class="kr">팔각뿔대</span> 8 боковых + 2 основания = 10 граней ✓</li>
+        </ol>
+        <p class="ans">Ответ: ⑤ 팔각뿔대</p>
+      </div></details>
+    </div>
+    <div class="rest">
+      <details class="h"><summary><b>536</b>подсказка</summary><div><p class="pq">다음 조건을 모두 만족하는 입체도형은? (가) 두 밑면이 평행하고 합동인 다각형이다. (나) 옆면이 모두 직사각형이다. (다) 밑면의 모서리의 개수는 10이다. ① 육각기둥 ② 칠각기둥 ③ 십각기둥 ④ 팔각뿔 ⑤ 구각뿔대</p><p class="pt">Основания параллельны и равны, бока — прямоугольники, у основания 10 сторон. Что за тело?</p><p>Подсказка: (가)(나) — определение одной семьи. (다) говорит прямо о форме <span class="kr">밑면</span>: сколько у неё сторон, такое и <span class="m">n</span>.</p></div></details>
+      <details class="h"><summary><b>537</b>подсказка</summary><div><p class="pq">다음 조건을 만족하는 입체도형의 꼭짓점의 개수는? ㉠ 다면체이다. ㉡ 두 밑면이 서로 합동이고 평행이다. ㉢ 모서리의 개수는 27개이다. ① 12개 ② 15개 ③ 16개 ④ 18개 ⑤ 21개</p><p class="pt">Основания равны и параллельны, рёбер 27. Сколько вершин?</p><p>Подсказка: два шага. Семья по ㉡ → рёбра 3<span class="m">n</span> = 27 → <span class="m">n</span>. Потом спрашивают <b>вершины</b>, а не <span class="m">n</span>.</p></div></details>
+      <details class="h"><summary><b>538</b>подсказка</summary><div><p class="pq">다음 조건을 모두 만족하는 입체도형은? (가) 다면체이다. (나) 옆면의 모양은 삼각형이다. (다) 꼭짓점의 개수는 6이다. ① 삼각뿔 ② 삼각기둥 ③ 사각뿔 ④ 오각뿔 ⑤ 오각기둥</p><p class="pt">Боковые грани — треугольники, вершин 6.</p><p>Подсказка: треугольники сбоку → <span class="kr">각뿔</span>. У пирамиды вершин <span class="m">n</span>+1. Осторожно: 6 вершин не значит «<span class="kr">육</span>».</p></div></details>
+    </div>
+  </div>
+</section>
+
+<!-- 3 concept -->
+<section id="concept">
+  <h2><span class="num">3</span>Что такое <span class="kr">정다면체</span></h2>
+  <div class="box analogy">
+    <span class="tag">Представь</span>
+    <p>В настольных играх бывают кубики не только с 6 гранями: есть кубики на 4, 8, 12 и 20 граней (D4, D8, D12, D20). Чтобы кубик был <b>честным</b>, все грани должны быть совершенно одинаковыми и тело должно выглядеть одинаково из любой вершины. Это и есть <span class="kr">정다면체</span>. Игровых кубиков ровно пять видов, потому что других <span class="kr">정다면체</span> не существует.</p>
+  </div>
+  <div class="src">
+    <span class="tag">Учебник, стр. 167 · ③ 정다면체</span>
+    <p class="ko">(1) 정다면체 : 각 면이 모두 합동인 정다각형이고, 각 꼭짓점에 모인 면의 개수가 같은 다면체</p>
+    <p class="pt">Правильный многогранник — многогранник, у которого все грани — равные правильные многоугольники, и в каждой вершине сходится одинаковое число граней.</p>
+    <p class="ko">(2) 정다면체의 종류 : 정사면체, 정육면체, 정팔면체, 정십이면체, 정이십면체</p>
+  </div>
+  <div class="two">
+    <div class="cond-card"><b>① 각 면이 모두 합동인 정다각형</b><p>Все грани — <b>один и тот же</b> правильный многоугольник. Нельзя смешивать квадраты и треугольники. Нельзя, чтобы одна грань была больше другой.</p></div>
+    <div class="cond-card"><b>② 각 꼭짓점에 모인 면의 개수가 같다</b><p>Встань в любую вершину и посчитай грани вокруг себя. Везде должно получиться <b>одно и то же</b> число.</p></div>
+  </div>
+  <div class="five" id="five"></div>
+  <div class="tbl"><table class="mini">
+    <thead><tr><th></th><th class="kr">정사면체</th><th class="kr">정육면체</th><th class="kr">정팔면체</th><th class="kr">정십이면체</th><th class="kr">정이십면체</th></tr></thead>
+    <tbody>
+      <tr><td><span class="kr">면의 모양</span> <span class="muted">грань</span></td><td class="kr">정삼각형</td><td class="kr">정사각형</td><td class="kr">정삼각형</td><td class="kr">정오각형</td><td class="kr">정삼각형</td></tr>
+      <tr><td><span class="kr">한 꼭짓점에 모인 면의 개수</span></td><td>3</td><td>3</td><td>4</td><td>3</td><td>5</td></tr>
+      <tr><td><span class="kr">꼭짓점의 개수</span> <span class="muted">вершины</span></td><td>4</td><td>8</td><td>6</td><td>20</td><td>12</td></tr>
+      <tr><td><span class="kr">모서리의 개수</span> <span class="muted">рёбра</span></td><td>6</td><td>12</td><td>12</td><td>30</td><td>30</td></tr>
+      <tr><td><span class="kr">면의 개수</span> <span class="muted">грани</span></td><td>4</td><td>6</td><td>8</td><td>12</td><td>20</td></tr>
+    </tbody>
+  </table></div>
+  <p class="cap">Таблица из учебника (стр. 167). Рисунки тел перерисованы.</p>
+  <div class="box warn">
+    <span class="tag">Нужны оба условия</span>
+    <div class="lab-grid" style="align-items:center">
+      <p>Склеим две треугольные пирамиды основаниями. Получится тело из 6 одинаковых <span class="kr">정삼각형</span>, условие ① выполнено. Но сверху и снизу сходятся 3 грани, а на «поясе» — 4. Условие ② нарушено, значит это <b>не</b> <span class="kr">정다면체</span>.</p>
+      <svg id="bipy" viewBox="0 0 220 180" class="figsm" aria-label="двойная пирамида"></svg>
+    </div>
+  </div>
+</section>
+
+<!-- 4 lab A -->
+<section id="labA">
+  <h2><span class="num">4</span>Лаборатория 1: почему их только пять</h2>
+  <div class="box analogy">
+    <span class="tag">Представь</span>
+    <p>Положи на стол несколько одинаковых плиток так, чтобы они касались одной точкой. Если углы в сумме дают <b>меньше 360°</b>, остаётся щель. Сожми края щели — плитки поднимутся «шапочкой», получится вершина тела. Если ровно 360°, плитки лежат плоско, как пол в ванной, и вершины нет. Если больше 360°, плитки налезают друг на друга.</p>
+  </div>
+  <div class="lab">
+    <div class="seg" id="pSeg" role="group" aria-label="грань">
+      <button type="button" data-n="3" aria-pressed="true">정삼각형 60°</button>
+      <button type="button" data-n="4" aria-pressed="false">정사각형 90°</button>
+      <button type="button" data-n="5" aria-pressed="false">정오각형 108°</button>
+      <button type="button" data-n="6" aria-pressed="false">정육각형 120°</button>
+    </div>
+    <div class="lab-grid">
+      <svg id="angSvg" viewBox="0 0 360 320" aria-label="плитки вокруг вершины"></svg>
+      <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+        <div class="ctrl"><label for="kR"><span>граней в одной вершине</span><b id="kV">3</b></label><input type="range" id="kR" min="3" max="6" value="3"></div>
+        <div class="readout" id="angRo"></div>
+        <div><p class="cap">Найдено <span class="kr">정다면체</span>:</p><div class="found" id="found"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="box ex">
+    <span class="tag">Вывод</span>
+    <p>Сумма углов у одной вершины должна быть <b>меньше 360°</b>, а граней в вершине — хотя бы 3. Подходят только <span class="kr">정삼각형</span> (3, 4 или 5 в вершине), <span class="kr">정사각형</span> (3) и <span class="kr">정오각형</span> (3). Это 5 тел. <span class="kr">정육각형</span> уже при 3 штуках даёт 360°, поэтому гранью <span class="kr">정다면체</span> он быть не может.</p>
+  </div>
+</section>
+
+<!-- 5 lab B -->
+<section id="labB">
+  <h2><span class="num">5</span>Лаборатория 2: покрути тело</h2>
+  <p>Выбери тело и тяни рисунок пальцем или мышкой (или двигай ползунок). Кнопка «вершина» подсвечивает грани вокруг ближайшей вершины. Кнопка «центры граней» понадобится для <span class="kr">유형</span> 95.</p>
+  <div class="lab">
+    <div class="seg" id="sSeg" role="group" aria-label="тело">
+      <button type="button" data-s="tetra" aria-pressed="false">정사면체</button>
+      <button type="button" data-s="cube" aria-pressed="true">정육면체</button>
+      <button type="button" data-s="octa" aria-pressed="false">정팔면체</button>
+      <button type="button" data-s="dodeca" aria-pressed="false">정십이면체</button>
+      <button type="button" data-s="icosa" aria-pressed="false">정이십면체</button>
+    </div>
+    <div class="lab-grid">
+      <svg id="viewSvg" viewBox="0 0 340 320" aria-label="правильный многогранник" style="touch-action:none;cursor:grab"></svg>
+      <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+        <div class="ctrl"><label for="yawR"><span>повернуть</span><span></span></label><input type="range" id="yawR" min="0" max="360" value="25"></div>
+        <div class="seg">
+          <button type="button" class="btn a" id="vBtn" aria-pressed="true">вершина</button>
+          <button type="button" class="btn c" id="dBtn" aria-pressed="false">центры граней</button>
+        </div>
+        <div class="readout" id="viewRo"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 recipe -->
+<section id="recipe">
+  <h2><span class="num">6</span>Рецепт для <span class="kr">유형</span> 92–96</h2>
+  <ol class="recipe">
+    <li>Узнай тело по любой подсказке: форма грани + число граней в вершине (таблица раздела 3).</li>
+    <li>Если дано «<span class="kr">정</span><span class="m">n</span><span class="kr">면체</span>», то <span class="m">n</span> — это число граней. <span class="kr">정팔면체</span> = 8 граней, а не 8 вершин.</li>
+    <li>Для пары «внешнее — внутреннее» (центры граней): <span class="kr">면</span> и <span class="kr">꼭짓점</span> меняются местами, <span class="kr">모서리</span> остаются те же.</li>
+    <li class="hot">Прочитай вопрос ещё раз: <span class="kr">면</span>? <span class="kr">모서리</span>? <span class="kr">꼭짓점</span>? <span class="kr">옳은</span> или <span class="kr">옳지 않은</span>? <span class="kr">모두 고르면</span>? Больше всего ошибок здесь.</li>
+  </ol>
+  <p class="muted">Задача с меткой <span class="badge rep">대표 유제</span> решена полностью. В остальных только подсказка: реши сам, проверим на уроке.</p>
+</section>
+
+<!-- 92 -->
+<section id="t92">
+  <div class="type">
+    <div class="type-h"><span class="tn">92</span><b>정다면체의 이해</b><span>Грани и вершины · стр. 179 · 539–542</span></div>
+    <div class="src"><span class="tag">Учебник</span>
+      <p class="ko">정다면체는 ① 각 면이 모두 합동인 정다각형이다. ② 각 꼭짓점에 모인 면의 개수가 같다.</p>
+      <p class="pt">Граней в вершине: 정사면체 3, 정육면체 3, 정팔면체 4, 정십이면체 3, 정이십면체 5.</p>
+    </div>
+    <div class="prob">
+      <div class="phead"><span class="pno">539</span><span class="badge">중</span><span class="badge rep">대표 유제</span></div>
+      <p class="pq">다음 중 정다면체에 대한 설명으로 옳지 <u>않은</u> 것은?</p>
+      <p class="pt">Какое утверждение о правильных многогранниках НЕВЕРНО?</p>
+      <ul class="opts col"><li>① 각 면이 모두 합동인 정다각형이다.</li><li>② 정다면체의 종류는 모두 다섯 가지이다.</li><li>③ 하나의 정사면체에서 각 꼭짓점에 모이는 면의 개수는 모두 같다.</li><li>④ 한 꼭짓점에 모이는 면의 개수가 6인 것도 있다.</li><li>⑤ 정다면체의 한 면이 될 수 있는 것은 정삼각형, 정사각형, 정오각형의 세 가지뿐이다.</li></ul>
+      <details class="h"><summary>Подсказка</summary><div><p>Вспомни лабораторию 1. Самая маленькая плитка — <span class="kr">정삼각형</span> 60°. Сколько их помещается в вершине до 360°?</p></div></details>
+      <details class="s"><summary>Решение</summary><div>
+        <ol class="steps">
+          <li>① Это условие из определения ✓</li>
+          <li>② <span class="kr">정사면체, 정육면체, 정팔면체, 정십이면체, 정이십면체</span> — пять ✓</li>
+          <li>③ По определению в каждой вершине одинаковое число граней ✓</li>
+          <li>④ Самый маленький угол 60°. 6 × 60° = 360° — плитки лежат плоско, вершины нет. Максимум 5 граней в вершине (<span class="kr">정이십면체</span>) ✗</li>
+          <li>⑤ 60°, 90°, 108° подходят, <span class="kr">정육각형</span> 120° × 3 = 360° уже нет ✓</li>
+        </ol>
+        <p class="ans">Ответ: ④</p>
+      </div></details>
+    </div>
+    <div class="rest">
+      <details class="h"><summary><b>540</b>подсказка</summary><div><p class="pq">다음 중 정다면체에 대한 설명으로 옳지 않은 것을 모두 고르면? (정답 2개) ① 정육면체와 정십이면체는 한 꼭짓점에 모이는 면의 개수는 같다. ② 한 정다면체에서 모든 면은 합동이다. ③ 정이십면체의 각 면은 오각형이다. ④ 정팔면체에서 한 꼭짓점에 모이는 면의 개수는 3이다. ⑤ 정다면체의 종류는 5가지 뿐이다.</p><p class="pt">Выбери ДВА неверных утверждения.</p><p>Подсказка: проверь ①, ③, ④ по строкам таблицы раздела 3. Ловушка в ③: «20» и «12» легко перепутать — у какого тела грани пятиугольные?</p></div></details>
+      <details class="h"><summary><b>541</b>подсказка</summary><div><p class="pq">다음 설명 중 옳지 않은 것은? ① 각뿔대의 옆면은 사다리꼴이다. ② 각뿔대의 두 밑면은 서로 평행하다. ③ 모든 회전체는 다면체가 아니다. ④ 정다면체는 다섯 종류가 있다. ⑤ 한 꼭짓점에 모이는 면의 개수가 6개인 정다면체가 있다.</p><p class="pt">Какое утверждение неверно?</p><p>Подсказка: ①② — прошлый урок, ③ — у <span class="kr">회전체</span> есть кривые поверхности. Сравни ⑤ с задачей 539.</p></div></details>
+      <details class="h"><summary><b>542</b>подсказка</summary><div><p class="pq">다음 중 정다면체에 대한 설명으로 옳은 것은? ① 정이십면체는 각 면이 정오각형으로 되어 있다. ② 각 면은 정삼각형, 정사각형, 정육각형 중 하나이다. ③ 한 꼭짓점에 모이는 정다각형의 각의 크기의 합은 180°보다 작다. ④ 정사면체, 정팔면체, 정이십면체는 각 면이 모두 정삼각형으로 되어 있다. ⑤ 한 꼭짓점에 모여 있는 면의 개수가 3개인 정다면체는 정사면체, 정육면체, 정이십면체이다.</p><p class="pt">Какое утверждение ВЕРНО?</p><p>Подсказка: в ③ проверь число — сравниваем с 180° или с 360°? В ⑤ посмотри строку «граней в вершине = 3» в таблице: там три тела, но какие?</p></div></details>
+    </div>
+  </div>
+</section>
+
+<!-- 93 -->
+<section id="t93">
+  <div class="type">
+    <div class="type-h"><span class="tn">93</span><b>정다면체의 면, 모서리, 꼭짓점의 개수</b><span>Считаем · стр. 180 · 543–546</span></div>
+    <div class="src"><span class="tag">Учебник</span>
+      <p class="ko">정다면체의 면, 모서리, 꼭짓점의 개수는 다음과 같다. — 정사면체 4·6·4, 정육면체 6·12·8, 정팔면체 8·12·6, 정십이면체 12·30·20, 정이십면체 20·30·12</p>
+      <p class="pt">Порядок чисел: грани · рёбра · вершины.</p>
+    </div>
+    <div class="box analogy">
+      <span class="tag">Как не зубрить</span>
+      <p>Рёбра = (граней × сторон у грани) ÷ 2, потому что каждое ребро общее для двух граней. Вершины = (граней × сторон у грани) ÷ (граней в вершине). Пример, <span class="kr">정십이면체</span>: 12×5 = 60 углов. Рёбер 60÷2 = 30, вершин 60÷3 = 20.</p>
+    </div>
+    <div class="prob">
+      <div class="phead"><span class="pno">543</span><span class="badge">중</span><span class="badge rep">대표 유제</span></div>
+      <p class="pq">한 면의 모양이 정오각형인 정다면체의 면의 개수를 구하시오.</p>
+      <p class="pt">Грани правильного многогранника — правильные пятиугольники. Сколько у него граней?</p>
+      <details class="h"><summary>Подсказка</summary><div><p>Из пяти тел только у одного грани пятиугольные.</p></div></details>
+      <details class="s"><summary>Решение</summary><div>
+        <ol class="steps">
+          <li>Грань <span class="kr">정오각형</span> бывает только у <span class="kr">정십이면체</span> (108° × 3 = 324° &lt; 360°, а 108° × 4 уже больше 360°).</li>
+          <li><span class="kr">정십이면체</span>: <span class="kr">십이</span> = 12 → граней 12.</li>
+        </ol>
+        <p class="ans">Ответ: 12</p>
+      </div></details>
+    </div>
+    <div class="rest">
+      <details class="h"><summary><b>544</b>подсказка</summary><div><p class="pq">한 면의 모양이 정사각형인 정다면체의 면의 개수는? ① 4개 ② 5개 ③ 6개 ④ 7개 ⑤ 8개</p><p class="pt">Грани — квадраты. Сколько граней?</p><p>Подсказка: то же, что 543. Какой правильный многогранник состоит из квадратов? Ты его держал в руках.</p></div></details>
+      <details class="h"><summary><b>545</b>подсказка</summary><div><p class="pq">어떤 정<span class="m">n</span>면체에서 모서리의 개수는 정사면체의 모서리의 개수의 두 배이고, 꼭짓점의 개수는 정사면체의 꼭짓점의 개수보다 두 개 많다고 한다. 이 정<span class="m">n</span>면체의 면의 개수를 구하시오.</p><p class="pt">У правильного <span class="m">n</span>-гранника рёбер вдвое больше, чем у тетраэдра, а вершин на 2 больше. Сколько граней?</p><p>Подсказка: у <span class="kr">정사면체</span> 6 рёбер и 4 вершины. Посчитай новые числа и найди тело в таблице. Ответ — число граней.</p></div></details>
+      <details class="h"><summary><b>546</b>подсказка</summary><div><p class="pq">다음 학생들의 대화를 통하여 입체도형의 모서리의 개수를 구하시오. 명수 : 옆면은 모두 삼각형이네. 민호 : 꼭짓점이 삼각기둥의 꼭짓점의 개수보다 1개 적어. 지영 : 밑면의 모양이 다각형이야.</p><p class="pt">Боковые грани — треугольники; вершин на 1 меньше, чем у треугольной призмы. Сколько рёбер?</p><p>Подсказка: это <span class="kr">유형</span> 91, а не <span class="kr">정다면체</span>. Семья по слову <span class="kr">삼각형</span>; у <span class="kr">삼각기둥</span> вершин 2·3.</p></div></details>
+    </div>
+  </div>
+</section>
+
+<!-- 94 -->
+<section id="t94">
+  <div class="type">
+    <div class="type-h"><span class="tn">94</span><b>정다면체의 전개도</b><span>Развёртки · стр. 181–182 · 547–550</span></div>
+    <div class="box analogy">
+      <span class="tag">Представь</span>
+      <p>Развёртка — это коробка из-под пиццы, которую разрезали по рёбрам и положили плоско. При склейке каждый край встречается ровно с одним другим краем, а несколько точек развёртки собираются в одну вершину.</p>
+    </div>
+    <div class="nets" id="nets"></div>
+    <p class="cap">Развёртки как в учебнике (стр. 181), перерисованы. У одного тела бывает много разных развёрток.</p>
+    <div class="box ex">
+      <span class="tag">Правило куба</span>
+      <p>В ряду из трёх квадратов крайние — <b>противоположные</b> грани (не касаются). Противоположные грани куба параллельны и не имеют общей вершины. В одной вершине куба всегда встречаются три грани, среди которых нет противоположных.</p>
+    </div>
+    <div class="prob">
+      <div class="phead"><span class="pno">547</span><span class="badge">중</span><span class="badge rep">대표 유제</span></div>
+      <p class="pq">다음 그림은 각 면에 1부터 6까지의 숫자가 하나씩 쓰인 정육면체의 전개도이다. 이 정육면체의 한 꼭짓점에서 만나는 세 면에 쓰인 수의 합이 될 수 <u>없는</u> 것은?</p>
+      <p class="pt">На гранях куба числа 1–6. Какой суммой НЕ может быть сумма трёх граней, сходящихся в одной вершине?</p>
+      <svg id="n547" viewBox="0 0 260 180" class="figsm"></svg>
+      <ul class="opts"><li>① 7</li><li>② 9</li><li>③ 10</li><li>④ 12</li><li>⑤ 13</li></ul>
+      <details class="h"><summary>Подсказка</summary><div><p>Сначала найди три пары противоположных граней (правило куба). В вершине встречаются по одной грани из каждой пары.</p></div></details>
+      <details class="s"><summary>Решение</summary><div>
+        <ol class="steps">
+          <li>Ряд 1 – 3 – 6: крайние 1 и 6 противоположны.</li>
+          <li>Положим 3 на стол. Тогда 5 (под 3) — передняя стенка, 6 — правая стенка, а 4, приклеенная к 6 сверху, складывается назад. Значит 4 и 5 противоположны.</li>
+          <li>Осталось 2 и 3 — они тоже противоположны (2 станет крышкой).</li>
+          <li>Пары: (1, 6), (4, 5), (2, 3). В вершине по одному числу из каждой пары: возможные суммы 1+4+2 = 7, 8, 9, 12, 13, 14.</li>
+          <li>10 получить нельзя.</li>
+        </ol>
+        <p class="ans">Ответ: ③ 10</p>
+      </div></details>
+    </div>
+    <div class="rest">
+      <details class="h"><summary><b>548</b>подсказка</summary><div><p class="pq">다음 그림은 주사위의 전개도이다. 이 전개도를 이용하여 만들어진 주사위로 옳은 것은?</p><p class="pt">Дана развёртка игрального кубика. Какой из пяти кубиков из неё получится? (рисунок в учебнике, стр. 181)</p><p>Подсказка: сначала найди пары противоположных граней по правилу куба. Любой вариант, где две противоположные грани видны одновременно, сразу вычёркивай. Потом проверь, как повёрнуты точки на гранях 2, 3 и 6.</p></div></details>
+      <details class="h"><summary><b>549</b>подсказка</summary><div><p class="pq">다음 전개도로 만들어진 입체도형에서 꼭짓점 A와 겹치는 꼭짓점은? ① 점 B ② 점 C ③ 점 D ④ 점 E ⑤ 점 F</p><svg id="n549" viewBox="0 0 260 120" class="figsm"></svg><p class="pt">Из 4 треугольников складывается <span class="kr">정사면체</span>. С какой точкой совпадёт A?</p><p>Подсказка: у тетраэдра 4 вершины, а точек на развёртке 6 — значит, две пары точек совпадут. Сложи средние треугольники ACD и CDE, затем загни крайние. Ищи точку на противоположном конце полоски.</p></div></details>
+      <details class="h"><summary><b>550</b>подсказка</summary><div><p class="pq">다음 그림과 같은 전개도를 이용하여 정육면체를 만들었을 때, 면 FGHI와 서로 평행인 면은? ① 면 ABMN ② 면 BCDM ③ 면 MDEL ④ 면 LEFK ⑤ 면 KFIJ</p><svg id="n550" viewBox="0 0 280 200" class="figsm"></svg><p class="pt">Какая грань будет параллельна грани FGHI?</p><p>Подсказка: в ряду из четырёх квадратов (BCDM, MDEL, LEFK, KFIJ) ищи пары через одну. Грань FGHI висит снизу, а одна грань — сверху ряда: куда они сложатся?</p></div></details>
+    </div>
+  </div>
+</section>
+
+<!-- 95 -->
+<section id="t95">
+  <div class="type">
+    <div class="type-h"><span class="tn">95</span><b>정다면체의 각 면의 한가운데 점을 연결하여 만든 입체도형</b><span>Тело из центров граней · стр. 182–183 · 551–554</span></div>
+    <div class="src"><span class="tag">Учебник</span>
+      <p class="ko">정다면체의 각 면의 한가운데 점을 연결하면 또 하나의 정다면체가 만들어진다. 이때<br>(바깥쪽 정다면체의 면의 개수) = (안쪽 정다면체의 꼭짓점의 개수)</p>
+      <p class="pt">Если соединить центры граней правильного многогранника, получится другой правильный многогранник. Число граней внешнего = число вершин внутреннего.</p>
+      <p class="ko">참고: 정사면체 ⇨ 정사면체, 정육면체 ⇨ 정팔면체, 정팔면체 ⇨ 정육면체, 정십이면체 ⇨ 정이십면체, 정이십면체 ⇨ 정십이면체</p>
+    </div>
+    <div class="box analogy">
+      <span class="tag">Представь</span>
+      <p>На каждой грани куба сидит по одному муравью — 6 муравьёв. Соседние муравьи протягивают между собой нитку. Каждый муравей стал вершиной нового тела, значит у нового тела 6 вершин. Это <span class="kr">정팔면체</span>. Включи «центры граней» в лаборатории 2 и посмотри сам.</p>
+    </div>
+    <div class="box ex">
+      <span class="tag">Правило обмена</span>
+      <p><span class="kr">면</span> внешнего = <span class="kr">꼭짓점</span> внутреннего. <span class="kr">꼭짓점</span> внешнего = <span class="kr">면</span> внутреннего. <span class="kr">모서리</span> одинаковые (каждое ребро внешнего даёт одно ребро внутреннего).</p>
+    </div>
+    <div class="prob">
+      <div class="phead"><span class="pno">551</span><span class="badge">중</span><span class="badge rep">대표 유제</span></div>
+      <p class="pq">다음 정팔면체의 각 면의 한가운데에 있는 점을 연결하여 만들어지는 입체도형의 면은 몇 개인가?</p>
+      <p class="pt">Соединим центры граней октаэдра. Сколько граней у нового тела?</p>
+      <svg id="p551" viewBox="0 0 240 200" class="figsm"></svg>
+      <ul class="opts"><li>① 4개</li><li>② 6개</li><li>③ 8개</li><li>④ 12개</li><li>⑤ 16개</li></ul>
+      <details class="h"><summary>Подсказка</summary><div><p>Спрашивают грани <b>внутреннего</b> тела. Они равны вершинам <b>внешнего</b>.</p></div></details>
+      <details class="s"><summary>Решение</summary><div>
+        <ol class="steps">
+          <li>У <span class="kr">정팔면체</span> 8 граней → 8 центров → у внутреннего тела 8 вершин. Это <span class="kr">정육면체</span>.</li>
+          <li>Граней у <span class="kr">정육면체</span> 6. По правилу обмена: граней внутреннего = вершин <span class="kr">정팔면체</span> = 6 ✓</li>
+          <li>Ловушка: ответ ③ 8 — это число граней внешнего тела.</li>
+        </ol>
+        <p class="ans">Ответ: ② 6개</p>
+      </div></details>
+    </div>
+    <div class="rest">
+      <details class="h"><summary><b>552</b>подсказка</summary><div><p class="pq">다음 정육면체의 각 면의 중심을 꼭짓점으로 하는 다면체의 면의 개수를 구하시오.</p><p class="pt">Вершины нового тела — центры граней куба. Сколько у него граней?</p><p>Подсказка: обратная к 551 пара. Граней внутреннего = вершин куба.</p></div></details>
+      <details class="h"><summary><b>553</b>подсказка</summary><div><p class="pq">정이십면체의 각 면의 한가운데 있는 점을 연결하여 만든 입체도형의 모서리의 개수를 구하시오.</p><p class="pt">Соединили центры граней икосаэдра. Сколько рёбер у нового тела?</p><p>Подсказка: здесь спрашивают <span class="kr">모서리</span>. Рёбра при обмене не меняются. Можно проверить: внутри получится <span class="kr">정십이면체</span>.</p></div></details>
+      <details class="h"><summary><b>554</b>подсказка</summary><div><p class="pq">정육면체의 각 면의 한가운데에 있는 점을 연결하여 만든 다면체의 모서리의 개수를 구하시오.</p><p class="pt">Соединили центры граней куба. Сколько рёбер?</p><p>Подсказка: как 553. Рёбер у внутреннего столько же, сколько у куба.</p></div></details>
+    </div>
+  </div>
+</section>
+
+<!-- 96 -->
+<section id="t96">
+  <div class="type">
+    <div class="type-h"><span class="tn">96</span><b>정다면체의 단면</b><span>Сечения куба · стр. 183–184 · 555–558</span></div>
+    <div class="src"><span class="tag">Учебник</span>
+      <p class="ko">정육면체를 한 평면으로 잘랐을 때 생기는 단면의 모양은 다음의 네 가지가 있다. — 삼각형, 사각형, 오각형, 육각형</p>
+      <p class="pt">Если разрезать куб одной плоскостью, в сечении получится треугольник, четырёхугольник, пятиугольник или шестиугольник.</p>
+    </div>
+    <div class="box analogy">
+      <span class="tag">Представь</span>
+      <p>Режешь кубик тофу или масла одним ровным движением ножа. Нож проходит через несколько граней куба, и на каждой грани остаётся один отрезок — сторона сечения. Граней у куба 6, поэтому у сечения не больше 6 сторон, а <span class="kr">칠각형</span> невозможен.</p>
+    </div>
+    <div class="four" id="secs"></div>
+    <div class="prob">
+      <div class="phead"><span class="pno">555</span><span class="badge">중</span><span class="badge rep">대표 유제</span></div>
+      <p class="pq">다음 그림은 정육면체이다. 세 점 A, C, H를 지나는 평면으로 자를 때 생기는 단면의 모양은?</p>
+      <p class="pt">Разрежем куб плоскостью через точки A, C, H. Какое получится сечение?</p>
+      <svg id="p555" viewBox="0 0 260 230" class="figsm"></svg>
+      <button type="button" class="btn c" id="b555" aria-pressed="false" style="align-self:flex-start">показать сечение</button>
+      <ul class="opts"><li>① 정삼각형</li><li>② 직각삼각형</li><li>③ 정사각형</li><li>④ 직사각형</li><li>⑤ 정사각형이 아닌 마름모</li></ul>
+      <details class="h"><summary>Подсказка</summary><div><p>Посмотри на каждую сторону: AC, CH, AH. На какой грани куба лежит каждая и чем она является для этой грани?</p></div></details>
+      <details class="s"><summary>Решение</summary><div>
+        <ol class="steps">
+          <li>AC лежит на верхней грани ABCD — это её диагональ.</li>
+          <li>CH лежит на правой грани CDHG — тоже диагональ.</li>
+          <li>AH лежит на задней грани ADHE — тоже диагональ.</li>
+          <li>Все грани куба — одинаковые квадраты, значит все их диагонали равны: AC = CH = AH.</li>
+          <li>Треугольник с тремя равными сторонами — <span class="kr">정삼각형</span>.</li>
+        </ol>
+        <p class="ans">Ответ: ① 정삼각형</p>
+      </div></details>
+    </div>
+    <div class="rest">
+      <details class="h"><summary><b>556</b>подсказка</summary><div><p class="pq">다음 그림의 정육면체를 세 꼭짓점 B, D, G를 지나는 평면으로 자를 때 생기는 단면의 모양은? ① 정삼각형 ② 정사각형 ③ 직사각형 ④ 정오각형 ⑤ 마름모</p><p class="pt">Сечение через B, D, G?</p><p>Подсказка: та же идея, что 555. Проверь, что BD, DG, BG — диагонали граней (на рисунке 555 те же буквы).</p></div></details>
+      <details class="h"><summary><b>557</b>подсказка</summary><div><p class="pq">다음 그림의 정육면체에서 A, B, C, D를 지나는 평면으로 자를 때 자른 단면이 될 수 있는 도형을 보기에서 있는 대로 고른 것은? 〈보기〉 ㄱ. 직사각형 ㄴ. 사다리꼴 ㄷ. 오각형 ㄹ. 삼각형 ㅁ. 칠각형 ㅂ. 육각형</p><p class="pt">Точки A, B, C, D лежат на разных рёбрах куба (рисунок в учебнике, стр. 184). Какие сечения возможны?</p><p>Подсказка: плоскость проходит через 4 точки на 4 разных гранях, поэтому сторон у сечения минимум 4 — <span class="kr">삼각형</span> отпадает. <span class="kr">칠각형</span> невозможен никогда. Подумай, сколько ещё граней может задеть нож.</p></div></details>
+      <details class="h"><summary><b>558</b>подсказка</summary><div><p class="pq">정육면체를 한 평면으로 잘랐을 때, 나올 수 있는 단면의 모양은 보기 중 몇 가지인가? 〈보기〉 ㄱ. 정삼각형 ㄴ. 정사각형 ㄷ. 오각형 ㄹ. 육각형 ① 0 ② 1 ③ 2 ④ 3 ⑤ 4</p><p class="pt">Сколько из этих сечений возможны?</p><p>Подсказка: посмотри на четыре рисунка выше и на задачу 555. Для <span class="kr">정사각형</span> режь параллельно грани.</p></div></details>
+    </div>
+  </div>
+</section>
+
+<!-- summary -->
+<section id="sum">
+  <h2><span class="num">7</span>Шпаргалка · <span class="kr">정리</span></h2>
+  <div class="tbl"><table>
+    <thead><tr><th><span class="kr">유형</span></th><th>Что спрашивают</th><th>Что делать</th></tr></thead>
+    <tbody>
+      <tr><td>91 <span class="kr">조건</span></td><td>Тело по условиям</td><td><span class="kr">옆면</span> → семья; число граней/рёбер/вершин → <span class="m">n</span></td></tr>
+      <tr><td>92 <span class="kr">이해</span></td><td>Верно / неверно</td><td>2 условия; граней в вершине 3, 3, 4, 3, 5; гранями бывают только 60°, 90°, 108°</td></tr>
+      <tr><td>93 <span class="kr">개수</span></td><td>Грани, рёбра, вершины</td><td>4·6·4, 6·12·8, 8·12·6, 12·30·20, 20·30·12</td></tr>
+      <tr><td>94 <span class="kr">전개도</span></td><td>Развёртки, совпадающие точки</td><td>В ряду из трёх крайние противоположны</td></tr>
+      <tr><td>95 <span class="kr">한가운데 점</span></td><td>Тело из центров граней</td><td><span class="kr">면</span> ↔ <span class="kr">꼭짓점</span>, <span class="kr">모서리</span> не меняются</td></tr>
+      <tr><td>96 <span class="kr">단면</span></td><td>Сечение куба</td><td>От 3 до 6 сторон; диагонали граней равны</td></tr>
+    </tbody>
+  </table></div>
+  <div class="box warn">
+    <span class="tag">Частые ошибки</span>
+    <ul class="mistakes">
+      <li>Думать, что у <span class="kr">정이십면체</span> грани пятиугольные. Пятиугольники только у <span class="kr">정십이면체</span>.</li>
+      <li>Путать 12 и 20: <span class="kr">정십이면체</span> 12 граней и 20 вершин, <span class="kr">정이십면체</span> наоборот.</li>
+      <li>Сравнивать сумму углов в вершине с 180°. Нужно сравнивать с <b>360°</b>.</li>
+      <li>В задачах 95 ответить числом граней внешнего тела, а спрашивали про внутреннее.</li>
+      <li>Считать, что из одинаковых граней всегда получается <span class="kr">정다면체</span>. Нужно ещё одинаковое число граней в каждой вершине.</li>
+      <li>Пропустить <span class="kr">않은</span> или <span class="kr">모두 고르면</span>.</li>
+    </ul>
+  </div>
+  <div class="box ex">
+    <span class="tag">Бонус-проверка</span>
+    <p>Для всех пяти тел: вершины − рёбра + грани = 2. Например, <span class="kr">정이십면체</span>: 12 − 30 + 20 = 2.</p>
+  </div>
+</section>
+
+</div>
+
+<script>
+(()=>{
+const NS="http://www.w3.org/2000/svg";
+function el(tag,a,p){const e=document.createElementNS(NS,tag);for(const k in a){if(k==="text")e.textContent=a[k];else e.setAttribute(k,a[k]);}if(p)p.appendChild(e);return e;}
+function dpath(pts){return pts.map((q,i)=>(i?"L":"M")+q[0].toFixed(1)+" "+q[1].toFixed(1)).join(" ")+" Z";}
+function clear(s){while(s.firstChild)s.removeChild(s.firstChild);}
+const $=id=>document.getElementById(id);
+
+/* ---------- 2D regular polygon on an edge ---------- */
+function poly(a,b,n){const pts=[a,b];let h=Math.atan2(b[1]-a[1],b[0]-a[0]);const s=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  for(let i=2;i<n;i++){h+=2*Math.PI/n;const l=pts[pts.length-1];pts.push([l[0]+s*Math.cos(h),l[1]+s*Math.sin(h)]);}return pts;}
+function child(par,i,n){return poly(par[(i+1)%par.length],par[i],n);}
+function fit(svg,polys,vbW,vbH,pad){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;polys.forEach(p=>p.forEach(q=>{x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1]);}));
+  const k=Math.min((vbW-2*pad)/(x1-x0),(vbH-2*pad)/(y1-y0));const ox=(vbW-k*(x1-x0))/2-k*x0,oy=(vbH-k*(y1-y0))/2-k*y0;return q=>[ox+k*q[0],oy+k*q[1]];}
+
+/* ---------- warm-up polygons ---------- */
+(()=>{const box=$("polys");[[3,"정삼각형",60],[4,"정사각형",90],[5,"정오각형",108],[6,"정육각형",120]].forEach(([n,ko,ang])=>{
+  const c=document.createElement("div");c.className="card";const svg=el("svg",{viewBox:"0 0 120 110"},c);
+  const R=42,cx=60,cy=n===3?62:56;const pts=[];for(let i=0;i<n;i++){const t=-Math.PI/2+Math.PI/n+2*Math.PI*i/n+(n===3?Math.PI/3:0);pts.push([cx+R*Math.cos(t),cy+R*Math.sin(t)]);}
+  // put a vertex at bottom-left for angle mark
+  el("path",{d:dpath(pts),fill:"var(--blue-fill)",stroke:"var(--blue)","stroke-width":2},svg);
+  const v=pts[0],a=pts[1],b=pts[n-1];const ua=Math.atan2(a[1]-v[1],a[0]-v[0]),ub=Math.atan2(b[1]-v[1],b[0]-v[0]);
+  let dl=ub-ua;while(dl>Math.PI)dl-=2*Math.PI;while(dl<-Math.PI)dl+=2*Math.PI;const arc=[];for(let i=0;i<=12;i++){const t=ua+dl*i/12;arc.push([v[0]+12*Math.cos(t),v[1]+12*Math.sin(t)]);}
+  el("path",{d:arc.map((q,i)=>(i?"L":"M")+q[0].toFixed(1)+" "+q[1].toFixed(1)).join(" "),fill:"none",stroke:"var(--coral)","stroke-width":2},svg);
+  c.insertAdjacentHTML("beforeend",`<b>${ko}</b><span class="ang" style="color:var(--coral)">${ang}°</span><span>180×${n-2}÷${n}</span>`);box.appendChild(c);});})();
+
+/* ---------- 3D solids ---------- */
+const PHI=(1+Math.sqrt(5))/2;
+function cyc(a,b,c){const out=[];const sa=a?[1,-1]:[1],sb=b?[1,-1]:[1],sc=c?[1,-1]:[1];
+  for(const i of sa)for(const j of sb)for(const k of sc){const p=[a*i,b*j,c*k];out.push(p,[p[1],p[2],p[0]],[p[2],p[0],p[1]]);}return out;}
+function rawVerts(k){
+  if(k==="tetra")return[[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]];
+  if(k==="cube"){const o=[];for(const x of[1,-1])for(const y of[1,-1])for(const z of[1,-1])o.push([x,y,z]);return o;}
+  if(k==="octa")return[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+  if(k==="icosa")return cyc(0,1,PHI);
+  const o=[];for(const x of[1,-1])for(const y of[1,-1])for(const z of[1,-1])o.push([x,y,z]);return o.concat(cyc(0,1/PHI,PHI));}
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],
+  crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],nrm=a=>{const l=Math.hypot(...a);return a.map(x=>x/l);};
+function hull(V){const F=[],seen=new Set();const n=V.length;
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)for(let k=j+1;k<n;k++){let N=crs(sub(V[j],V[i]),sub(V[k],V[i]));if(Math.hypot(...N)<1e-6)continue;N=nrm(N);let d=dot(N,V[i]);if(d<0){N=N.map(x=>-x);d=-d;}
+    if(V.some(v=>dot(N,v)>d+1e-6))continue;const idx=[];V.forEach((v,m)=>{if(Math.abs(dot(N,v)-d)<1e-6)idx.push(m);});const key=idx.join(",");if(seen.has(key))continue;seen.add(key);
+    const c=idx.reduce((s,m)=>[s[0]+V[m][0]/idx.length,s[1]+V[m][1]/idx.length,s[2]+V[m][2]/idx.length],[0,0,0]);const u=nrm(sub(V[idx[0]],c)),w=crs(N,u);
+    idx.sort((p,q)=>Math.atan2(dot(sub(V[p],c),w),dot(sub(V[p],c),u))-Math.atan2(dot(sub(V[q],c),w),dot(sub(V[q],c),u)));F.push({v:idx,c});}
+  return F;}
+function edgesOf(F){const m=new Map();F.forEach((f,fi)=>f.v.forEach((a,i)=>{const b=f.v[(i+1)%f.v.length];const k=Math.min(a,b)+"-"+Math.max(a,b);if(!m.has(k))m.set(k,{a:Math.min(a,b),b:Math.max(a,b),f:[]});m.get(k).f.push(fi);}));return[...m.values()];}
+const SOL={};
+["tetra","cube","octa","dodeca","icosa"].forEach(k=>{const V=rawVerts(k).map(nrm);const F=hull(V);const E=edgesOf(F);
+  const DV=F.map(f=>f.c);const DE=E.map(e=>({a:e.f[0],b:e.f[1]}));SOL[k]={V,F,E,DV,DE};});
+const INFO={tetra:{ko:"정사면체",ru:"тетраэдр",face:"정삼각형",dual:"정사면체"},cube:{ko:"정육면체",ru:"куб",face:"정사각형",dual:"정팔면체"},octa:{ko:"정팔면체",ru:"октаэдр",face:"정삼각형",dual:"정육면체"},dodeca:{ko:"정십이면체",ru:"додекаэдр",face:"정오각형",dual:"정이십면체"},icosa:{ko:"정이십면체",ru:"икосаэдр",face:"정삼각형",dual:"정십이면체"}};
+const TINT={tetra:"var(--coral-fill)",cube:"var(--green-fill)",octa:"var(--blue-fill)",dodeca:"rgba(128,100,200,.30)",icosa:"var(--amber-fill)"};
+function rot(p,yaw,pitch){const cy=Math.cos(yaw),sy=Math.sin(yaw);let x=p[0]*cy+p[2]*sy,z=-p[0]*sy+p[2]*cy,y=p[1];const cp=Math.cos(pitch),sp=Math.sin(pitch);return[x,y*cp-z*sp,y*sp+z*cp];}
+function render3D(svg,k,yaw,pitch,o){clear(svg);const S=SOL[k];const P=S.V.map(v=>rot(v,yaw,pitch));
+  const pr=q=>[o.cx+o.R*q[0],o.cy-o.R*q[1]];const Q=P.map(pr);
+  const fv=S.F.map(f=>rot(f.c,yaw,pitch)[2]>1e-6);
+  // nearest vertex
+  let hv=-1;if(o.vtx){let best=-9;P.forEach((p,i)=>{if(p[2]>best){best=p[2];hv=i;}});}
+  const tint=o.tint||TINT[k];
+  // back edges
+  S.E.forEach(e=>{if(e.f.some(fi=>fv[fi]))return;el("line",{x1:Q[e.a][0],y1:Q[e.a][1],x2:Q[e.b][0],y2:Q[e.b][1],stroke:"var(--muted)","stroke-width":1,"stroke-dasharray":"4 3"},svg);});
+  if(o.dual){const DP=S.DV.map(c=>rot(c,yaw,pitch));const DQ=DP.map(pr);
+    // dual faces: one per original vertex, made of centers of faces around it
+    S.V.forEach((v,vi)=>{const fs=S.F.map((f,fi)=>f.v.includes(vi)?fi:-1).filter(x=>x>=0);const vr=rot(v,yaw,pitch);if(vr[2]<=0)return;
+      const c=fs.reduce((s,fi)=>[s[0]+DQ[fi][0],s[1]+DQ[fi][1]],[0,0]).map(x=>x/fs.length);fs.sort((a,b)=>Math.atan2(DQ[a][1]-c[1],DQ[a][0]-c[0])-Math.atan2(DQ[b][1]-c[1],DQ[b][0]-c[0]));
+      el("path",{d:dpath(fs.map(fi=>DQ[fi])),fill:"var(--coral-fill)",stroke:"none"},svg);});
+    S.DE.forEach(e=>{const front=S.E.find(x=>x.f[0]===e.a&&x.f[1]===e.b||x.f[0]===e.b&&x.f[1]===e.a);const vis=rot(nrm(S.V[front.a].map((x,i)=>x+S.V[front.b][i])),yaw,pitch)[2]>0;
+      el("line",{x1:DQ[e.a][0],y1:DQ[e.a][1],x2:DQ[e.b][0],y2:DQ[e.b][1],stroke:"var(--coral)","stroke-width":vis?2:1.1,"stroke-dasharray":vis?"":"3 3"},svg);});
+    DQ.forEach((q,i)=>{if(fv[i])el("circle",{cx:q[0],cy:q[1],r:3.4,fill:"var(--coral)"},svg);});}
+  // front faces
+  S.F.forEach((f,fi)=>{if(!fv[fi])return;const hl=hv>=0&&f.v.includes(hv);
+    el("path",{d:dpath(f.v.map(i=>Q[i])),fill:hl?"var(--amber-fill)":tint,"fill-opacity":o.dual?.35:1,stroke:"none"},svg);});
+  S.E.forEach(e=>{if(!e.f.some(fi=>fv[fi]))return;el("line",{x1:Q[e.a][0],y1:Q[e.a][1],x2:Q[e.b][0],y2:Q[e.b][1],stroke:"var(--ink)","stroke-width":o.thin?1.2:1.7,"stroke-linecap":"round"},svg);});
+  if(hv>=0)el("circle",{cx:Q[hv][0],cy:Q[hv][1],r:5,fill:"var(--amber)",stroke:"var(--surface)","stroke-width":1.5},svg);
+  return hv>=0?S.F.filter(f=>f.v.includes(hv)).length:0;}
+
+/* five thumbnails */
+(()=>{const box=$("five");[["tetra",4],["cube",6],["octa",8],["dodeca",12],["icosa",20]].forEach(([k,n])=>{const c=document.createElement("div");c.className="card";
+  const svg=el("svg",{viewBox:"0 0 120 120"},c);render3D(svg,k,k==="tetra"?5.08:0.45,k==="tetra"?0.35:0.3,{cx:60,cy:60,R:k==="tetra"?44:48,thin:true});
+  c.insertAdjacentHTML("beforeend",`<b>${INFO[k].ko}</b><span>${n} граней · ${INFO[k].face}</span>`);box.appendChild(c);});})();
+
+/* bipyramid counterexample */
+(()=>{const svg=$("bipy");const cx=110,cy=90;const top=[cx,18],bot=[cx,162];const e=[[cx-70,96],[cx+18,110],[cx+70,84],[cx-14,74]];
+  // equator: e0 left, e1 front, e2 right, e3 back(hidden)
+  [[top,e[0],e[1]],[top,e[1],e[2]],[bot,e[0],e[1]],[bot,e[1],e[2]]].forEach(t=>el("path",{d:dpath(t),fill:"var(--coral-fill)",stroke:"var(--ink)","stroke-width":1.5,"stroke-linejoin":"round"},svg));
+  [[top,e[3]],[bot,e[3]],[e[0],e[3]],[e[3],e[2]]].forEach(([a,b])=>el("line",{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:"var(--muted)","stroke-dasharray":"4 3"},svg));
+  el("circle",{cx:top[0],cy:top[1],r:5,fill:"var(--amber)"},svg);el("text",{x:top[0]+10,y:top[1]+4,text:"3 грани"},svg);
+  el("circle",{cx:e[0][0],cy:e[0][1],r:5,fill:"var(--blue)"},svg);el("text",{x:e[0][0]-8,y:e[0][1]+22,text:"4 грани"},svg);})();
+
+/* ---------- Lab A: angles at a vertex ---------- */
+const NAME={"3-3":"정사면체","3-4":"정팔면체","3-5":"정이십면체","4-3":"정육면체","5-3":"정십이면체"};
+const found=new Set();const A={n:3,k:3};
+function renderA(){const svg=$("angSvg");clear(svg);const {n,k}=A;const ang=180*(n-2)/n,tot=ang*k,s=n===6?72:n===5?82:92;const cx=180,cy=170;
+  const start=90+(360-tot)/2;
+  for(let i=0;i<k;i++){const th=(start+i*ang)*Math.PI/180;// math coords: y up
+    const pts=[[0,0]];let h=th;let p=[0,0];for(let j=1;j<n;j++){p=[p[0]+s*Math.cos(h),p[1]+s*Math.sin(h)];pts.push(p);h+=2*Math.PI/n;}
+    const sp=pts.map(q=>[cx+q[0],cy-q[1]]);
+    el("path",{d:dpath(sp),fill:tot>360+1e-9?"var(--coral-fill)":"var(--blue-fill)",stroke:"var(--blue)","stroke-width":1.8,"stroke-linejoin":"round"},svg);}
+  const r=30;
+  if(tot<360-1e-9){const a0=(start+tot)*Math.PI/180,a1=(start+360)*Math.PI/180;// gap wedge
+    el("path",{d:`M${cx} ${cy} L${cx+r*1.9*Math.cos(a0)} ${cy-r*1.9*Math.sin(a0)} A${r*1.9} ${r*1.9} 0 0 0 ${cx+r*1.9*Math.cos(a1)} ${cy-r*1.9*Math.sin(a1)} Z`,fill:"var(--amber-fill)",stroke:"var(--amber)","stroke-width":1.5},svg);
+    const am=(a0+a1)/2;el("text",{x:cx+r*2.6*Math.cos(am),y:cy-r*2.6*Math.sin(am)+4,"text-anchor":"middle",text:"щель "+Math.round(360-tot)+"°",style:"font-weight:600;fill:var(--amber)"},svg);}
+  el("circle",{cx,cy,r:5,fill:"var(--ink)"},svg);
+  const ok=tot<360-1e-9,flat=Math.abs(tot-360)<1e-9;const key=n+"-"+k;
+  let st;if(ok&&NAME[key]){found.add(key);st=`<span class="status ok">Меньше 360° → складывается вершина. Это <span class="kr">${NAME[key]}</span>!</span>`;}
+  else if(flat)st=`<span class="status flat">Ровно 360° → плитки лежат плоско, как пол. Вершины нет.</span>`;
+  else st=`<span class="status">Больше 360° → плитки налезают друг на друга. Не получится.</span>`;
+  $("angRo").innerHTML=`<span>${k} × ${Math.round(ang)}° = <b class="ang">${Math.round(tot)}°</b></span>`+st;
+  $("kV").textContent=k;
+  $("found").innerHTML=["3-3","3-4","3-5","4-3","5-3"].map(x=>`<span class="${found.has(x)?"on":""}">${NAME[x]}</span>`).join("");}
+$("pSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;A.n=+b.dataset.n;document.querySelectorAll("#pSeg button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));renderA();});
+$("kR").addEventListener("input",e=>{A.k=+e.target.value;renderA();});
+renderA();
+
+/* ---------- Lab B: viewer ---------- */
+const B={k:"cube",yaw:25*Math.PI/180,pitch:0.42,vtx:true,dual:false};
+const CNT={tetra:[4,6,4,3],cube:[6,12,8,3],octa:[8,12,6,4],dodeca:[12,30,20,3],icosa:[20,30,12,5]};
+function renderB(){const m=render3D($("viewSvg"),B.k,B.yaw,B.pitch,{cx:170,cy:160,R:128,vtx:B.vtx,dual:B.dual});const I=INFO[B.k],c=CNT[B.k];
+  let h=`<span style="font:700 22px var(--f-kr)">${I.ko}</span><span class="muted">${I.ru} · грань <span class="kr">${I.face}</span></span><span><span class="kr">면</span> ${c[0]} · <span class="kr">모서리</span> ${c[1]} · <span class="kr">꼭짓점</span> ${c[2]}</span>`;
+  if(B.vtx)h+=`<span style="color:var(--amber)">В подсвеченной вершине сходится <b>${m}</b> грани(ей)</span>`;
+  if(B.dual){const d=CNT[{tetra:"tetra",cube:"octa",octa:"cube",dodeca:"icosa",icosa:"dodeca"}[B.k]];h+=`<span style="color:var(--coral)">Внутри: <b class="kr">${I.dual}</b> · вершин ${d[2]} = граней снаружи ${c[0]}</span>`;}
+  $("viewRo").innerHTML=h;}
+$("sSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;B.k=b.dataset.s;document.querySelectorAll("#sSeg button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));renderB();});
+$("yawR").addEventListener("input",e=>{B.yaw=+e.target.value*Math.PI/180;renderB();});
+[["vBtn","vtx"],["dBtn","dual"]].forEach(([id,key])=>$(id).addEventListener("click",e=>{B[key]=!B[key];e.currentTarget.setAttribute("aria-pressed",B[key]);renderB();}));
+(()=>{const svg=$("viewSvg");let drag=null;svg.addEventListener("pointerdown",e=>{drag=[e.clientX,e.clientY,B.yaw,B.pitch];svg.setPointerCapture(e.pointerId);svg.style.cursor="grabbing";});
+  svg.addEventListener("pointermove",e=>{if(!drag)return;B.yaw=drag[2]+(e.clientX-drag[0])*0.012;B.pitch=Math.max(-1.3,Math.min(1.3,drag[3]+(e.clientY-drag[1])*0.012));
+    const d=((B.yaw*180/Math.PI)%360+360)%360;$("yawR").value=Math.round(d);renderB();});
+  const up=()=>{drag=null;svg.style.cursor="grab";};svg.addEventListener("pointerup",up);svg.addEventListener("pointercancel",up);})();
+renderB();
+
+/* ---------- nets (type 94) ---------- */
+(()=>{const box=$("nets");const s=1,h=Math.sqrt(3)/2;const nets=[];
+  // tetra
+  {const T=poly([0,0],[1,0],3);nets.push(["정사면체","var(--coral-fill)","var(--coral)",[T,child(T,0,3),child(T,1,3),child(T,2,3)]]);}
+  // cube cross
+  {const sq=(x,y)=>[[x,y],[x+1,y],[x+1,y+1],[x,y+1]];nets.push(["정육면체","var(--green-fill)","var(--green)",[sq(1,0),sq(0,1),sq(1,1),sq(2,1),sq(3,1),sq(1,2)]]);}
+  // octa: antiprism strip + 2 caps
+  {const T=k=>[(k+0.5),0],Bp=k=>[k,h];const P=[];for(let k=0;k<3;k++){P.push([Bp(k),Bp(k+1),T(k)]);P.push([T(k),T(k+1),Bp(k+1)]);}
+   P.push([T(0),T(1),[1,-h]]);P.push([Bp(2),Bp(3),[2.5,2*h]]);nets.push(["정팔면체","var(--blue-fill)","var(--blue)",P]);}
+  // dodeca: two flowers
+  {const C1=poly([0,0],[1,0],5);const pet=[0,1,2,3,4].map(i=>child(C1,i,5));const Q=child(pet[0],2,5);const C2=child(Q,2,5);
+   const pet2=[1,2,3,4].map(i=>child(C2,i,5));nets.push(["정십이면체","rgba(128,100,200,.30)","rgb(128,100,200)",[C1,...pet,Q,C2,...pet2]]);}
+  // icosa
+  {const T=k=>[(k+0.5),0],Bp=k=>[k,h];const P=[];for(let k=0;k<5;k++){P.push([Bp(k),Bp(k+1),T(k)]);P.push([T(k),T(k+1),Bp(k+1)]);P.push([T(k),T(k+1),[k+1,-h]]);P.push([Bp(k),Bp(k+1),[k+0.5,2*h]]);}
+   nets.push(["정이십면체","var(--amber-fill)","var(--amber)",P]);}
+  nets.forEach(([ko,fill,str,P])=>{const c=document.createElement("div");c.className="card";const svg=el("svg",{viewBox:"0 0 160 120"},c);const f=fit(svg,P,160,120,8);
+    P.forEach(p=>el("path",{d:dpath(p.map(f)),fill,stroke:str,"stroke-width":1.2,"stroke-linejoin":"round"},svg));
+    c.insertAdjacentHTML("beforeend",`<b>${ko}</b><span>${P.length} граней</span>`);box.appendChild(c);});})();
+
+/* problem nets */
+(()=>{// 547
+  const svg=$("n547");const u=46,ox=22,oy=12;const cells=[[0,2,4],[0,3,2],[1,0,1],[1,1,3],[1,2,6],[2,1,5]];
+  cells.forEach(([r,c,n])=>{el("rect",{x:ox+c*u,y:oy+r*u,width:u,height:u,fill:"var(--surface)",stroke:"var(--ink)","stroke-width":1.5},svg);el("text",{x:ox+c*u+u/2,y:oy+r*u+u/2+6,"text-anchor":"middle",text:n,style:"font:600 18px var(--f-math)"},svg);});
+  // 549
+  const s2=$("n549"),h=Math.sqrt(3)/2,k=70,o=[30,22];const P=n=>[o[0]+k*n[0],o[1]+k*n[1]];const L={A:[0.5,0],D:[1.5,0],F:[2.5,0],B:[0,h],C:[1,h],E:[2,h]};
+  el("path",{d:dpath([L.A,L.F,L.E,L.B].map(P)),fill:"var(--coral-fill)",stroke:"var(--ink)","stroke-width":1.5},s2);
+  [["A","C"],["C","D"],["D","E"]].forEach(([a,b])=>{const p=P(L[a]),q=P(L[b]);el("line",{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:"var(--ink)","stroke-dasharray":"4 3"},s2);});
+  Object.entries(L).forEach(([n,q])=>{const p=P(q);el("text",{x:p[0]+(n==="F"?6:-4),y:p[1]+(q[1]?18:-6),"text-anchor":"middle",class:"lbl",text:n},s2);});
+  // 550
+  const s3=$("n550"),u3=44,o3=[50,22];const pt={A:[0,0],N:[1,0],B:[0,1],M:[1,1],L:[2,1],K:[3,1],J:[4,1],C:[0,2],D:[1,2],E:[2,2],F:[3,2],I:[4,2],G:[3,3],H:[4,3]};
+  const Pp=n=>[o3[0]+u3*pt[n][0],o3[1]+u3*pt[n][1]];
+  [["A","N","M","B"],["B","M","D","C"],["M","L","E","D"],["L","K","F","E"],["K","J","I","F"],["F","I","H","G"]].forEach(q=>el("path",{d:dpath(q.map(Pp)),fill:"var(--green-fill)",stroke:"var(--ink)","stroke-width":1.4},s3));
+  const off={A:[-10,-2],N:[8,-2],B:[-12,4],M:[8,-6],L:[0,-7],K:[0,-7],J:[10,-4],C:[-12,8],D:[0,17],E:[0,17],F:[-10,14],I:[10,6],G:[-10,14],H:[10,14]};
+  Object.keys(pt).forEach(n=>{const p=Pp(n);el("text",{x:p[0]+off[n][0],y:p[1]+off[n][1],"text-anchor":"middle",class:"lbl",text:n},s3);});
+})();
+
+/* 551 octa */
+render3D($("p551"),"octa",0.55,0.28,{cx:120,cy:100,R:88,tint:"var(--coral-fill)"});
+
+/* ---------- cube sections ---------- */
+const CV=[];for(const x of[0,1])for(const y of[0,1])for(const z of[0,1])CV.push([x,y,z]);
+const CE=[];for(let i=0;i<8;i++)for(let j=i+1;j<8;j++){if(Math.abs(CV[i][0]-CV[j][0])+Math.abs(CV[i][1]-CV[j][1])+Math.abs(CV[i][2]-CV[j][2])===1)CE.push([i,j]);}
+function section(n,d){const pts=[];for(const[i,j]of CE){const a=dot(n,CV[i])-d,b=dot(n,CV[j])-d;if(Math.abs(a)<1e-9)pts.push(CV[i]);if(Math.abs(b)<1e-9)pts.push(CV[j]);if(a*b<0){const t=a/(a-b);pts.push(CV[i].map((v,k)=>v+t*(CV[j][k]-v)));}}
+  const u=[];pts.forEach(p=>{if(!u.some(q=>Math.hypot(...sub(p,q))<1e-6))u.push(p);});return u;}
+function cubeFig(svg,o){clear(svg);const yaw=o.yaw??-0.62,pitch=o.pitch??0.5;
+  const P3=p=>rot([p[0]-.5,p[1]-.5,-(p[2]-.5)],yaw,pitch);const pj=p=>{const q=P3(p);return[o.cx+o.s*q[0],o.cy-o.s*q[1]];};
+  let hid=0,mn=9;CV.forEach((v,i)=>{const z=P3(v)[2];if(z<mn){mn=z;hid=i;}});
+  const faces=[[[0,0,0],[1,0,0],[1,1,0],[0,1,0]],[[0,1,0],[1,1,0],[1,1,1],[0,1,1]],[[1,0,0],[1,0,1],[1,1,1],[1,1,0]],[[0,0,0],[0,0,1],[0,1,1],[0,1,0]],[[0,0,0],[1,0,0],[1,0,1],[0,0,1]],[[0,0,1],[1,0,1],[1,1,1],[0,1,1]]];
+  faces.forEach(f=>{const c=f.reduce((s,p)=>[s[0]+p[0]/4,s[1]+p[1]/4,s[2]+p[2]/4],[0,0,0]);if(P3(c)[2]<=0)return;el("path",{d:dpath(f.map(pj)),fill:"var(--sunk)","fill-opacity":.8,stroke:"none"},svg);});
+  if(o.sec){const P=o.sec.map(pj);const c=P.reduce((a,p)=>[a[0]+p[0]/P.length,a[1]+p[1]/P.length],[0,0]);P.sort((a,b)=>Math.atan2(a[1]-c[1],a[0]-c[0])-Math.atan2(b[1]-c[1],b[0]-c[0]));
+    el("path",{d:dpath(P),fill:o.secFill||"var(--coral-fill)",stroke:o.secStroke||"var(--coral)","stroke-width":2,"stroke-linejoin":"round"},svg);}
+  CE.forEach(([i,j])=>{const h=(i===hid||j===hid);const a=pj(CV[i]),b=pj(CV[j]);el("line",{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:h?"var(--muted)":"var(--ink)","stroke-width":h?1:1.6,"stroke-dasharray":h?"4 3":""},svg);});
+  if(o.labels){const L={A:[0,1,1],B:[0,1,0],C:[1,1,0],D:[1,1,1],E:[0,0,1],F:[0,0,0],G:[1,0,0],H:[1,0,1]};
+    Object.entries(L).forEach(([n,p])=>{const q=pj(p);const d=P3(p);let dx=d[0]*28,dy=-d[1]*22;if(o.lofs&&o.lofs[n]){dx=o.lofs[n][0];dy=o.lofs[n][1];}el("text",{x:q[0]+dx,y:q[1]+dy+5,"text-anchor":"middle",class:"lbl",text:n},svg);});}}
+(()=>{const box=$("secs");[["삼각형",[1,1,-1],1.45,"var(--coral-fill)","var(--coral)"],["사각형",[1,0,0],0.55,"var(--blue-fill)","var(--blue)"],["오각형",[1,0.7,0.3],1.15,"var(--green-fill)","var(--green)"],["육각형",[1,1,-1],0.5,"var(--amber-fill)","var(--amber)"]].forEach(([ko,n,d,f,s])=>{
+  const c=document.createElement("div");c.className="card";const svg=el("svg",{viewBox:"0 0 150 140"},c);cubeFig(svg,{s:72,cx:75,cy:70,sec:section(n,d),secFill:f,secStroke:s});
+  c.insertAdjacentHTML("beforeend",`<b>${ko}</b>`);box.appendChild(c);});})();
+let show555=false;function r555(){cubeFig($("p555"),{s:110,cx:130,cy:115,yaw:-1.0,pitch:0.6,lofs:{C:[-14,12],E:[-14,-2]},labels:true,sec:show555?[[0,1,1],[1,1,0],[1,0,1]]:null});}
+$("b555").addEventListener("click",e=>{show555=!show555;e.currentTarget.setAttribute("aria-pressed",show555);r555();});r555();
+})();
+</script>

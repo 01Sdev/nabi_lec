@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>속도와 거리 — урок</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif:ital,wght@0,400;1,400;1,600&family=Unbounded:wght@500;700&display=swap">
+<style>
+/* Layout: словарь → разминка → положение → путь → лаборатория → рецепт → учебник → сборник → шпаргалка. */
+:root{
+  --bg:#f6f7f9;
+  --paper:#ffffff;
+  --ink:#1c2230;
+  --muted:#5b6475;
+  --line:#dfe3ea;
+  --blue:#2457c5;      /* v > 0, движение вправо */
+  --blue-soft:#e8eefb;
+  --coral:#d9483b;     /* v < 0, движение влево */
+  --coral-soft:#fbeceb;
+  --green:#1f8a5b;     /* пример, ответ */
+  --green-soft:#e6f4ec;
+  --amber:#a86a00;     /* аналогия */
+  --amber-soft:#fbf2e0;
+  --violet:#7346c2;    
+  --violet-soft:#f0eafb;
+  --grid:#eef0f4;
+  --f-display:"Unbounded","Golos Text","Noto Sans KR",sans-serif;
+  --f-body:"Golos Text","Noto Sans KR",system-ui,sans-serif;
+  --f-kr:"Noto Sans KR","Golos Text",sans-serif;
+  --f-math:"Noto Serif","Times New Roman",serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12151c;--paper:#1a1f29;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2c3342;
+  --blue:#7ea2ff;--blue-soft:#1f2a45;--coral:#ff8a7d;--coral-soft:#3a2224;
+  --green:#5fd39b;--green-soft:#173126;--amber:#f0b54a;--amber-soft:#33291a;
+  --violet:#b99bff;--violet-soft:#2a2240;--grid:#222836;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12151c;--paper:#1a1f29;--ink:#e6e9f0;--muted:#9aa3b5;--line:#2c3342;
+  --blue:#7ea2ff;--blue-soft:#1f2a45;--coral:#ff8a7d;--coral-soft:#3a2224;
+  --green:#5fd39b;--green-soft:#173126;--amber:#f0b54a;--amber-soft:#33291a;
+  --violet:#b99bff;--violet-soft:#2a2240;--grid:#222836;
+  color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.65;padding-block:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:820px;margin:0 auto;padding-block:40px 80px;display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{text-wrap:balance;margin:0}
+h1{font-family:var(--f-display);font-weight:700;font-size:clamp(26px,5.6vw,42px);line-height:1.15;letter-spacing:-.01em}
+h2{font-family:var(--f-display);font-weight:600;font-size:clamp(21px,4vw,27px);line-height:1.25}
+h3{font-size:19px;font-weight:600;margin-top:8px}
+p{margin:0}
+section{display:flex;flex-direction:column;gap:18px}
+.kr{font-family:var(--f-kr);font-weight:500}
+.lead{font-size:19px;color:var(--muted);max-width:62ch}
+.m{font-family:var(--f-math);font-style:italic;white-space:nowrap}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .15em;line-height:1.25;font-style:italic;font-family:var(--f-math)}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .25em}
+.frac>span:last-child{padding:0 .25em}
+.sec-num{font-family:var(--f-display);color:var(--blue);font-size:15px;font-weight:700}
+.head{display:flex;flex-direction:column;gap:6px}
+.pos{color:var(--blue);font-weight:600}
+.neg{color:var(--coral);font-weight:600}
+.acc{color:var(--violet);font-weight:600}
+.zero{color:var(--green);font-weight:600}
+
+header{display:flex;flex-direction:column;gap:14px}
+.crumb{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--paper);border:1px solid var(--line);color:var(--muted)}
+
+.vocab{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.term{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.term .k{font-family:var(--f-kr);font-weight:700;font-size:17px}
+.term .r{color:var(--blue);font-weight:600;font-size:15px}
+.term .n{color:var(--muted);font-size:14px;line-height:1.45}
+
+.box{border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.theorem{background:var(--paper);border:2px solid var(--blue)}
+.theorem .tk{font-family:var(--f-kr);font-size:17px;line-height:1.85}
+.theorem .tr{border-top:1px dashed var(--line);padding-top:10px}
+.label{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.theorem .label{color:var(--blue)}
+.analogy{background:var(--amber-soft)}
+.analogy .label{color:var(--amber)}
+.warn{background:var(--coral-soft)}
+.warn .label{color:var(--coral)}
+.note{background:var(--blue-soft)}
+.note .label{color:var(--blue)}
+.ex{background:var(--paper);border:1px solid var(--line)}
+.ex .label{color:var(--green)}
+.steps{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:6px}
+.steps li::marker{color:var(--muted);font-weight:600}
+ul.plain{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+.calc{font-family:var(--f-math);background:var(--bg);border-radius:8px;padding:10px 14px;display:flex;flex-direction:column;gap:4px;overflow-x:auto}
+.calc .ok{color:var(--green);font-style:normal;font-family:var(--f-body);font-size:15px}
+
+/* цепочка 위치 → 속도 → 가속도 */
+.chain{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px}
+.chain .node{flex:1 1 150px;border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;align-items:center;text-align:center;min-width:0}
+.chain .node .k{font-family:var(--f-kr);font-weight:700}
+.chain .node .r{font-size:14px}
+.chain .n1{background:var(--grid)}
+.chain .n2{background:var(--blue-soft);color:var(--ink)}
+.chain .n3{background:var(--violet-soft)}
+.chain .arrow{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;color:var(--muted);flex:0 0 auto;padding:0 4px;text-align:center}
+.chain .arrow b{font-size:22px;color:var(--coral);line-height:1}
+
+.cond{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.cond>div{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.cond .n{font-family:var(--f-display);font-size:13px}
+
+figure{margin:0;display:flex;flex-direction:column;gap:8px;min-width:0}
+figcaption{font-size:14px;color:var(--muted)}
+figure svg{width:100%;height:auto;display:block}
+.fig-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;align-items:start}
+svg text{font-family:var(--f-math);font-style:italic}
+
+.lab{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.lab svg{width:100%;height:auto;display:block;touch-action:none}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.controls label{font-weight:600}
+input[type=range]{flex:1 1 240px;accent-color:var(--green);min-width:0}
+button{font:inherit;font-size:15px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--blue)}
+button[aria-pressed="true"]{background:var(--blue);color:var(--paper);border-color:var(--blue)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.readout>div{border-radius:10px;padding:10px 12px;font-size:15px;display:flex;flex-direction:column;gap:2px;background:var(--bg);border:1px solid var(--line)}
+.readout b{font-family:var(--f-math);font-size:20px;font-weight:400;font-variant-numeric:tabular-nums}
+.status{border-radius:10px;padding:10px 14px;font-weight:600;border:1px solid var(--line);background:var(--bg)}
+.status.st-pos{background:var(--blue-soft);border-color:var(--blue);color:var(--blue)}
+.status.st-neg{background:var(--coral-soft);border-color:var(--coral);color:var(--coral)}
+.status.st-hit{background:var(--green-soft);border-color:var(--green);color:var(--green)}
+.status.st-trap{background:var(--amber-soft);border-color:var(--amber);color:var(--amber)}
+
+.prob{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.prob-top{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.pnum{font-family:var(--f-display);font-weight:700;color:var(--blue);font-size:22px}
+.lvl{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--bg);color:var(--muted);font-family:var(--f-kr)}
+.src{font-size:12px;color:var(--muted);font-family:var(--f-kr)}
+.tag{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--green-soft);color:var(--green);font-weight:600}
+.tag.hint{background:var(--amber-soft);color:var(--amber)}
+.opts{display:flex;flex-wrap:wrap;gap:6px 22px;font-family:var(--f-math)}
+.pk{font-size:16px;line-height:1.85}
+details{border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;font-weight:600;color:var(--blue)}
+details[open] summary{margin-bottom:10px}
+details+details{border-top:none;padding-top:0}
+details>div,details>p,details>figure{margin-bottom:8px}
+.answer{display:inline-block;background:var(--green-soft);color:var(--green);font-weight:700;padding:2px 10px;border-radius:6px}
+.type-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hint-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.hint-grid .prob{padding:14px 16px;gap:8px}
+.hint-grid .pnum{font-size:18px}
+
+.tbl-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:520px;background:var(--paper);border-radius:10px;overflow:hidden}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:15px}
+th{background:var(--blue-soft);font-weight:600}
+footer{color:var(--muted);font-size:14px}
+@media (max-width:480px){.hint-grid{grid-template-columns:1fr}.chain .arrow{flex-basis:100%;flex-direction:row;gap:6px}.chain .arrow b{transform:rotate(90deg)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* знак определённого интеграла с пределами справа: ∫ₐᵇ */
+.dint{display:inline-flex;align-items:center;vertical-align:middle;font-family:var(--f-math);font-style:italic;white-space:nowrap;margin:0 .05em}
+.dint .s{font-size:1.5em;line-height:1}
+.lim{display:inline-flex;flex-direction:column;justify-content:space-between;font-size:.62em;line-height:1.05;height:2.35em;margin-left:.08em;font-family:var(--f-math);font-style:italic;white-space:nowrap}
+.lim span:last-child{margin-left:-.45em}
+.bl{display:inline-flex;align-items:center;vertical-align:middle;font-family:var(--f-math)}
+.bl .s{font-size:1.45em;line-height:1;font-style:normal}
+
+.sol{display:flex;flex-direction:column;gap:14px}
+.st{border-left:3px solid var(--green);padding:2px 0 2px 14px;min-width:0}
+.st>*+*{margin-top:6px}
+.st>.calc,.st>p{margin-bottom:0}
+.st>b{color:var(--green)}
+.why{font-size:15px;color:var(--muted);line-height:1.55}
+.use{font-size:15px;border-top:1px dashed var(--amber);padding-top:10px;line-height:1.55}
+.calc>span{white-space:nowrap}
+.calc .frac{font-size:.92em}
+.cond .n{font-weight:700;letter-spacing:.04em}
+figure svg{max-width:560px;margin:0 auto}
+.fig-row figure svg{max-width:340px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="crumb">
+    <span class="chip kr">미적분1</span>
+    <span class="chip kr">III 적분 › 2 정적분의 활용</span>
+    <span class="chip">учебник, стр. 178–180</span>
+    <span class="chip">сборник задач, стр. 198–210</span>
+  </div>
+  <h1><span class="kr">속도와 거리</span><br>Скорость, положение и путь</h1>
+  <p class="lead">Раньше мы шли от положения к скорости: <span class="kr">미분</span>. Сегодня идём обратно: знаем скорость и через <span class="kr">정적분</span> находим, где точка оказалась и сколько она на самом деле прошла. Главное за урок: «где оказался» и «сколько прошёл» это два разных числа.</p>
+</header>
+
+<!-- ===== 0 словарь ===== -->
+<section id="vocab">
+  <div class="head">
+    <span class="sec-num">0 · <span class="kr">단어장</span></span>
+    <h2>Словарик: корейские слова из учебника</h2>
+  </div>
+  <p>Слова со стр. 178 и из задач 672–681. На контрольной условие будет на корейском, поэтому учи их в таком виде.</p>
+  <div class="vocab">
+    <div class="term"><span class="k">수직선</span><span class="r">числовая прямая</span><span class="n">수직선 위를 움직이는 점 = точка, движущаяся по числовой прямой</span></div>
+    <div class="term"><span class="k">점 P</span><span class="r">точка P</span><span class="n">та самая «машинка», за которой следим</span></div>
+    <div class="term"><span class="k">시각 t</span><span class="r">момент времени t</span><span class="n">시각 <span class="m">t</span>에서의 = в момент <span class="m">t</span></span></div>
+    <div class="term"><span class="k">속도</span><span class="r">скорость</span><span class="n"><span class="m">v(t)</span>, может быть отрицательной</span></div>
+    <div class="term"><span class="k">위치</span><span class="r">положение, координата</span><span class="n"><span class="m">x(t)</span>: где точка стоит на прямой</span></div>
+    <div class="term"><span class="k">위치의 변화량</span><span class="r">изменение положения (перемещение)</span><span class="n">конец минус начало, может быть &lt; 0</span></div>
+    <div class="term"><span class="k">움직인 거리</span><span class="r">пройденный путь</span><span class="n">весь километраж, всегда ≥ 0</span></div>
+    <div class="term"><span class="k">원점</span><span class="r">начало координат, точка 0</span><span class="n">원점을 출발하여 = стартуя из 0</span></div>
+    <div class="term"><span class="k">출발하다</span><span class="r">стартовать, выезжать</span><span class="n">좌표가 1인 점을 출발 = старт из точки 1</span></div>
+    <div class="term"><span class="k">좌표</span><span class="r">координата</span><span class="n">좌표가 1인 점 = точка с координатой 1</span></div>
+    <div class="term"><span class="k">운동 방향</span><span class="r">направление движения</span><span class="n">운동 방향을 바꾸다 = развернуться</span></div>
+    <div class="term"><span class="k">양의 방향 · 음의 방향</span><span class="r">положительное · отрицательное направление</span><span class="n">вправо (+) · влево (−)</span></div>
+    <div class="term"><span class="k">정지하다</span><span class="r">остановиться</span><span class="n">정지할 때 <span class="m">v(t) = 0</span></span></div>
+    <div class="term"><span class="k">변화량</span><span class="r">изменение (величины)</span><span class="n">변화 = изменение, 양 = количество</span></div>
+    <div class="term"><span class="k">가장 멀리 떨어져 있다</span><span class="r">находится дальше всего</span><span class="n">원점으로부터 = от начала координат</span></div>
+    <div class="term"><span class="k">제동 장치 · 작동시키다</span><span class="r">тормоз · включить</span><span class="n">задача 677 про поезд</span></div>
+    <div class="term"><span class="k">매초 50 m · m/초</span><span class="r">50 м в секунду · м/с</span><span class="n">초 = секунда</span></div>
+    <div class="term"><span class="k">상수 · 양수 k</span><span class="r">константа · положительное число k</span><span class="n">단, <span class="m">a</span>는 상수이다 = где <span class="m">a</span> константа</span></div>
+    <div class="term"><span class="k">두 점 P, Q가 만나다</span><span class="r">две точки встречаются</span><span class="n">значит, их положения равны: <span class="m">x₁(t) = x₂(t)</span></span></div>
+    <div class="term"><span class="k">가속도</span><span class="r">ускорение</span><span class="n"><span class="m">a(t) = v′(t)</span>, бывает в сборнике</span></div>
+  </div>
+</section>
+
+<!-- ===== 1 разминка ===== -->
+<section id="warmup">
+  <div class="head">
+    <span class="sec-num">1 · разминка</span>
+    <h2>Что нужно помнить с прошлых уроков</h2>
+  </div>
+  <div class="chain">
+    <div class="node n1"><span class="k">위치</span><span class="r">положение <span class="m">x(t)</span></span></div>
+    <div class="arrow"><span style="color:var(--coral)">미분 →</span><b>⇄</b><span style="color:var(--blue)">← 적분</span></div>
+    <div class="node n2"><span class="k">속도</span><span class="r">скорость <span class="m">v(t)</span></span></div>
+    <div class="arrow"><span style="color:var(--coral)">미분 →</span><b>→</b></div>
+    <div class="node n3"><span class="k">가속도</span><span class="r">ускорение <span class="m">a(t)</span></span></div>
+  </div>
+  <p>Урок 24.10 (<span class="kr">속도와 가속도</span>): скорость это производная положения, <span class="m">v(t) = x′(t)</span>. Раз <span class="m">x</span> это первообразная для <span class="m">v</span>, то по формуле Ньютона–Лейбница</p>
+  <div class="calc"><span><span class="dint"><span class="s">∫</span><span class="lim"><span>b</span><span>a</span></span></span>v(t)dt = x(b) − x(a)</span></div>
+  <div class="cond">
+    <div>
+      <span class="n pos">ИНТЕГРАЛ = ПЛОЩАДЬ СО ЗНАКОМ</span>
+      <p>Урок 26.11 (<span class="kr">넓이</span>): кусок графика <span class="pos">над осью</span> идёт с плюсом, <span class="neg">под осью</span> с минусом.</p>
+    </div>
+    <div>
+      <span class="n neg">ПЛОЩАДЬ = ИНТЕГРАЛ МОДУЛЯ</span>
+      <p>Чтобы минусы не съедали плюсы, берём <span class="m">|f|</span>: ищем нули, делим на куски, где надо ставим минус.</p>
+    </div>
+  </div>
+  <p>Сегодня обе идеи работают вместе: <span class="pos">площадь со знаком</span> под графиком <span class="m">v(t)</span> даёт <span class="kr">위치의 변화량</span>, а <strong>честная площадь</strong> даёт <span class="kr">움직인 거리</span>.</p>
+</section>
+
+<!-- ===== 2 положение ===== -->
+<section id="position">
+  <div class="head">
+    <span class="sec-num">2 · <span class="kr">위치와 위치의 변화량</span></span>
+    <h2>Положение и изменение положения</h2>
+  </div>
+
+  <div class="box analogy">
+    <span class="label">Аналогия: лифт в многоэтажке</span>
+    <p>Ты садишься в лифт на <strong>3-м этаже</strong>. Лифт едет <span class="pos">вверх на 5 этажей</span>, потом <span class="neg">вниз на 7</span>. Где ты вышел? <span class="m">3 + 5 − 7 = 1</span>: на 1-м этаже.</p>
+    <p>Тут три разных числа. Где стартовал: <strong>3</strong> (это <span class="m">x₀</span>). Насколько сдвинулся: <span class="m">+5 − 7 = −2</span> (это <span class="kr">위치의 변화량</span>, минус значит «ниже, чем был»). Сколько этажей проехал: <span class="m">5 + 7 = 12</span> (это <span class="kr">움직인 거리</span>, о нём в разделе 3).</p>
+    <p class="use"><strong>В жизни:</strong> шагомер в телефоне считает пройденный путь, а карта показывает, где ты сейчас. Пошёл в магазин и вернулся домой: шагомер насчитал 2 км, а изменение положения равно нулю.</p>
+  </div>
+
+  <div class="box theorem">
+    <span class="label">Учебник, стр. 178 · <span class="kr">1 수직선 위를 움직이는 점의 위치와 움직인 거리</span></span>
+    <p class="tk">수직선 위를 움직이는 점 <span class="m">P</span>의 시각 <span class="m">t</span>에서의 속도가 <span class="m">v(t)</span>이고, 시각 <span class="m">t = a</span>에서의 점 <span class="m">P</span>의 위치가 <span class="m">x₀</span>일 때<br>
+    (1) 시각 <span class="m">t</span>에서의 점 <span class="m">P</span>의 위치 <span class="m">x</span>는 &nbsp;<span class="m">x = x₀ + </span><span class="dint"><span class="s">∫</span><span class="lim"><span>t</span><span>a</span></span></span><span class="m">v(t)dt</span><br>
+    (2) 시각 <span class="m">t = a</span>에서 <span class="m">t = b</span>까지 점 <span class="m">P</span>의 위치의 변화량은 &nbsp;<span class="dint"><span class="s">∫</span><span class="lim"><span>b</span><span>a</span></span></span><span class="m">v(t)dt</span></p>
+    <p class="tr">Точка <span class="m">P</span> движется по числовой прямой, её скорость в момент <span class="m">t</span> равна <span class="m">v(t)</span>, а в момент <span class="m">t = a</span> она стоит в точке <span class="m">x₀</span>. Тогда<br>
+    (1) положение точки в момент <span class="m">t</span>: <strong>старт + интеграл скорости</strong>;<br>
+    (2) изменение положения от <span class="m">t = a</span> до <span class="m">t = b</span>: <strong>просто интеграл скорости</strong>, без старта.</p>
+  </div>
+
+  <div class="fig-row">
+    <figure>
+      <svg id="figDisp" role="img" aria-label="График скорости: площадь над осью с плюсом, под осью с минусом"></svg>
+      <figcaption>Площадь под графиком <span class="m">v(t)</span> показывает сдвиг. <span class="pos">Над осью</span> точка едет вправо (+), <span class="neg">под осью</span> влево (−). <span class="kr">위치의 변화량</span> = синее минус коралловое.</figcaption>
+    </figure>
+    <div class="box note">
+      <span class="label"><span class="kr">참고</span> · знак скорости</span>
+      <p class="kr">① <span class="m">v(t) &gt; 0</span>이면 점 <span class="m">P</span>는 양의 방향으로 움직이고, <span class="m">v(t) &lt; 0</span>이면 점 <span class="m">P</span>는 음의 방향으로 움직인다.</p>
+      <p class="kr">② 점 <span class="m">P</span>가 정지하거나 운동 방향을 바꿀 때는 <span class="m">v(t) = 0</span>이다.</p>
+      <p>① Если <span class="m">v(t) &gt; 0</span>, точка едет в <span class="pos">положительную сторону</span> (вправо), если <span class="m">v(t) &lt; 0</span>, то в <span class="neg">отрицательную</span> (влево).<br>② Когда точка останавливается или разворачивается, <span class="m">v(t) = 0</span>.</p>
+    </div>
+  </div>
+
+  <div class="cond">
+    <div><span class="n">(1) <span class="kr">위치</span></span><p>Вопрос «где точка?». Ответ зависит от <strong>старта</strong>: <span class="m">x₀ + ∫v</span>. Если <span class="kr">원점을 출발</span>, то <span class="m">x₀ = 0</span>.</p></div>
+    <div><span class="n">(2) <span class="kr">위치의 변화량</span></span><p>Вопрос «на сколько сдвинулась?». Старт не нужен: <span class="m">∫v</span>. Ответ <strong>может быть отрицательным</strong>: значит, точка в итоге левее, чем была.</p></div>
+  </div>
+
+  <div class="box ex">
+    <span class="label">Пример (учебник) · <span class="m">v(t) = 1 − t</span>, старт из точки с координатой 1</span>
+    <p class="kr">좌표가 1인 점을 출발하여 수직선 위를 움직이는 점 <span class="m">P</span>의 시각 <span class="m">t</span>에서의 속도가 <span class="m">v(t) = 1 − t</span>일 때, 점 <span class="m">P</span>의 시각 <span class="m">t</span>에서의 위치를 <span class="m">x = f(t)</span>라 하자.</p>
+    <p>Точка стартует из координаты 1, её скорость <span class="m">v(t) = 1 − t</span>, положение обозначим <span class="m">x = f(t)</span>.</p>
+    <div class="sol">
+      <div class="st"><b>① Положение в момент t = 3.</b>
+        <div class="calc"><span>f(3) = 1 + <span class="dint"><span class="s">∫</span><span class="lim"><span>3</span><span>0</span></span></span>(1 − t)dt = 1 + [t − <span class="frac"><span>1</span><span>2</span></span>t²]<span class="lim"><span>3</span><span>0</span></span> = 1 + (3 − <span class="frac"><span>9</span><span>2</span></span>) = −<span class="frac"><span>1</span><span>2</span></span></span></div>
+        <p class="why">Старт <span class="m">x₀ = 1</span> обязательно прибавляем: спрашивают <span class="kr">위치</span>.</p>
+      </div>
+      <div class="st"><b>② Изменение положения от t = 0 до t = 3.</b>
+        <div class="calc"><span>f(3) − f(0) = <span class="dint"><span class="s">∫</span><span class="lim"><span>3</span><span>0</span></span></span>(1 − t)dt = −<span class="frac"><span>3</span><span>2</span></span></span><span class="ok">проверка: −1/2 − 1 = −3/2 ✓</span></div>
+        <p class="why">Минус значит: в итоге точка на 1,5 левее, чем была в начале.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 3 путь ===== -->
+<section id="distance">
+  <div class="head">
+    <span class="sec-num">3 · <span class="kr">움직인 거리</span></span>
+    <h2>Пройденный путь</h2>
+  </div>
+
+  <div class="box analogy">
+    <span class="label">Аналогия: такси и счётчик</span>
+    <p>Таксист довёз тебя на 4 км вперёд, понял, что пропустил поворот, и вернулся на 1 км назад. Ты стоишь в 3 км от старта. Но счётчик насчитал <strong>5 км</strong>, и платить придётся за 5. Счётчику всё равно, вперёд едет машина или назад: он только прибавляет.</p>
+    <p>Так же устроен <span class="kr">움직인 거리</span>: каждый кусок пути считаем <strong>с плюсом</strong>, даже если он «назад». В формуле за это отвечает модуль <span class="m">|v(t)|</span>.</p>
+  </div>
+
+  <div class="box theorem">
+    <span class="label">Учебник, стр. 178 · (3)</span>
+    <p class="tk">(3) 시각 <span class="m">t = a</span>에서 <span class="m">t = b</span>까지 점 <span class="m">P</span>가 움직인 거리 <span class="m">s</span>는 &nbsp;<span class="m">s = </span><span class="dint"><span class="s">∫</span><span class="lim"><span>b</span><span>a</span></span></span><span class="m">|v(t)|dt</span></p>
+    <p class="tr">(3) Путь <span class="m">s</span>, который точка <span class="m">P</span> прошла от <span class="m">t = a</span> до <span class="m">t = b</span>, равен интегралу от <strong>модуля</strong> скорости. Это та же формула, что и <span class="kr">넓이</span>: честная площадь между графиком <span class="m">v(t)</span> и осью <span class="m">t</span>.</p>
+  </div>
+
+  <div class="fig-row">
+    <figure>
+      <svg id="figWarn" role="img" aria-label="Числовая прямая: точка едет от f(a) вправо до f(b), потом влево до f(c)"></svg>
+      <figcaption>Рисунок из <span class="kr">주의</span>: точка проехала от <span class="m">f(a)</span> <span class="pos">вправо</span> до <span class="m">f(b)</span>, потом <span class="neg">влево</span> до <span class="m">f(c)</span>.</figcaption>
+    </figure>
+    <div class="box warn">
+      <span class="label"><span class="kr">주의</span> · сдвиг ≠ путь</span>
+      <p class="kr">점 <span class="m">P</span>의 위치의 변화량은 단순히 점 <span class="m">P</span>의 위치가 변화한 양을 의미하고, 점 <span class="m">P</span>가 움직인 거리는 운동 방향에 관계없이 점 <span class="m">P</span>가 실제로 움직인 거리를 의미한다.</p>
+      <p>Изменение положения показывает только, <strong>насколько сместилась</strong> точка. Путь показывает, сколько она <strong>реально проехала</strong>, независимо от направления. Для рисунка (<span class="m">a &lt; b &lt; c</span>):</p>
+      <div class="calc"><span>① 위치의 변화량 = f(c) − f(a)</span><span>② 움직인 거리 = |f(b) − f(a)| + |f(c) − f(b)|</span></div>
+    </div>
+  </div>
+
+  <div class="cond">
+    <div><span class="n pos">ШАГ 1 · НУЛИ v(t)</span><p>Реши <span class="m">v(t) = 0</span>. Это моменты, когда точка может развернуться. Оставь только те, что внутри <span class="m">[a, b]</span>.</p></div>
+    <div><span class="n pos">ШАГ 2 · ЗНАК</span><p>На каждом куске подставь число: <span class="m">v &gt; 0</span> едет вправо, <span class="m">v &lt; 0</span> влево.</p></div>
+    <div><span class="n pos">ШАГ 3 · СЧИТАЕМ</span><p>Где <span class="m">v &gt; 0</span>, интегрируем <span class="m">v</span>; где <span class="m">v &lt; 0</span>, интегрируем <span class="m">−v</span>. Всё складываем.</p></div>
+  </div>
+
+  <div class="box ex">
+    <span class="label">Пример (учебник) · ③ путь от t = 0 до t = 3 при <span class="m">v(t) = 1 − t</span></span>
+    <figure>
+      <svg id="figEx" role="img" aria-label="График v = 1 − t: над осью от 0 до 1, под осью от 1 до 3"></svg>
+    </figure>
+    <div class="sol">
+      <div class="st"><b>Шаг 1. Нули.</b>
+        <div class="calc"><span>1 − t = 0 ⇒ t = 1</span></div>
+        <p class="why">В момент <span class="m">t = 1</span> точка разворачивается: до этого ехала вправо, после влево.</p>
+      </div>
+      <div class="st"><b>Шаг 2. Знак.</b>
+        <div class="calc"><span>0 &lt; t &lt; 1: v(t) &gt; 0, &nbsp; 1 &lt; t &lt; 3: v(t) &lt; 0</span></div>
+      </div>
+      <div class="st"><b>Шаг 3. Два куска.</b>
+        <div class="calc">
+          <span><span class="dint"><span class="s">∫</span><span class="lim"><span>3</span><span>0</span></span></span>|v(t)|dt = <span class="dint"><span class="s">∫</span><span class="lim"><span>1</span><span>0</span></span></span>(1 − t)dt + <span class="dint"><span class="s">∫</span><span class="lim"><span>3</span><span>1</span></span></span>(−1 + t)dt</span>
+          <span>= [t − <span class="frac"><span>1</span><span>2</span></span>t²]<span class="lim"><span>1</span><span>0</span></span> + [−t + <span class="frac"><span>1</span><span>2</span></span>t²]<span class="lim"><span>3</span><span>1</span></span> = <span class="frac"><span>1</span><span>2</span></span> + 2 = <span class="frac"><span>5</span><span>2</span></span></span>
+          <span class="ok">путь 5/2 больше, чем |сдвиг| = 3/2 ✓ (точка разворачивалась)</span>
+        </div>
+        <p class="why">Можно и без первообразных: на рисунке это два треугольника. Синий: <span class="m">½ · 1 · 1 = ½</span>. Коралловый: <span class="m">½ · 2 · 2 = 2</span>.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="box warn">
+    <span class="label">Главная ловушка темы</span>
+    <p>Если не делить на куски, получится <span class="m">∫₀³(1 − t)dt = −3/2</span>. Путь отрицательным не бывает! Пока точка не разворачивается, путь и сдвиг совпадают (с точностью до знака). Как только <span class="m">v(t)</span> меняет знак, обязательно режь интеграл в этой точке.</p>
+  </div>
+</section>
+
+<!-- ===== 4 лаборатория ===== -->
+<section id="lab-sec">
+  <div class="head">
+    <span class="sec-num">4 · лаборатория</span>
+    <h2>Едем по числовой прямой</h2>
+  </div>
+  <p>Двигай время <span class="m">t</span>. Сверху график скорости, площадь закрашивается по ходу. Снизу сама точка <span class="m">P</span> на прямой и её след. Найди момент, когда <span class="kr">위치의 변화량</span> и <span class="kr">움직인 거리</span> перестают совпадать.</p>
+  <div class="lab">
+    <div class="controls" role="group" aria-label="Выбор движения">
+      <button id="modeA" aria-pressed="true">Пример: v = 1 − t</button>
+      <button id="modeB" aria-pressed="false">v = t² − 4t + 3</button>
+      <button id="modeC" aria-pressed="false">график из № 678</button>
+    </div>
+    <p id="labDesc" style="color:var(--muted);font-size:15px"></p>
+    <svg id="lab" role="img" aria-label="График скорости и точка на числовой прямой"></svg>
+    <div class="controls">
+      <label for="tSlider">t = <span id="tVal">0</span></label>
+      <input id="tSlider" type="range" min="0" max="3" step="0.01" value="0">
+    </div>
+    <div class="controls">
+      <button id="jumpTurn">Перейти к развороту</button>
+      <button id="jumpEnd">В конец</button>
+    </div>
+    <div class="readout">
+      <div>скорость <span class="kr">속도</span> <b id="rV">0</b></div>
+      <div>положение <span class="kr">위치</span> <b id="rX">0</b></div>
+      <div>сдвиг <span class="kr">위치의 변화량</span> <b id="rD">0</b></div>
+      <div>путь <span class="kr">움직인 거리</span> <b id="rS">0</b></div>
+    </div>
+    <div id="labStatus" class="status" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- ===== 5 рецепт ===== -->
+<section id="recipe">
+  <div class="head">
+    <span class="sec-num">5 · рецепт</span>
+    <h2>Как решать задачи на <span class="kr">속도와 거리</span></h2>
+  </div>
+  <p>Сначала смотри на <strong>последние слова</strong> вопроса: они решают, какую формулу брать.</p>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>В вопросе написано</th><th>Что считать</th><th>Не забудь</th></tr></thead>
+    <tbody>
+      <tr><td class="kr">…의 위치를 구하시오</td><td><span class="m">x₀ + ∫ v dt</span></td><td>старт <span class="m">x₀</span>; <span class="kr">원점</span> → <span class="m">x₀ = 0</span></td></tr>
+      <tr><td class="kr">위치의 변화량</td><td><span class="m">∫ v dt</span></td><td>ответ может быть &lt; 0, нули не ищем</td></tr>
+      <tr><td class="kr">움직인 거리</td><td><span class="m">∫ |v| dt</span></td><td>нули <span class="m">v</span>, деление на куски, всё с плюсом</td></tr>
+      <tr><td class="kr">운동 방향을 바꿀 때</td><td><span class="m">v(t) = 0</span> <strong>и</strong> знак меняется</td><td>касание оси (двойной корень) это не разворот</td></tr>
+      <tr><td class="kr">두 점 P, Q가 만날 때</td><td><span class="m">x₁(t) = x₂(t)</span></td><td>равны <strong>положения</strong>, а не скорости</td></tr>
+      <tr><td>дан график <span class="m">v(t)</span></td><td>площади треугольников и трапеций</td><td>под осью: минус для <span class="kr">위치</span>, плюс для <span class="kr">거리</span></td></tr>
+    </tbody>
+  </table></div>
+  <div class="box warn">
+    <span class="label">Где ошибаются чаще всего</span>
+    <ul class="plain">
+      <li>Путают <span class="kr">위치</span> и <span class="kr">위치의 변화량</span>: забывают прибавить <span class="m">x₀</span> или, наоборот, прибавляют лишнее.</li>
+      <li>Считают <span class="kr">움직인 거리</span> одним интегралом, не проверив, меняет ли <span class="m">v</span> знак. Это самая частая ошибка.</li>
+      <li>По графику <span class="m">v(t)</span> ищут «самую высокую точку графика», хотя дальше всего точка там, где <span class="m">v</span> <strong>меняет знак</strong> (№ 680).</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===== 6 учебник ===== -->
+<section id="textbook">
+  <div class="head">
+    <span class="sec-num">6 · <span class="kr">개념 이해</span></span>
+    <h2>Задачи учебника, стр. 179–180 · № 672–681</h2>
+  </div>
+  <p>Сначала попробуй сам. Открывай подсказку, только если застрял, а разбор после того, как получил ответ.</p>
+
+  <div class="prob">
+    <div class="prob-top"><span class="pnum">672</span><span class="lvl">하</span></div>
+    <p class="kr pk">원점을 출발하여 수직선 위를 움직이는 점 <span class="m">P</span>의 시각 <span class="m">t</span>에서의 속도가 <span class="m">v(t) = −t² + 6t (t ≥ 0)</span>일 때, <span class="m">t = 2</span>에서 <span class="m">t = 4</span>까지 점 <span class="m">P</span>의 위치의 변화량을 구하시오.</p>
+    <p><strong>Перевод:</strong> точка стартует из начала координат, скорость <span class="m">v(t) = −t² + 6t</span>. Найдите изменение положения от <span class="m">t = 2</span> до <span class="m">t = 4</span>.</p>
+    <details><summary>Подсказка</summary><p>Спрашивают <span class="kr">위치의 변화량</span>: просто <span class="m">∫₂⁴ v(t)dt</span>. Слово <span class="kr">원점</span> здесь не понадобится.</p></details>
+    <details><summary>Разбор</summary>
+      <div class="calc"><span><span class="dint"><span class="s">∫</span><span class="lim"><span>4</span><span>2</span></span></span>(−t² + 6t)dt = [−<span class="frac"><span>t³</span><span>3</span></span> + 3t²]<span class="lim"><span>4</span><span>2</span></span> = (−<span class="frac"><span>64</span><span>3</span></span> + 48) − (−<span class="frac"><span>8</span><span>3</span></span> + 12) = −<span class="frac"><span>56</span><span>3</span></span> + 36 = <span class="frac"><span>52</span><span>3</span></span></span></div>
+      <p>Ответ: <span class="answer">52/3</span></p>
+    </details>
+  </div>
+
+  <div class="prob">
+    <div class="prob-top"><span class="pnum">673</span><span class="lvl">하</span></div>
+    <p class="kr pk">원점을 출발하여 수직선 위를 움직이는 점 <span class="m">P</span>의 시각 <span class="m">t</span>에서의 속도가 <span class="m">v(t) = t³ − 3t² + 2t + 3 (t ≥ 0)</span>일 때, 시각 <span class="m">t = 2</span>에서 <span class="m">t = 4</span>까지 점 <span class="m">P</span>의 위치의 변화량을 구하시오.</p>
+    <p><strong>Перевод:</strong> то же самое, скорость <span class="m">v(t) = t³ − 3t² + 2t + 3</span>; изменение положения от <span class="m">t = 2</span> до <span class="m">t = 4</span>.</p>
+    <details><summary>Подсказка</summary><p>Первообразная: <span class="m">t⁴/4 − t³ + t² + 3t</span>. Подставь 4 и 2.</p></details>
+    <details><summary>Разбор</summary>
+      <div class="calc"><span>[<span class="frac"><span>t⁴</span><span>4</span></span> − t³ + t² + 3t]<span class="lim"><span>4</span><span>2</span></span> = (64 − 64 + 16 + 12) − (4 − 8 + 4 + 6) = 28 − 6 = 22</span></div>
+      <p>Ответ: <span class="answer">22</span></p>
+    </details>
+  </div>
+
+  <div class="prob">
+    <div class="prob-top"><span class="pnum">674</span><span class="lvl">중하</span><span class="tag hint">повторение: <span class="kr">넓이</span></span></div>
+    <p class="kr pk">다항함수 <span class="m">f(x)</span>에 대하여 <span class="m">f′(x) = −3x² + 12</span>이다. 곡선 <span class="m">y = f(x)</span>와 직선 <span class="m">y = f(−2)</span>로 둘러싸인 부분의 넓이를 <span class="m">S</span>라 할 때, <span class="m">S</span>의 값을 구하시오.</p>
+    <p><strong>Перевод:</strong> для многочлена <span class="m">f</span> известно <span class="m">f′(x) = −3x² + 12</span>. Найдите площадь <span class="m">S</span> между кривой <span class="m">y = f(x)</span> и прямой <span class="m">y = f(−2)</span>. (Задача на прошлую тему, она просто стоит на этой странице.)</p>
+    <details><summary>Подсказка</summary><p>Константа <span class="m">C</span> не важна: в разности <span class="m">f(x) − f(−2)</span> она сокращается. Разложи <span class="m">f(x) − f(−2)</span> на множители, один корень ты уже знаешь, и он двойной (в точке <span class="m">x = −2</span> касание).</p></details>
+    <details><summary>Разбор</summary>
+      <figure><svg id="p674" role="img" aria-label="Кубическая кривая касается прямой в x = −2 и пересекает в x = 4"></svg></figure>
+      <div class="calc">
+        <span>f(x) = −x³ + 12x + C</span>
+        <span>f(x) − f(−2) = −x³ + 12x + 16 = −(x + 2)²(x − 4)</span>
+        <span>на [−2, 4]: (x + 2)² ≥ 0, 4 − x ≥ 0 ⇒ кривая выше прямой</span>
+        <span>S = <span class="dint"><span class="s">∫</span><span class="lim"><span>4</span><span>−2</span></span></span>(−x³ + 12x + 16)dx = [−<span class="frac"><span>x⁴</span><span>4</span></span> + 6x² + 16x]<span class="lim"><span>4</span><span>−2</span></span> = 96 − (−12) = 108</span>
+        <span class="ok">быстрая формула для кубической с касанием: |a|(β − α)⁴/12 = 6⁴/12 = 108 ✓</span>
+      </div>
+      <p>Ответ: <span class="answer">108</span></p>
+    </details>
+  </div>
+
+  <div class="prob">
+    <div class="prob-top"><span class="pnum">675</span><span class="lvl">하</span><span class="src">2016년 11월 고3 문과 12번 변형</span></div>
+    <p class="kr pk">수직선 위를 움직이는 점 <span class="m">P</span>의 시각 <span class="m">t (t ≥ 0)</span>에서의 속도 <span class="m">v(t)</span>가 <span class="m">v(t) = 2t − 6</span>이다. 이때 <span class="m">t = 1</span>부터 <span class="m">t = 4</span>까지 점 <span class="m">P</span>가 움직인 거리는?</p>
+    <p><strong>Перевод:</strong> скорость <span class="m">v(t) = 2t − 6</span>. Какой путь прошла точка от <span class="m">t = 1</span> до <span class="m">t = 4</span>?</p>
+    <div class="opts"><span>① 9</span><span>② 8</span><span>③ 7</span><span>④ 6</span><span>⑤ 5</span></div>
+    <details><summary>Подсказка</summary><p><span class="m">v = 0</span> при <span class="m">t = 3</span>, а это внутри <span class="m">[1, 4]</span>. Режь на <span class="m">[1, 3]</span> и <span class="m">[3, 4]</span>. График прямой, площади это треугольники.</p></details>
+    <details><summary>Разбор</summary>
+      <div class="calc"><span>[1, 3]: v &lt; 0, треугольник ½ · 2 · 4 = 4</span><span>[3, 4]: v &gt; 0, треугольник ½ · 1 · 2 = 1</span><span>s = 4 + 1 = 5</span></div>
+      <p class="why">Ловушка: <span class="m">∫₁⁴(2t − 6)dt = −3</span>, такого варианта нет, а модуль <span class="m">3</span> тоже неверен.</p>
+      <p>Ответ: <span class="answer">⑤ 5</span></p>
+    </details>
+  </div>
+
+  <div class="prob">
+    <div class="prob-top"><span class="pnum">676</span><span class="lvl">하</span><span class="src">2021년 10월 고3 17번 변형</span></div>
+    <p class="kr pk">수직선 위를 움직이는 점 <span class="m">P</span>의 시각 <span class="m">t (t ≥ 0)</span>에서의 속도 <span class="m">v(t)</span>가 <span class="m">v(t) = 6 − 2t</span>일 때, 시각 <span class="m">t = 0</span>에서 <span class="m">t = 5</span>까지 점 <span class="m">P</span>가 움직인 거리를 구하시오.</p>
+    <p><strong>Перевод:</strong> скорость <span class="m">v(t) = 6 − 2t</span>. Найдите путь от <span class="m">t = 0</span> до <span class="m">t = 5</span>.</p>
+    <details><summary>Подсказка</summary><p>Разворот при <span class="m">t = 3</span>. Два треугольника: один над осью, другой под осью.</p></details>
+    <details><summary>Разбор</summary>
+      <div class="calc"><span>[0, 3]: ½ · 3 · 6 = 9</span><span>[3, 5]: ½ · 2 · 4 = 4</span><span>s = 9 + 4 = 13</span></div>
+      <p>Ответ: <span class="answer">13</span></p>
+    </details>
+  </div>
+
+  <div class="prob">
+    <div class="prob-top"><span class="pnum">677</span><span class="lvl">중하</span></div>
+    <p class="kr pk">직선 철로에서 매초 <span class="m">50 m</span>의 속도로 달리는 열차가 정지하기 위하여 제동 장치를 작동시킨 지 <span class="m">t</span>초 후의 속도 <span class="m">v(t)</span>는 <span class="m">v(t) = 50 − at</span>(m/초)이다. 이 열차가 제동 장치를 작동하여 정지하는 데 80초가 걸린다고 할 때, 제동 장치가 작동하기 시작하여 정지할 때까지 움직인 거리는 몇 km인가? (단, <span class="m">a</span>는 상수이다.)</p>
+    <p><strong>Перевод:</strong> поезд едет по прямой со скоростью 50 м/с. Через <span class="m">t</span> секунд после включения тормоза скорость равна <span class="m">50 − at</span>. До остановки проходит 80 секунд. Какой путь (в км) проехал поезд от начала торможения до остановки?</p>
+    <div class="opts"><span>① 1,8 km</span><span>② 1,9 km</span><span>③ 2 km</span><span>④ 2,1 km</span><span>⑤ 2,2 km</span></div>
+    <details><summary>Подсказка</summary><p>«Остановился через 80 с» значит <span class="m">v(80) = 0</span>: отсюда <span class="m">a</span>. До остановки поезд не разворачивается, так что модуль не мешает. Не забудь перевести метры в километры.</p></details>
+    <details><summary>Разбор</summary>
+      <div class="calc"><span>v(80) = 50 − 80a = 0 ⇒ a = <span class="frac"><span>5</span><span>8</span></span></span><span>s = <span class="dint"><span class="s">∫</span><span class="lim"><span>80</span><span>0</span></span></span>(50 − <span class="frac"><span>5</span><span>8</span></span>t)dt = [50t − <span class="frac"><span>5</span><span>16</span></span>t²]<span class="lim"><span>80</span><span>0</span></span> = 4000 − 2000 = 2000 m</span><span class="ok">или треугольник: ½ · 80 · 50 = 2000 м = 2 км ✓</span></div>
+      <p>Ответ: <span class="answer">③ 2 km</span></p>
+    </details>
+  </div>
+
+  <div class="prob">
+    <div class="prob-top"><span class="pnum">678</span><span class="lvl">중하</span></div>
+    <p class="kr pk">원점을 출발하여 수직선 위를 움직이는 점 <span class="m">P</span>의 시각 <span class="m">t</span>에서의 속도 <span class="m">v(t)</span>의 그래프가 다음 그림과 같을 때, 운동 방향을 바꿀 때까지 움직인 거리를 구하시오.</p>
+    <p><strong>Перевод:</strong> дан график скорости. Найдите путь, который точка прошла до момента, когда она меняет направление движения.</p>
+    <figure><svg id="p678" role="img" aria-label="График v(t): из 0 вниз до −2 при t = 1, до t = 3 на уровне −2, потом вверх через 0 при t = 4 до 2 при t = 5"></svg>
+      <figcaption>Перерисовано по учебнику.</figcaption></figure>
+    <div class="controls"><button id="b678" aria-pressed="false">Показать площадь</button></div>
+    <details><summary>Подсказка</summary><p>Когда <span class="m">v</span> меняет знак? В <span class="m">t = 0</span> точка только стартует, это не разворот. Разворот в <span class="m">t = 4</span>: минус сменяется плюсом. Ищи площадь под осью от 0 до 4.</p></details>
+    <details><summary>Разбор</summary>
+      <div class="calc"><span>от 0 до 4 график под осью: трапеция с основаниями 4 (от 0 до 4) и 2 (от 1 до 3), высота 2</span><span>s = <span class="frac"><span>4 + 2</span><span>2</span></span> · 2 = 6</span><span class="ok">по кускам: 1 + 4 + 1 = 6 ✓</span></div>
+      <p>Ответ: <span class="answer">6</span></p>
+    </details>
+  </div>
+
+  <div class="prob">
+    <div class="prob-top"><span class="pnum">679</span><span class="lvl">중하</span></div>
+    <p class="kr pk">원점을 출발하여 수직선 위를 움직이는 점 <span class="m">P</span>의 시각 <span class="m">t</span>에서의 속도 <span class="m">v(t)</span>의 그래프가 다음 그림과 같다. <span class="m">t = 5</span>에서 점 <span class="m">P</span>의 위치를 구하시오.</p>
+    <p><strong>Перевод:</strong> дан график скорости, старт из начала координат. Найдите положение точки в момент <span class="m">t = 5</span>.</p>
+    <figure><svg id="p679" role="img" aria-label="График v(t): от 0 вниз до −1 при t = 2, затем прямая вверх через 0 при t = 3 до 2 при t = 5"></svg>
+      <figcaption>Перерисовано по учебнику.</figcaption></figure>
+    <div class="controls"><button id="b679" aria-pressed="false">Показать площади</button></div>
+    <details><summary>Подсказка</summary><p>Это <span class="kr">위치</span>, а не путь: площадь под осью берём <strong>с минусом</strong>. Треугольник под осью от 0 до 3 и треугольник над осью от 3 до 5.</p></details>
+    <details><summary>Разбор</summary>
+      <div class="calc"><span>под осью [0, 3]: ½ · 3 · 1 = <span class="frac"><span>3</span><span>2</span></span> → со знаком −</span><span>над осью [3, 5]: ½ · 2 · 2 = 2 → со знаком +</span><span>x(5) = 0 − <span class="frac"><span>3</span><span>2</span></span> + 2 = <span class="frac"><span>1</span><span>2</span></span></span></div>
+      <p>Ответ: <span class="answer">1/2</span></p>
+    </details>
+  </div>
+
+  <div class="prob">
+    <div class="prob-top"><span class="pnum">680</span><span class="lvl">중하</span></div>
+    <p class="kr pk">원점에서 출발하여 수직선 위를 움직이는 점 <span class="m">P</span>의 시각 <span class="m">t (0 ≤ t ≤ 6)</span>에서의 속도 <span class="m">v(t)</span>의 그래프가 다음 그림과 같다. 점 <span class="m">P</span>가 원점으로부터 가장 멀리 떨어져 있을 때, 점 <span class="m">P</span>의 위치를 구하시오.</p>
+    <p><strong>Перевод:</strong> по графику скорости (<span class="m">0 ≤ t ≤ 6</span>) найдите положение точки в тот момент, когда она дальше всего от начала координат.</p>
+    <figure><svg id="p680" role="img" aria-label="График v(t): 2 до t = 2, вниз до 0 при t = 3, до −1 при t = 4, −1 до t = 5, вверх до 0 при t = 6"></svg>
+      <figcaption>Перерисовано по учебнику.</figcaption></figure>
+    <div class="controls"><button id="b680" aria-pressed="false">Показать площади</button></div>
+    <details><summary>Подсказка</summary><p>Пока <span class="m">v &gt; 0</span>, точка уходит вправо и удаляется. После <span class="m">t = 3</span> она едет обратно. Сравни: где она в <span class="m">t = 3</span> и вернётся ли она левее нуля к <span class="m">t = 6</span>?</p></details>
+    <details><summary>Разбор</summary>
+      <div class="calc"><span>x(3) = 2 · 2 + ½ · 1 · 2 = 5 (дальше вправо не уйдёт)</span><span>назад на [3, 6]: трапеция <span class="frac"><span>3 + 1</span><span>2</span></span> · 1 = 2 ⇒ x(6) = 5 − 2 = 3</span><span>в левую сторону точка не уходит, значит максимум |x| = 5 при t = 3</span></div>
+      <p>Ответ: <span class="answer">5</span></p>
+    </details>
+  </div>
+
+  <div class="prob">
+    <div class="prob-top"><span class="pnum">681</span><span class="lvl">중하</span></div>
+    <p class="kr pk">원점을 출발하여 수직선 위를 움직이는 점 <span class="m">P</span>의 시각 <span class="m">t (0 ≤ t ≤ 6)</span>에서의 속도 <span class="m">v(t)</span>의 그래프가 다음 그림과 같다. 시각 <span class="m">t = 6</span>에서 점 <span class="m">P</span>의 위치가 3일 때, 양수 <span class="m">k</span>의 값은?</p>
+    <p><strong>Перевод:</strong> график как в № 680, но верхний уровень равен <span class="m">k</span>. В момент <span class="m">t = 6</span> точка стоит в 3. Найдите положительное число <span class="m">k</span>.</p>
+    <figure><svg id="p681" role="img" aria-label="График v(t): k до t = 2, вниз до 0 при t = 3, до −1 при t = 4, −1 до t = 5, вверх до 0 при t = 6"></svg>
+      <figcaption>Перерисовано по учебнику.</figcaption></figure>
+    <div class="controls"><button id="b681" aria-pressed="false">Показать площади</button></div>
+    <div class="opts"><span>① 1</span><span>② 2</span><span>③ 3</span><span>④ 4</span><span>⑤ 5</span></div>
+    <details><summary>Подсказка</summary><p>Верхняя площадь (прямоугольник + треугольник) зависит от <span class="m">k</span>, нижняя трапеция равна 2. Составь уравнение «плюс минус минус = 3».</p></details>
+    <details><summary>Разбор</summary>
+      <div class="calc"><span>над осью: 2k + ½ · 1 · k = <span class="frac"><span>5k</span><span>2</span></span></span><span>под осью: 2</span><span>x(6) = <span class="frac"><span>5k</span><span>2</span></span> − 2 = 3 ⇒ k = 2</span><span class="ok">совпадает с № 680: там k = 2 и x(6) = 3 ✓</span></div>
+      <p>Ответ: <span class="answer">② 2</span></p>
+    </details>
+  </div>
+</section>
+
+<!-- ===== 7 сборник ===== -->
+<section id="workbook">
+  <div class="head">
+    <span class="sec-num">7 · <span class="kr">문제집</span></span>
+    <h2>Сборник, стр. 198–210</h2>
+  </div>
+  <p>В каждом типе одна задача разобрана полностью. Остальные только с подсказкой: реши сам и сверь ответ с учителем.</p>
+
+  <!-- A -->
+  <div class="type-h"><h3>Тип A · положение и изменение положения</h3></div>
+  <div class="prob">
+    <div class="prob-top"><span class="pnum">758</span><span class="lvl">중하</span><span class="src">2022년 7월 고3 18번</span><span class="tag">ключевая задача</span></div>
+    <p class="kr pk">시각 <span class="m">t = 0</span>일 때 원점을 출발하여 수직선 위를 움직이는 점 <span class="m">P</span>의 시각 <span class="m">t (t ≥ 0)</span>에서의 속도 <span class="m">v(t)</span>가 <span class="m">v(t) = 3t² + 6t − a</span>이다. 시각 <span class="m">t = 3</span>에서의 점 <span class="m">P</span>의 위치가 6일 때, 상수 <span class="m">a</span>의 값을 구하시오.</p>
+    <p><strong>Перевод:</strong> точка стартует из 0 в момент <span class="m">t = 0</span>, скорость <span class="m">3t² + 6t − a</span>. В момент <span class="m">t = 3</span> она стоит в точке 6. Найдите константу <span class="m">a</span>.</p>
+    <details><summary>Разбор</summary>
+      <div class="sol">
+        <div class="st"><b>Шаг 1. Какая формула?</b>
+          <p>Дано <span class="kr">위치</span>: значит <span class="m">x(3) = x₀ + ∫₀³ v dt</span>, а <span class="m">x₀ = 0</span> (<span class="kr">원점을 출발</span>).</p>
+        </div>
+        <div class="st"><b>Шаг 2. Интеграл.</b>
+          <div class="calc"><span><span class="dint"><span class="s">∫</span><span class="lim"><span>3</span><span>0</span></span></span>(3t² + 6t − a)dt = [t³ + 3t² − at]<span class="lim"><span>3</span><span>0</span></span> = 27 + 27 − 3a = 54 − 3a</span></div>
+          <p class="why"><span class="m">a</span> это просто число, его первообразная по <span class="m">t</span> равна <span class="m">at</span>.</p>
+        </div>
+        <div class="st"><b>Шаг 3. Уравнение.</b>
+          <div class="calc"><span>54 − 3a = 6 ⇒ a = 16</span></div>
+          <p class="why">Знак скорости здесь не нужен: для положения модуль не берём.</p>
+        </div>
+      </div>
+      <p>Ответ: <span class="answer">16</span></p>
+    </details>
+  </div>
+  <div class="hint-grid">
+    <div class="prob">
+      <div class="prob-top"><span class="pnum">759</span><span class="lvl">중하</span><span class="tag hint">подсказка</span></div>
+      <p class="kr">수직선 위를 움직이는 점 <span class="m">P</span>의 시각 <span class="m">t (t ≥ 0)</span>에서의 속도 <span class="m">v(t)</span>가 <span class="m">v(t) = −4t + 5</span>이다. 시각 <span class="m">t = 3</span>에서 점 <span class="m">P</span>의 위치가 11일 때, 시각 <span class="m">t = 0</span>에서 점 <span class="m">P</span>의 위치는?</p>
+      <div class="opts"><span>① 11</span><span>② 12</span><span>③ 13</span><span>④ 14</span><span>⑤ 15</span></div>
+      <details><summary>Подсказка</summary><p>Ищем старт: <span class="m">x(3) = x(0) + ∫₀³ v dt</span>. Посчитай интеграл и вырази <span class="m">x(0)</span>.</p></details>
+    </div>
+    <div class="prob">
+      <div class="prob-top"><span class="pnum">757</span><span class="lvl">중하</span><span class="tag hint">подсказка</span></div>
+      <p class="kr">수직선 위를 움직이는 점 <span class="m">P</span>의 시각 <span class="m">t (t ≥ 0)</span>에서의 속도 <span class="m">v(t)</span>가 <span class="m">v(t) = 4t − 10</span>이다. 점 <span class="m">P</span>의 시각 <span class="m">t = 1</span>에서의 위치와 점 <span class="m">P</span>의 시각 <span class="m">t = k (k &gt; 1)</span>에서의 위치가 서로 같을 때, 상수 <span class="m">k</span>의 값은?</p>
+      <div class="opts"><span>① 3</span><span>② <span class="frac"><span>7</span><span>2</span></span></span><span>③ 4</span><span>④ <span class="frac"><span>9</span><span>2</span></span></span><span>⑤ 5</span></div>
+      <details><summary>Подсказка</summary><p>«Положения равны» значит изменение положения равно нулю: <span class="m">∫₁ᵏ(4t − 10)dt = 0</span>. Получится квадратное уравнение, корень <span class="m">k = 1</span> не подходит.</p></details>
+    </div>
+    <div class="prob">
+      <div class="prob-top"><span class="pnum">762</span><span class="lvl">중하</span><span class="tag hint">подсказка</span></div>
+      <p class="kr">수직선 위를 움직이는 점 <span class="m">P</span>의 시각 <span class="m">t (t ≥ 0)</span>에서의 속도 <span class="m">v(t)</span>가 <span class="m">v(t) = 3t² − 4t + k</span>이다. 시각 <span class="m">t = 0</span>에서 점 <span class="m">P</span>의 위치는 0이고, 시각 <span class="m">t = 1</span>에서 점 <span class="m">P</span>의 위치는 −3이다. 시각 <span class="m">t = 1</span>에서 <span class="m">t = 3</span>까지 점 <span class="m">P</span>의 위치의 변화량을 구하시오. (단, <span class="m">k</span>는 상수이다.)</p>
+      <details><summary>Подсказка</summary><p>Сначала найди <span class="m">k</span> из условия <span class="m">0 + ∫₀¹ v dt = −3</span>. Потом считай <span class="m">∫₁³ v dt</span>.</p></details>
+    </div>
+  </div>
+
+  <!-- B -->
+  <div class="type-h"><h3>Тип B · путь с разворотом</h3></div>
+  <div class="prob">
+    <div class="prob-top"><span class="pnum">784</span><span class="lvl">중하</span><span class="src">2023년 7월 고3 8번</span><span class="tag">ключевая задача</span></div>
+    <p class="kr pk">수직선 위를 움직이는 점 <span class="m">P</span>의 시각 <span class="m">t (t ≥ 0)</span>에서의 속도 <span class="m">v(t)</span>가 <span class="m">v(t) = t² − 4t + 3</span>이다. 점 <span class="m">P</span>가 시각 <span class="m">t = 1, t = a (a &gt; 1)</span>에서 운동 방향을 바꿀 때, 점 <span class="m">P</span>가 시각 <span class="m">t = 0</span>에서 <span class="m">t = a</span>까지 움직인 거리는?</p>
+    <p><strong>Перевод:</strong> скорость <span class="m">v(t) = t² − 4t + 3</span>. Точка разворачивается в моменты <span class="m">t = 1</span> и <span class="m">t = a</span>. Какой путь она прошла от <span class="m">t = 0</span> до <span class="m">t = a</span>?</p>
+    <div class="opts"><span>① <span class="frac"><span>7</span><span>3</span></span></span><span>② <span class="frac"><span>8</span><span>3</span></span></span><span>③ 3</span><span>④ <span class="frac"><span>10</span><span>3</span></span></span><span>⑤ <span class="frac"><span>11</span><span>3</span></span></span></div>
+    <details><summary>Разбор</summary>
+      <figure><svg id="w784" role="img" aria-label="Парабола v = t² − 4t + 3: над осью от 0 до 1, под осью от 1 до 3"></svg></figure>
+      <div class="sol">
+        <div class="st"><b>Шаг 1. Моменты разворота.</b>
+          <div class="calc"><span>t² − 4t + 3 = (t − 1)(t − 3) = 0 ⇒ t = 1, 3 ⇒ a = 3</span></div>
+          <p class="why">Корни простые, значит знак <span class="m">v</span> в них действительно меняется: это настоящие развороты.</p>
+        </div>
+        <div class="st"><b>Шаг 2. Знак.</b>
+          <div class="calc"><span>0 &lt; t &lt; 1: v &gt; 0 (вправо), &nbsp; 1 &lt; t &lt; 3: v &lt; 0 (влево)</span></div>
+        </div>
+        <div class="st"><b>Шаг 3. Два куска.</b>
+          <div class="calc">
+            <span>F(t) = <span class="frac"><span>t³</span><span>3</span></span> − 2t² + 3t: F(0) = 0, F(1) = <span class="frac"><span>4</span><span>3</span></span>, F(3) = 9 − 18 + 9 = 0</span>
+            <span><span class="dint"><span class="s">∫</span><span class="lim"><span>1</span><span>0</span></span></span>v dt = <span class="frac"><span>4</span><span>3</span></span>, &nbsp; <span class="dint"><span class="s">∫</span><span class="lim"><span>3</span><span>1</span></span></span>(−v)dt = −(0 − <span class="frac"><span>4</span><span>3</span></span>) = <span class="frac"><span>4</span><span>3</span></span></span>
+            <span>s = <span class="frac"><span>4</span><span>3</span></span> + <span class="frac"><span>4</span><span>3</span></span> = <span class="frac"><span>8</span><span>3</span></span></span>
+          </div>
+          <p class="why">Интересно: <span class="m">F(3) = F(0)</span>, то есть к <span class="m">t = 3</span> точка вернулась в старт. Сдвиг 0, а путь 8/3. Это можно увидеть в лаборатории (режим <span class="m">t² − 4t + 3</span>).</p>
+        </div>
+      </div>
+      <p>Ответ: <span class="answer">② 8/3</span></p>
+    </details>
+  </div>
+  <div class="hint-grid">
+    <div class="prob">
+      <div class="prob-top"><span class="pnum">793</span><span class="lvl">하</span><span class="tag hint">подсказка</span></div>
+      <p class="kr">수직선 위를 움직이는 점 <span class="m">P</span>의 시각 <span class="m">t (t ≥ 0)</span>에서의 속도 <span class="m">v(t)</span>가 <span class="m">v(t) = −4t + 8</span>일 때, <span class="m">t = 0</span>에서 <span class="m">t = 3</span>까지 점 <span class="m">P</span>가 움직인 거리를 구하시오.</p>
+      <details><summary>Подсказка</summary><p>Разворот при <span class="m">t = 2</span>. Два треугольника.</p></details>
+    </div>
+    <div class="prob">
+      <div class="prob-top"><span class="pnum">794</span><span class="lvl">하</span><span class="tag hint">подсказка</span></div>
+      <p class="kr">수직선 위를 움직이는 점 <span class="m">P</span>의 시각 <span class="m">t (t ≥ 0)</span>에서의 속도 <span class="m">v(t)</span>가 <span class="m">v(t) = −2t + 4</span>이다. <span class="m">t = 0</span>부터 <span class="m">t = 4</span>까지 점 <span class="m">P</span>가 움직인 거리는?</p>
+      <div class="opts"><span>① 8</span><span>② 9</span><span>③ 10</span><span>④ 11</span><span>⑤ 12</span></div>
+      <details><summary>Подсказка</summary><p>Без модуля получится 0. Режь в <span class="m">t = 2</span>.</p></details>
+    </div>
+    <div class="prob">
+      <div class="prob-top"><span class="pnum">771</span><span class="lvl">중하</span><span class="tag hint">подсказка</span></div>
+      <p class="kr">수직선 위를 움직이는 점 <span class="m">P</span>의 시각 <span class="m">t (t ≥ 0)</span>에서의 속도 <span class="m">v(t)</span>가 <span class="m">v(t) = t² − at (a &gt; 0)</span>이다. 점 <span class="m">P</span>가 시각 <span class="m">t = 0</span>일 때부터 움직이는 방향이 바뀔 때까지 움직인 거리가 <span class="frac"><span>9</span><span>2</span></span>이다. 상수 <span class="m">a</span>의 값은?</p>
+      <div class="opts"><span>① 1</span><span>② 2</span><span>③ 3</span><span>④ 4</span><span>⑤ 5</span></div>
+      <details><summary>Подсказка</summary><p>Направление меняется при <span class="m">t = a</span>. На <span class="m">(0, a)</span> скорость отрицательная, считай <span class="m">∫₀ᵃ(at − t²)dt</span> и приравняй к 9/2.</p></details>
+    </div>
+    <div class="prob">
+      <div class="prob-top"><span class="pnum">777</span><span class="lvl">중하</span><span class="tag hint">подсказка</span></div>
+      <p class="kr">원점을 출발하여 수직선 위를 움직이는 점 <span class="m">P</span>의 시각 <span class="m">t</span>에서의 속도를 <span class="m">v(t) = 3t² − 6t</span>라 하자. 점 <span class="m">P</span>가 시각 <span class="m">t = 0</span>에서 <span class="m">t = a</span>까지 움직인 거리가 58일 때, <span class="m">v(a)</span>의 값을 구하시오.</p>
+      <details><summary>Подсказка</summary><p>До <span class="m">t = 2</span> скорость отрицательная, путь на <span class="m">[0, 2]</span> равен 4. Значит, после разворота точка прошла ещё 54. Получится кубическое уравнение на <span class="m">a</span>: подбери целый корень.</p></details>
+    </div>
+  </div>
+
+  <!-- C -->
+  <div class="type-h"><h3>Тип C · дан график v(t)</h3></div>
+  <div class="prob">
+    <div class="prob-top"><span class="pnum">799</span><span class="lvl">중하</span><span class="src">2012년 5월 고2 문과 10번</span><span class="tag">ключевая задача</span></div>
+    <p class="kr pk">원점을 출발하여 수직선 위를 움직이는 점 <span class="m">P</span>의 시각 <span class="m">t (0 ≤ t ≤ 6)</span>에서의 속도 <span class="m">v(t)</span>의 그래프가 그림과 같다. 점 <span class="m">P</span>가 시각 <span class="m">t = 0</span>에서 시각 <span class="m">t = 6</span>까지 움직인 거리는?</p>
+    <p><strong>Перевод:</strong> по графику скорости найдите путь от <span class="m">t = 0</span> до <span class="m">t = 6</span>.</p>
+    <figure><svg id="w799" role="img" aria-label="График v(t): из 0 к (1, 1), к (3, 2), вниз к (4, 0), к (6, −1)"></svg>
+      <figcaption>Перерисовано по сборнику.</figcaption></figure>
+    <div class="opts"><span>① <span class="frac"><span>3</span><span>2</span></span></span><span>② <span class="frac"><span>5</span><span>2</span></span></span><span>③ <span class="frac"><span>7</span><span>2</span></span></span><span>④ <span class="frac"><span>9</span><span>2</span></span></span><span>⑤ <span class="frac"><span>11</span><span>2</span></span></span></div>
+    <details><summary>Разбор</summary>
+      <div class="sol">
+        <div class="st"><b>Шаг 1. Где график пересекает ось?</b>
+          <p>В <span class="m">t = 4</span>: до этого <span class="m">v ≥ 0</span>, после <span class="m">v &lt; 0</span>. Для пути все куски берём с плюсом.</p>
+        </div>
+        <div class="st"><b>Шаг 2. Режем на простые фигуры.</b>
+          <div class="calc">
+            <span>[0, 1]: треугольник ½ · 1 · 1 = <span class="frac"><span>1</span><span>2</span></span></span>
+            <span>[1, 3]: трапеция <span class="frac"><span>1 + 2</span><span>2</span></span> · 2 = 3</span>
+            <span>[3, 4]: треугольник ½ · 1 · 2 = 1</span>
+            <span>[4, 6]: треугольник под осью ½ · 2 · 1 = 1</span>
+          </div>
+        </div>
+        <div class="st"><b>Шаг 3. Складываем.</b>
+          <div class="calc"><span>s = <span class="frac"><span>1</span><span>2</span></span> + 3 + 1 + 1 = <span class="frac"><span>11</span><span>2</span></span></span></div>
+          <p class="why">Ловушка: если вычесть последний треугольник, получится 7/2 (вариант ③). Это положение в <span class="m">t = 6</span>, а не путь.</p>
+        </div>
+      </div>
+      <p>Ответ: <span class="answer">⑤ 11/2</span></p>
+    </details>
+  </div>
+  <div class="hint-grid">
+    <div class="prob">
+      <div class="prob-top"><span class="pnum">796</span><span class="lvl">중</span><span class="tag hint">подсказка</span></div>
+      <p class="kr">원점을 출발하여 수직선 위를 움직이는 점 <span class="m">P</span>의 시각 <span class="m">t (t ≥ 0)</span>에서의 속도 <span class="m">v(t)</span>의 그래프가 그림과 같다. 점 <span class="m">P</span>가 출발한 후 처음으로 운동 방향을 바꿀 때의 위치는 −8이고 점 <span class="m">P</span>의 시각 <span class="m">t = c</span>에서의 위치는 −6이다. <span class="dint"><span class="s">∫</span><span class="lim"><span>b</span><span>0</span></span></span><span class="m">v(t)dt = </span><span class="dint"><span class="s">∫</span><span class="lim"><span>c</span><span>b</span></span></span><span class="m">v(t)dt</span>일 때, 점 <span class="m">P</span>가 <span class="m">t = a</span>부터 <span class="m">t = b</span>까지 움직인 거리는? <span style="color:var(--muted)">(график в сборнике, стр. 208)</span></p>
+      <div class="opts"><span>① 3</span><span>② 4</span><span>③ 5</span><span>④ 6</span><span>⑤ 7</span></div>
+      <details><summary>Подсказка</summary><p>Первый разворот в <span class="m">t = a</span>, значит <span class="m">x(a) = −8</span>. Условие с интегралами означает <span class="m">x(b) = x(c) − x(b)</span>. Найди <span class="m">x(b)</span>; на <span class="m">(a, b)</span> скорость положительная, так что путь равен <span class="m">x(b) − x(a)</span>.</p></details>
+    </div>
+    <div class="prob">
+      <div class="prob-top"><span class="pnum">678 ↔ 680</span><span class="lvl">повтор</span><span class="tag hint">подсказка</span></div>
+      <p>Вернись к графикам № 678 и 680 из учебника. Для каждого посчитай <strong>и</strong> положение в конце, <strong>и</strong> путь за всё время. Ответы: 678 (<span class="m">0 ≤ t ≤ 5</span>): положение −5, путь 7; 680: положение 3, путь 7.</p>
+      <details><summary>Подсказка</summary><p>Положение: синие площади минус коралловые. Путь: всё сложить.</p></details>
+    </div>
+  </div>
+
+  <!-- D -->
+  <div class="type-h"><h3>Тип D · две точки P и Q</h3></div>
+  <div class="prob">
+    <div class="prob-top"><span class="pnum">754</span><span class="lvl">중</span><span class="src">2018년 7월 고3 문과 14번</span><span class="tag">ключевая задача</span></div>
+    <p class="kr pk">원점을 동시에 출발하여 수직선 위를 움직이는 두 점 <span class="m">P, Q</span>의 시각 <span class="m">t (t ≥ 0)</span>에서의 속도가 각각 <span class="m">3t² + 6t − 6</span>, <span class="m">10t − 6</span>이다. 두 점 <span class="m">P, Q</span>가 출발 후 <span class="m">t = a</span>에서 다시 만날 때, 상수 <span class="m">a</span>의 값은?</p>
+    <p><strong>Перевод:</strong> точки <span class="m">P</span> и <span class="m">Q</span> одновременно стартуют из начала координат, их скорости <span class="m">3t² + 6t − 6</span> и <span class="m">10t − 6</span>. После старта они снова встречаются в момент <span class="m">t = a</span>. Найдите <span class="m">a</span>.</p>
+    <div class="opts"><span>① 1</span><span>② <span class="frac"><span>3</span><span>2</span></span></span><span>③ 2</span><span>④ <span class="frac"><span>5</span><span>2</span></span></span><span>⑤ 3</span></div>
+    <details><summary>Разбор</summary>
+      <div class="sol">
+        <div class="st"><b>Шаг 1. Положения обеих точек.</b>
+          <div class="calc"><span>x₁(t) = <span class="dint"><span class="s">∫</span><span class="lim"><span>t</span><span>0</span></span></span>(3t² + 6t − 6)dt = t³ + 3t² − 6t</span><span>x₂(t) = <span class="dint"><span class="s">∫</span><span class="lim"><span>t</span><span>0</span></span></span>(10t − 6)dt = 5t² − 6t</span></div>
+          <p class="why">Старт у обеих в нуле, поэтому <span class="m">x₀ = 0</span>.</p>
+        </div>
+        <div class="st"><b>Шаг 2. «Встретились» = положения равны.</b>
+          <div class="calc"><span>t³ + 3t² − 6t = 5t² − 6t ⇒ t³ − 2t² = 0 ⇒ t²(t − 2) = 0</span></div>
+          <p class="why"><span class="m">t = 0</span> это старт, а нужна встреча <span class="kr">출발 후</span>, то есть после старта.</p>
+        </div>
+        <div class="st"><b>Шаг 3.</b>
+          <div class="calc"><span>a = 2</span></div>
+          <p class="why">Частая ошибка: приравнять скорости. Равные скорости значат «едут одинаково быстро», а не «стоят в одной точке».</p>
+        </div>
+      </div>
+      <p>Ответ: <span class="answer">③ 2</span></p>
+    </details>
+  </div>
+  <div class="hint-grid">
+    <div class="prob">
+      <div class="prob-top"><span class="pnum">756</span><span class="lvl">중</span><span class="tag hint">подсказка</span></div>
+      <p class="kr">시각 <span class="m">t = 0</span>일 때 동시에 원점을 출발하여 수직선 위를 움직이는 두 점 <span class="m">P, Q</span>가 있다. 시각이 <span class="m">t (t ≥ 0)</span>일 때 두 점 <span class="m">P, Q</span>의 속도가 각각 <span class="m">v₁(t) = t² − t</span>, <span class="m">v₂(t) = t</span>이다. 출발한 후 시각 <span class="m">t = k</span>에서 두 점 <span class="m">P, Q</span>의 위치가 같아질 때, 양수 <span class="m">k</span>의 값은?</p>
+      <div class="opts"><span>① 1</span><span>② 2</span><span>③ 3</span><span>④ 4</span><span>⑤ 5</span></div>
+      <details><summary>Подсказка</summary><p>Достаточно одного интеграла: <span class="m">∫₀ᵏ(v₁ − v₂)dt = 0</span>.</p></details>
+    </div>
+    <div class="prob">
+      <div class="prob-top"><span class="pnum">792</span><span class="lvl">중</span><span class="tag hint">подсказка</span></div>
+      <p class="kr">시각 <span class="m">t = 0</span>일 때 동시에 원점을 출발하여 수직선 위를 움직이는 두 점 <span class="m">P, Q</span>의 시각 <span class="m">t (t ≥ 0)</span>에서의 속도가 각각 <span class="m">v₁(t) = 2 − t</span>, <span class="m">v₂(t) = 3t</span>이다. 출발한 시각부터 점 <span class="m">P</span>가 원점으로 돌아올 때까지 점 <span class="m">Q</span>가 움직인 거리는?</p>
+      <div class="opts"><span>① 16</span><span>② 18</span><span>③ 20</span><span>④ 22</span><span>⑤ 24</span></div>
+      <details><summary>Подсказка</summary><p>«<span class="m">P</span> вернулась в 0» значит <span class="m">x₁(t) = 0</span> при <span class="m">t &gt; 0</span>. Найди это <span class="m">t</span>, потом путь <span class="m">Q</span>: у неё <span class="m">v₂ ≥ 0</span>, модуль не мешает.</p></details>
+    </div>
+    <div class="prob">
+      <div class="prob-top"><span class="pnum">763</span><span class="lvl">중</span><span class="tag hint">подсказка</span></div>
+      <p class="kr">시각 <span class="m">t = 0</span>일 때 동시에 원점을 출발하여 수직선 위를 움직이는 두 점 <span class="m">P, Q</span>의 시각 <span class="m">t (t ≥ 0)</span>에서의 속도가 각각 <span class="m">v₁(t) = 3t² − 15t + k</span>, <span class="m">v₂(t) = −3t² + 9t</span>이다. 점 <span class="m">P</span>와 점 <span class="m">Q</span>가 출발한 후 한 번만 만날 때, 양수 <span class="m">k</span>의 값을 구하시오.</p>
+      <details><summary>Подсказка</summary><p><span class="m">x₁ − x₂ = t(2t² − 12t + k)</span>. «Встречаются только один раз после старта» значит у скобки ровно один положительный корень. Подумай про дискриминант.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 8 шпаргалка ===== -->
+<section id="cheat">
+  <div class="head">
+    <span class="sec-num">8 · шпаргалка</span>
+    <h2>Шпаргалка</h2>
+  </div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th></th><th class="kr">위치</th><th class="kr">위치의 변화량</th><th class="kr">움직인 거리</th></tr></thead>
+    <tbody>
+      <tr><td>по-русски</td><td>положение</td><td>изменение положения</td><td>пройденный путь</td></tr>
+      <tr><td>формула</td><td><span class="m">x₀ + ∫ₐᵗ v dt</span></td><td><span class="m">∫ₐᵇ v dt</span></td><td><span class="m">∫ₐᵇ |v| dt</span></td></tr>
+      <tr><td>нужен старт <span class="m">x₀</span>?</td><td>да</td><td>нет</td><td>нет</td></tr>
+      <tr><td>бывает &lt; 0?</td><td>да</td><td>да</td><td>никогда</td></tr>
+      <tr><td>по графику <span class="m">v</span></td><td><span class="m">x₀</span> + (синее − коралловое)</td><td>синее − коралловое</td><td>синее + коралловое</td></tr>
+      <tr><td>аналогия</td><td>этаж, где вышел</td><td>на сколько этажей выше/ниже</td><td>сколько этажей проехал</td></tr>
+    </tbody>
+  </table></div>
+  <div class="box warn">
+    <span class="label">Частые ошибки</span>
+    <ul class="plain">
+      <li>Путь считают без деления на куски, а <span class="m">v</span> меняет знак.</li>
+      <li>В задаче на <span class="kr">위치</span> забыли <span class="m">x₀</span> (или <span class="kr">좌표가 1인 점을 출발</span> прочитали как «из нуля»).</li>
+      <li>«Встретились» приравнивают скорости вместо положений.</li>
+      <li>Разворот путают с <span class="m">v = 0</span> без смены знака (касание оси).</li>
+      <li>Забыли перевести единицы: м → км (№ 677).</li>
+    </ul>
+  </div>
+  <footer>Источник: NaBi School 미적분1, стр. 178–180 (개념+문제), стр. 198–210 (문제집). Графики перерисованы и могут немного отличаться от книги.</footer>
+</section>
+
+</div>
+
+<script>
+(function(){
+  const NS="http://www.w3.org/2000/svg";
+  function el(tag,attrs,parent,text){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;if(parent)parent.appendChild(e);return e;}
+  function mapper(x0,x1,y0,y1,L,R,T,B){return{X:x=>L+(x-x0)/(x1-x0)*(R-L),Y:y=>B-(y-y0)/(y1-y0)*(B-T),x0,x1,y0,y1};}
+  function path(f,a,b,M,n){n=n||160;let d="";for(let i=0;i<=n;i++){const x=a+(b-a)*i/n;d+=(i?"L":"M")+M.X(x).toFixed(1)+","+M.Y(f(x)).toFixed(1);}return d;}
+  const C={ink:"var(--ink)",muted:"var(--muted)",blue:"var(--blue)",coral:"var(--coral)",green:"var(--green)",amber:"var(--amber)",grid:"var(--grid)",paper:"var(--paper)",line:"var(--line)"};
+  const SANS={"font-style":"normal","font-family":"Golos Text, Noto Sans KR, sans-serif"};
+  function T(s,x,y,txt,o){return el("text",Object.assign({x,y,fill:C.ink,"font-size":13},o||{}),s,txt);}
+  function dot(s,M,x,y,col){return el("circle",{cx:M.X(x),cy:M.Y(y),r:4,fill:col||C.ink},s);}
+  function fig(id,W,H,x0,x1,y0,y1){
+    const s=document.getElementById(id);
+    while(s.firstChild)s.removeChild(s.firstChild);
+    s.setAttribute("viewBox","0 0 "+W+" "+H);
+    return {s,M:mapper(x0,x1,y0,y1,12,W-12,12,H-12)};
+  }
+  function axes(s,M,o){
+    o=o||{};
+    el("line",{x1:M.X(M.x0),y1:M.Y(0),x2:M.X(M.x1),y2:M.Y(0),stroke:C.muted,"stroke-width":1.2},s);
+    el("line",{x1:M.X(0),y1:M.Y(M.y0),x2:M.X(0),y2:M.Y(M.y1),stroke:C.muted,"stroke-width":1.2},s);
+    T(s,M.X(M.x1)-2,M.Y(0)+16,"x",{fill:C.muted,"text-anchor":"end"});
+    T(s,M.X(0)+7,M.Y(M.y1)+10,"y",{fill:C.muted});
+    if(!o.noO)T(s,M.X(0)-6,M.Y(0)+15,"O",{fill:C.muted,"font-size":12,"text-anchor":"end","font-style":"normal"});
+  }
+  function tick(s,M,x,lbl,o){o=o||{};el("line",{x1:M.X(x),y1:M.Y(0)-3,x2:M.X(x),y2:M.Y(0)+3,stroke:C.muted},s);T(s,M.X(x)+(o.dx||0),M.Y(0)+(o.up?-8:16),lbl,{"text-anchor":"middle","font-size":12,fill:o.col||C.ink});}
+  function ytick(s,M,y,lbl,o){o=o||{};el("line",{x1:M.X(0)-3,y1:M.Y(y),x2:M.X(0)+3,y2:M.Y(y),stroke:C.muted},s);T(s,M.X(0)-7,M.Y(y)+4,lbl,{"text-anchor":"end","font-size":12});}
+  function vline(s,M,x,ya,yb,col){el("line",{x1:M.X(x),y1:M.Y(ya),x2:M.X(x),y2:M.Y(yb),stroke:col||C.muted,"stroke-dasharray":"3 3"},s);}
+  function hline(s,M,y,xa,xb,col){el("line",{x1:M.X(xa),y1:M.Y(y),x2:M.X(xb),y2:M.Y(y),stroke:col||C.muted,"stroke-dasharray":"3 3"},s);}
+  function curve(s,M,f,a,b,col,w,n){return el("path",{d:path(f,a,b,M,n),fill:"none",stroke:col||C.ink,"stroke-width":w||2.2,"stroke-linejoin":"round"},s);}
+  // закрашиваем полосу между top(x) и bot(x)
+  function between(s,M,top,bot,lo,hi,col,op){
+    const n=120;let d="";
+    for(let i=0;i<=n;i++){const x=lo+(hi-lo)*i/n;d+=(i?"L":"M")+M.X(x).toFixed(1)+","+M.Y(top(x)).toFixed(1);}
+    for(let i=n;i>=0;i--){const x=lo+(hi-lo)*i/n;d+="L"+M.X(x).toFixed(1)+","+M.Y(bot(x)).toFixed(1);}
+    return el("path",{d:d+"Z",fill:col,opacity:op==null?.28:op},s);
+  }
+  const zero=()=>0;
+  const fmt=v=>{const r=Math.round(v*100)/100;return ((r<0?"−":"")+String(Math.abs(r))).replace(".",",");};
+
+  const fmtT=v=>fmt(v);
+  // оси для графика скорости (ось t)
+  function vaxes(s,M){
+    el("line",{x1:M.X(M.x0),y1:M.Y(0),x2:M.X(M.x1),y2:M.Y(0),stroke:C.muted,"stroke-width":1.2},s);
+    el("line",{x1:M.X(0),y1:M.Y(M.y0),x2:M.X(0),y2:M.Y(M.y1),stroke:C.muted,"stroke-width":1.2},s);
+    T(s,M.X(M.x1)-2,M.Y(0)+16,"t",{fill:C.muted,"text-anchor":"end"});
+    T(s,M.X(0)+7,M.Y(M.y1)+12,"v(t)",{fill:C.muted});
+    T(s,M.X(0)-6,M.Y(0)+15,"O",{fill:C.muted,"font-size":12,"text-anchor":"end","font-style":"normal"});
+  }
+  // кусочно-линейная функция по точкам
+  function pl(P){return t=>{if(t<=P[0][0])return P[0][1];for(let i=1;i<P.length;i++){if(t<=P[i][0]){const [a,fa]=P[i-1],[b,fb]=P[i];return fa+(fb-fa)*(t-a)/(b-a);}}return P[P.length-1][1];};}
+  function shadeSigned(s,M,f,lo,hi,show,neutral){
+    // делим по нулям (численно)
+    const n=300;let start=lo,prev=f(lo);
+    const pieces=[];
+    for(let i=1;i<=n;i++){const t=lo+(hi-lo)*i/n,v=f(t);if((prev>1e-9&&v<-1e-9)||(prev<-1e-9&&v>1e-9)){const z=t-(hi-lo)/n*v/(v-prev);pieces.push([start,z]);start=z;}if(Math.abs(v)>1e-9)prev=v;}
+    pieces.push([start,hi]);
+    pieces.forEach(([a,b])=>{const m=f((a+b)/2);if(m>=0)between(s,M,f,zero,a,b,show?C.blue:neutral,show?.3:.14);else between(s,M,zero,f,a,b,show?C.coral:neutral,show?.3:.14);});
+  }
+
+  /* ---------- 2 сдвиг ---------- */
+  (function(){
+    const f=t=>1.6*Math.sin(1.3*(t-0.3));
+    const {s,M}=fig("figDisp",300,200,-0.4,4.4,-2,2.1);
+    shadeSigned(s,M,f,0.3,3.9,true);
+    vaxes(s,M);curve(s,M,f,0.05,4.2);
+    vline(s,M,0.3,0,f(0.3));vline(s,M,3.9,0,f(3.9));
+    tick(s,M,0.3,"a",{dx:2,up:true});tick(s,M,3.9,"b",{up:true});
+    T(s,M.X(1.5),M.Y(0.6),"+",{"text-anchor":"middle",fill:C.blue,"font-size":24,"font-style":"normal"});
+    T(s,M.X(3.25),M.Y(-0.75),"−",{"text-anchor":"middle",fill:C.coral,"font-size":24,"font-style":"normal"});
+  })();
+
+  /* ---------- 3 рисунок из 주의 ---------- */
+  (function(){
+    const s=document.getElementById("figWarn");s.setAttribute("viewBox","0 0 340 120");
+    const X=v=>40+v*60;
+    el("line",{x1:10,y1:80,x2:330,y2:80,stroke:C.muted,"stroke-width":1.2},s);
+    el("path",{d:"M330,80 l-8,-4 v8 z",fill:C.muted},s);
+    T(s,322,100,"x",{fill:C.muted});
+    const A=0.4,Cc=2.5,B=4.2;
+    [[A,"f(a)"],[Cc,"f(c)"],[B,"f(b)"]].forEach(([v,l])=>{el("circle",{cx:X(v),cy:80,r:3.5,fill:C.ink},s);T(s,X(v),102,l,{"text-anchor":"middle","font-size":13});});
+    el("line",{x1:X(A),y1:58,x2:X(B)-6,y2:58,stroke:C.blue,"stroke-width":3},s);
+    el("path",{d:"M"+X(B)+",58 l-10,-5 v10 z",fill:C.blue},s);
+    el("line",{x1:X(B),y1:36,x2:X(Cc)+6,y2:36,stroke:C.coral,"stroke-width":3},s);
+    el("path",{d:"M"+X(Cc)+",36 l10,-5 v10 z",fill:C.coral},s);
+    T(s,X(2.2),52,"вправо",Object.assign({"text-anchor":"middle",fill:C.blue,"font-size":12},SANS));
+    T(s,X(3.35),28,"влево",Object.assign({"text-anchor":"middle",fill:C.coral,"font-size":12},SANS));
+  })();
+
+  /* ---------- пример v = 1 − t ---------- */
+  (function(){
+    const f=t=>1-t;
+    const {s,M}=fig("figEx",520,220,-0.5,3.6,-2.4,1.5);
+    shadeSigned(s,M,f,0,3,true);
+    vaxes(s,M);curve(s,M,f,0,3.3,C.ink,2.2,2);
+    vline(s,M,3,0,-2);
+    tick(s,M,1,"1",{up:true});tick(s,M,3,"3",{up:true});ytick(s,M,1,"1");ytick(s,M,-2,"−2");
+    T(s,M.X(0.33),M.Y(0.3),"½",{"text-anchor":"middle",fill:C.blue,"font-size":15});
+    T(s,M.X(2.3),M.Y(-0.75),"2",{"text-anchor":"middle",fill:C.coral,"font-size":16});
+    T(s,M.X(3.5),M.Y(-1.6),"v = 1 − t",{"font-size":12,"text-anchor":"end"});
+  })();
+
+  /* ---------- графики v(t) в задачах ---------- */
+  function graphProb(id,P,o,show){
+    const f=pl(P),T0=P[0][0],T1=P[P.length-1][0];
+    const {s,M}=fig(id,520,240,-0.7,T1+0.9,o.y0,o.y1);
+    shadeSigned(s,M,f,T0,T1,show,C.muted);
+    vaxes(s,M);
+    el("path",{d:P.map((p,i)=>(i?"L":"M")+M.X(p[0]).toFixed(1)+","+M.Y(p[1]).toFixed(1)).join(""),fill:"none",stroke:C.ink,"stroke-width":2.4,"stroke-linejoin":"round"},s);
+    (o.vl||[]).forEach(([t,v])=>{vline(s,M,t,0,v);});
+    (o.hl||[]).forEach(([v,t])=>{hline(s,M,v,0,t);});
+    (o.tk||[]).forEach(([t,l,up])=>tick(s,M,t,l,{up}));
+    (o.yt||[]).forEach(([v,l])=>ytick(s,M,v,l));
+    if(show)(o.lab||[]).forEach(([t,v,txt,col])=>T(s,M.X(t),M.Y(v),txt,Object.assign({"text-anchor":"middle",fill:col==="b"?C.blue:C.coral,"font-size":14},SANS)));
+  }
+  const probs={
+    p678:{P:[[0,0],[1,-2],[3,-2],[5,2]],o:{y0:-2.8,y1:2.8,vl:[[1,-2],[3,-2],[5,2]],hl:[[2,5],[-2,1]],tk:[[1,"1",true],[3,"3",true],[4,"4"],[5,"5"]],yt:[[2,"2"],[-2,"−2"]],lab:[[2,-1.1,"6","c"],[4.65,0.6,"1","b"]]}},
+    p679:{P:[[0,0],[2,-1],[5,2]],o:{y0:-1.8,y1:2.7,vl:[[2,-1],[5,2]],hl:[[2,5],[-1,2]],tk:[[2,"2",true],[3,"3",true],[5,"5"]],yt:[[2,"2"],[-1,"−1"]],lab:[[1.6,-0.4,"3/2","c"],[4.3,0.6,"2","b"]]}},
+    p680:{P:[[0,2],[2,2],[3,0],[4,-1],[5,-1],[6,0]],o:{y0:-1.8,y1:2.8,vl:[[2,2],[4,-1],[5,-1]],hl:[[-1,4]],tk:[[2,"2"],[3,"3"],[4,"4",true],[5,"5",true],[6,"6",true]],yt:[[2,"2"],[-1,"−1"]],lab:[[1.3,1,"5","b"],[4.5,-0.55,"2","c"]]}},
+    p681:{P:[[0,2],[2,2],[3,0],[4,-1],[5,-1],[6,0]],o:{y0:-1.8,y1:2.8,vl:[[2,2],[4,-1],[5,-1]],hl:[[-1,4]],tk:[[1,"1"],[2,"2"],[3,"3"],[4,"4",true],[5,"5",true],[6,"6",true]],yt:[[2,"k"],[-1,"−1"]],lab:[[1.3,1,"5k/2","b"],[4.5,-0.55,"2","c"]]}}
+  };
+  Object.keys(probs).forEach(id=>{
+    const p=probs[id];graphProb(id,p.P,p.o,false);
+    const b=document.getElementById("b"+id.slice(1));
+    if(b)b.addEventListener("click",()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);b.textContent=on?"Скрыть":(id==="p678"?"Показать площадь":"Показать площади");graphProb(id,p.P,p.o,on);});
+  });
+  graphProb("w799",[[0,0],[1,1],[3,2],[4,0],[6,-1]],{y0:-1.7,y1:2.7,vl:[[1,1],[3,2],[6,-1]],hl:[[2,3],[1,1],[-1,6]],tk:[[1,"1"],[3,"3"],[4,"4",true],[6,"6",true]],yt:[[2,"2"],[1,"1"],[-1,"−1"]],lab:[[0.7,0.25,"½","b"],[2,0.7,"3","b"],[3.45,0.45,"1","b"],[5.1,-0.3,"1","c"]]},true);
+
+  (function(){
+    const f=x=>-x*x*x+12*x,l=()=>-16;
+    const {s,M}=fig("p674",520,250,-3.4,5.2,-75,25);
+    between(s,M,f,l,-2,4,C.blue);
+    axes(s,M);curve(s,M,f,-3.1,4.75);curve(s,M,l,-3.3,5.1,C.coral,2,2);
+    vline(s,M,4,0,-16);tick(s,M,4,"4",{up:true});tick(s,M,-2,"−2",{up:true});
+    dot(s,M,-2,-16,C.green);dot(s,M,4,-16,C.green);
+    T(s,M.X(2.3),M.Y(-6),"S = 108",{"text-anchor":"middle",fill:C.blue,"font-size":14});
+    T(s,M.X(5.1),M.Y(-16)-7,"y = f(−2)",{"font-size":12,"text-anchor":"end",fill:C.coral});
+    T(s,M.X(4.4),M.Y(-55),"y = f(x)",{"font-size":12});
+  })();
+  (function(){
+    const f=t=>t*t-4*t+3;
+    const {s,M}=fig("w784",520,220,-0.6,4.3,-1.6,3.6);
+    shadeSigned(s,M,f,0,3,true);
+    vaxes(s,M);curve(s,M,f,0,4.1);
+    tick(s,M,1,"1",{up:true});tick(s,M,3,"3",{up:true});ytick(s,M,3,"3");
+    T(s,M.X(0.35),M.Y(0.55),"4/3",Object.assign({"text-anchor":"middle",fill:C.blue,"font-size":13},SANS));
+    T(s,M.X(2),M.Y(-0.5),"4/3",Object.assign({"text-anchor":"middle",fill:C.coral,"font-size":13},SANS));
+    T(s,M.X(3.15),M.Y(3.2),"v = t² − 4t + 3",{"font-size":12,"text-anchor":"end"});
+  })();
+
+  /* ---------- лаборатория ---------- */
+  (function(){
+    const modes={
+      A:{v:t=>1-t,T:3,x0:1,turns:[1],vy:[-2.3,1.4],ticks:[1,2,3],
+         desc:"Пример из учебника: старт из точки 1, v(t) = 1 − t, 0 ≤ t ≤ 3."},
+      B:{v:t=>t*t-4*t+3,T:4,x0:0,turns:[1,3],vy:[-1.4,3.4],ticks:[1,2,3,4],
+         desc:"Задача 784: старт из 0, v(t) = t² − 4t + 3, 0 ≤ t ≤ 4. Два разворота."},
+      C:{v:pl([[0,0],[1,-2],[3,-2],[5,2]]),T:5,x0:0,turns:[4],vy:[-2.6,2.6],ticks:[1,2,3,4,5],
+         desc:"График из задачи 678: старт из 0, 0 ≤ t ≤ 5."}
+    };
+    let cur="A",data=null;
+    const slider=document.getElementById("tSlider"),st=document.getElementById("labStatus");
+    function prep(m){
+      const N=1000,ts=[],xs=[],ss=[];let x=m.x0,sd=0;
+      for(let i=0;i<=N;i++){const t=m.T*i/N;if(i){const a=m.v(t-m.T/N),b=m.v(t),h=m.T/N;x+=(a+b)/2*h;
+        // путь: учитываем смену знака внутри шага
+        if(a*b<0){const z=h*a/(a-b);sd+=Math.abs(a)*z/2+Math.abs(b)*(h-z)/2;}else sd+=(Math.abs(a)+Math.abs(b))/2*h;}
+        ts.push(t);xs.push(x);ss.push(sd);}
+      return {N,ts,xs,ss,xmin:Math.min(...xs,m.x0,0),xmax:Math.max(...xs,m.x0,0)};
+    }
+    function draw(){
+      const m=modes[cur],t=parseFloat(slider.value);
+      const s=document.getElementById("lab");while(s.firstChild)s.removeChild(s.firstChild);
+      s.setAttribute("viewBox","0 0 640 430");
+      // верх: v(t)
+      const M=mapper(-0.35,m.T+0.5,m.vy[0],m.vy[1],14,626,14,250);
+      if(t>0.001)shadeSigned(s,M,m.v,0,t,true);
+      vaxes(s,M);
+      m.ticks.forEach(k=>tick(s,M,k,String(k),{col:C.muted,up:m.v(k)<0}));
+      curve(s,M,m.v,0,m.T,C.ink,2.2,400);
+      el("line",{x1:M.X(t),y1:M.Y(m.vy[0]),x2:M.X(t),y2:M.Y(m.vy[1]),stroke:C.green,"stroke-width":2},s);
+      el("circle",{cx:M.X(t),cy:M.Y(m.v(t)),r:5,fill:C.green},s);
+      // низ: числовая прямая
+      const pad=(data.xmax-data.xmin)*0.12+0.3;
+      const N=mapper(data.xmin-pad,data.xmax+pad,0,1,40,600,0,1);
+      const yAx=400;
+      el("line",{x1:20,y1:yAx,x2:620,y2:yAx,stroke:C.muted,"stroke-width":1.2},s);
+      el("path",{d:"M620,"+yAx+" l-8,-4 v8 z",fill:C.muted},s);
+      T(s,612,yAx+20,"x",{fill:C.muted});
+      const lo=Math.ceil(data.xmin-pad),hi=Math.floor(data.xmax+pad);
+      const step=(hi-lo)>12?2:1;
+      for(let k=lo;k<=hi;k+=step){el("line",{x1:N.X(k),y1:yAx-4,x2:N.X(k),y2:yAx+4,stroke:C.muted},s);T(s,N.X(k),yAx+20,k<0?"−"+(-k):String(k),{"text-anchor":"middle","font-size":12,fill:k===0?C.ink:C.muted,"font-style":"normal"});}
+      // след: куски между разворотами
+      const cuts=[0].concat(m.turns.filter(z=>z<t),[t]);
+      const idx=tt=>Math.round(tt/m.T*data.N);
+      let row=0;
+      for(let i=0;i<cuts.length-1;i++){
+        const a=data.xs[idx(cuts[i])],b=data.xs[idx(cuts[i+1])];
+        if(Math.abs(b-a)<1e-4)continue;
+        const y=yAx-26-row*22,col=b>a?C.blue:C.coral,dir=b>a?1:-1;
+        el("line",{x1:N.X(a),y1:y,x2:N.X(b)-dir*7,y2:y,stroke:col,"stroke-width":3.5,"stroke-linecap":"round"},s);
+        el("path",{d:"M"+N.X(b).toFixed(1)+","+y+" l"+(-dir*11)+",-6 v12 z",fill:col},s);
+        row++;
+      }
+      // старт и точка
+      el("circle",{cx:N.X(m.x0),cy:yAx,r:5,fill:"none",stroke:C.ink,"stroke-width":1.5},s);
+      T(s,N.X(m.x0),yAx+36,"старт",Object.assign({"text-anchor":"middle","font-size":11,fill:C.muted},SANS));
+      const x=data.xs[idx(t)];
+      el("circle",{cx:N.X(x),cy:yAx,r:7,fill:C.green},s);
+      T(s,N.X(x),yAx-8-row*22-14,"P",{"text-anchor":"middle","font-size":14,fill:C.green,"font-style":"normal","font-weight":700});
+      // числа
+      const v=m.v(t),d=x-m.x0,sd=data.ss[idx(t)];
+      document.getElementById("tVal").textContent=fmtT(t);
+      document.getElementById("rV").textContent=fmt(v);
+      document.getElementById("rX").textContent=fmt(x);
+      document.getElementById("rD").textContent=(d>0.004?"+":"")+fmt(d);
+      document.getElementById("rS").textContent=fmt(sd);
+      st.className="status";
+      const turned=m.turns.some(z=>z<t-0.005);
+      if(t<0.005){st.textContent="Сдвинь t вправо: точка стоит на старте.";}
+      else if(m.turns.some(z=>Math.abs(z-t)<0.006)){st.className="status st-hit";st.textContent="Разворот! v(t) = 0 и меняет знак. С этого момента сдвиг и путь расходятся.";}
+      else if(!turned){st.className="status "+(v>=0?"st-pos":"st-neg");st.textContent="Пока без разворотов: путь = |сдвиг| = "+fmt(sd)+". Можно считать одним интегралом.";}
+      else if(Math.abs(d)<0.02){st.className="status st-trap";st.textContent="Сдвиг почти 0: точка вернулась к старту! А путь = "+fmt(sd)+". Вот почему нужен модуль.";}
+      else{st.className="status st-trap";st.textContent="Был разворот: путь ("+fmt(sd)+") больше, чем |сдвиг| ("+fmt(Math.abs(d))+"). Интеграл надо резать в момент разворота.";}
+    }
+    function setMode(k){cur=k;["A","B","C"].forEach(q=>document.getElementById("mode"+q).setAttribute("aria-pressed",q===k));
+      document.getElementById("labDesc").textContent=modes[k].desc;data=prep(modes[k]);slider.max=modes[k].T;slider.value=0;draw();}
+    ["A","B","C"].forEach(q=>document.getElementById("mode"+q).addEventListener("click",()=>setMode(q)));
+    document.getElementById("jumpTurn").addEventListener("click",()=>{const m=modes[cur],t=parseFloat(slider.value);const nx=m.turns.find(z=>z>t+0.01);slider.value=nx!=null?nx:m.turns[0];draw();});
+    document.getElementById("jumpEnd").addEventListener("click",()=>{slider.value=modes[cur].T;draw();});
+    slider.addEventListener("input",draw);
+    setMode("A");
+  })();
+})();
+</script>
+</body>
+</html>

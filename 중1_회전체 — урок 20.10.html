@@ -1,0 +1,764 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>회전체 — урок</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif:ital,wght@0,400;1,400;1,600&family=Unbounded:wght@500;700&display=swap">
+<style>
+/* Layout: one reading column; the lab (rotate + cut) sits in the middle as the one interactive moment; problems grouped by 유형 below */
+:root{
+  --bg:#F2F5FA; --surface:#FFFFFF; --sunk:#E9EEF6; --line:#D5DCE8;
+  --ink:#14203A; --muted:#566281;
+  --blue:#2457C5; --blue-soft:#E3EAFA; --blue-fill:rgba(36,87,197,.16);
+  --coral:#CF4429; --coral-soft:#FBE8E3; --coral-fill:rgba(207,68,41,.38);
+  --green:#1A7B51; --green-soft:#E0F2E8;
+  --amber:#A86A12; --amber-soft:#FBF0DC;
+  --f-body:"Golos Text","Noto Sans KR",system-ui,sans-serif;
+  --f-kr:"Noto Sans KR","Golos Text",system-ui,sans-serif;
+  --f-disp:"Unbounded","Golos Text",system-ui,sans-serif;
+  --f-math:"Noto Serif",Georgia,serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F1522; --surface:#172034; --sunk:#1D2840; --line:#2C3A57;
+  --ink:#E6ECF7; --muted:#9AA7C3;
+  --blue:#7FA4F5; --blue-soft:#1E2D52; --blue-fill:rgba(127,164,245,.18);
+  --coral:#F2876F; --coral-soft:#3A2220; --coral-fill:rgba(242,135,111,.42);
+  --green:#5CCB97; --green-soft:#16352A;
+  --amber:#E6B35C; --amber-soft:#382C17; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F1522; --surface:#172034; --sunk:#1D2840; --line:#2C3A57;
+  --ink:#E6ECF7; --muted:#9AA7C3;
+  --blue:#7FA4F5; --blue-soft:#1E2D52; --blue-fill:rgba(127,164,245,.18);
+  --coral:#F2876F; --coral-soft:#3A2220; --coral-fill:rgba(242,135,111,.42);
+  --green:#5CCB97; --green-soft:#16352A;
+  --amber:#E6B35C; --amber-soft:#382C17; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:400 17px/1.6 var(--f-body)}
+.wrap{max-width:820px;margin:0 auto;padding-block:28px 72px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:44px}
+section{display:flex;flex-direction:column;gap:16px;min-width:0}
+h1,h2,h3{text-wrap:balance;margin:0}
+h1{font:700 clamp(30px,6vw,44px)/1.15 var(--f-disp);display:flex;flex-direction:column;gap:6px}
+h1 .ru{font:500 clamp(17px,3vw,21px)/1.35 var(--f-body);color:var(--muted)}
+h2{font:700 21px/1.3 var(--f-body);display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+h2 .num{font:700 14px var(--f-disp);color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 8px}
+h3{font:700 18px/1.35 var(--f-body)}
+p{margin:0}
+.kr,.ko{font-family:var(--f-kr)}
+.m{font:italic 400 1.06em var(--f-math)}
+.muted{color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:500 13px var(--f-kr);padding:3px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--muted)}
+.lead{max-width:62ch;color:var(--ink)}
+.hero{display:flex;flex-direction:column;gap:14px}
+.box{border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.box .tag{font:600 12px var(--f-body);letter-spacing:.06em;text-transform:uppercase}
+.analogy{background:var(--amber-soft)} .analogy .tag{color:var(--amber)}
+.text{background:var(--surface);border:1px solid var(--line)} .text .tag{color:var(--blue)}
+.warn{background:var(--coral-soft)} .warn .tag{color:var(--coral)}
+.ex{background:var(--green-soft)} .ex .tag{color:var(--green)}
+.def-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.def-list li{display:flex;flex-direction:column;gap:2px}
+.def-list .ko{font-weight:500}
+.def-list .tr{color:var(--muted);font-size:15.5px}
+.vocab{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.vocab div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 11px;display:flex;flex-direction:column;gap:1px;min-width:0}
+.vocab b{font:700 17px var(--f-kr)}
+.vocab i{font-style:normal;font-weight:600;font-size:14.5px;color:var(--blue)}
+.vocab span{font-size:13.5px;color:var(--muted);line-height:1.4}
+.grid4{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center;min-width:0}
+.card b{font:700 16px var(--f-kr)} .card span{font-size:14px;color:var(--muted)}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--f-kr);fill:var(--ink);font-size:13px}
+svg .lbl{font:italic 15px var(--f-math);fill:var(--ink)}
+svg .sm{font-size:11px;fill:var(--muted)}
+.fig{display:flex;flex-direction:column;gap:6px}
+.cap{font-size:14.5px;color:var(--muted)}
+.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:5px}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:460px;font-size:15px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--sunk);font-weight:600}
+td .kr,th .kr{font-weight:500}
+/* lab */
+.lab{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.lab-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:620px){.lab-grid{grid-template-columns:1fr}}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.btn{font:500 14.5px var(--f-body);border:1px solid var(--line);background:var(--sunk);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--blue);color:var(--surface);border-color:var(--blue)}
+.seg.cut button[aria-pressed="true"]{background:var(--coral);border-color:var(--coral)}
+.btn.go{background:var(--blue);color:var(--surface);border-color:var(--blue)}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.ctrl{display:flex;flex-direction:column;gap:4px}
+.ctrl label{font-size:14px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--blue)}
+#cutH{accent-color:var(--coral)}
+.readout{background:var(--sunk);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;font-size:15.5px;min-height:96px}
+.readout b{font-family:var(--f-kr)}
+.status{font-weight:600;color:var(--coral)}
+.status.ok{color:var(--green)}
+/* problems */
+.type{display:flex;flex-direction:column;gap:12px;border-top:2px solid var(--line);padding-top:18px}
+.type-h{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.type-h .tn{font:700 14px var(--f-disp);color:var(--surface);background:var(--blue);border-radius:6px;padding:2px 8px}
+.type-h b{font:700 18px var(--f-kr)}
+.type-h span{color:var(--muted);font-size:15px}
+.prob{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.phead{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pno{font:700 22px var(--f-disp);color:var(--blue)}
+.badge{font:600 12px var(--f-kr);padding:2px 8px;border-radius:999px;background:var(--sunk);color:var(--muted)}
+.badge.rep{background:var(--green-soft);color:var(--green)}
+.pq{font:500 17px/1.6 var(--f-kr)}
+.pt{font-size:15px;color:var(--muted)}
+.opts{display:flex;flex-wrap:wrap;gap:4px 18px;font:500 16px var(--f-kr);margin:0;padding:0;list-style:none}
+details{border-radius:10px;border:1px solid var(--line)}
+details>summary{cursor:pointer;padding:8px 12px;font-weight:600;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"▸ ";color:var(--muted)}
+details[open]>summary::before{content:"▾ "}
+details.h>summary{color:var(--amber)}
+details.s>summary{color:var(--green)}
+details>div{padding:0 14px 12px;display:flex;flex-direction:column;gap:6px}
+.ans{font-weight:700;color:var(--green)}
+.rest{display:flex;flex-direction:column;gap:8px}
+.rest details>summary b{font-family:var(--f-disp);margin-right:6px;color:var(--ink)}
+.rest details>div .pq{font-size:16px}
+.optfig{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.optfig figure{margin:0;background:var(--sunk);border-radius:10px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.optfig figcaption{font:600 14px var(--f-kr)}
+.mistakes{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.figsm{max-width:340px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="wrap">
+
+<header class="hero">
+  <div class="chips">
+    <span class="chip">NaBi 중1 · 개념+문제</span>
+    <span class="chip">III 입체도형의 성질 › 1 다면체와 회전체</span>
+    <span class="chip">стр. 169–171, 185–193</span>
+  </div>
+  <h1><span class="kr">회전체</span><span class="ru">Тела вращения: цилиндр, конус, усечённый конус и шар</span></h1>
+  <p class="lead">В прошлый раз мы склеивали фигуры из плоских граней (<span class="kr">다면체</span>). Сегодня мы будем фигуры <b>крутить</b>. Берём плоскую фигуру, вращаем вокруг прямой, и получается объёмное тело. Научимся угадывать тело по фигуре, фигуру по телу, и что получится, если тело разрезать.</p>
+</header>
+
+<!-- 0 vocab -->
+<section id="vocab">
+  <h2><span class="num">0</span><span class="kr">단어장</span> · слова из задач</h2>
+  <div class="vocab">
+    <div><b>회전체</b><i>тело вращения</i><span>тело, полученное вращением плоской фигуры</span></div>
+    <div><b>회전축</b><i>ось вращения</i><span>прямая, вокруг которой крутим</span></div>
+    <div><b>회전시키다</b><i>вращать</i><span>1회전 = один полный оборот (360°)</span></div>
+    <div><b>모선</b><i>образующая</i><span>отрезок, который «рисует» боковую поверхность</span></div>
+    <div><b>원기둥</b><i>цилиндр</i><span>из прямоугольника</span></div>
+    <div><b>원뿔</b><i>конус</i><span>из прямоугольного треугольника</span></div>
+    <div><b>원뿔대</b><i>усечённый конус</i><span>конус без верхушки</span></div>
+    <div><b>구 / 반구</b><i>шар / полушар</i><span>из полукруга (반원)</span></div>
+    <div><b>직사각형</b><i>прямоугольник</i><span>직각 = прямой угол</span></div>
+    <div><b>직각삼각형</b><i>прямоугольный треугольник</i><span>один угол 90°</span></div>
+    <div><b>이등변삼각형</b><i>равнобедренный треугольник</i><span>две стороны равны</span></div>
+    <div><b>(등변)사다리꼴</b><i>(равнобокая) трапеция</i><span>боковые стороны равны</span></div>
+    <div><b>단면</b><i>сечение</i><span>плоская фигура на месте разреза</span></div>
+    <div><b>수직인 평면</b><i>перпендикулярная плоскость</i><span>режем «поперёк» оси</span></div>
+    <div><b>포함하는 평면</b><i>плоскость, содержащая ось</i><span>режем «вдоль», через ось</span></div>
+    <div><b>합동</b><i>равные (конгруэнтные)</i><span>одинаковые по форме и размеру</span></div>
+    <div><b>선대칭도형</b><i>фигура с осевой симметрией</i><span>складываем пополам — совпадает</span></div>
+    <div><b>전개도</b><i>развёртка</i><span>тело, разложенное на плоскость</span></div>
+    <div><b>부채꼴</b><i>сектор круга</i><span>«кусок пиццы»</span></div>
+    <div><b>넓이의 최댓값</b><i>наибольшая площадь</i><span>최대 = максимум</span></div>
+    <div><b>옳지 않은 것</b><i>неверное утверждение</i><span>ищем ошибку!</span></div>
+    <div><b>항상</b><i>всегда</i><span>без исключений</span></div>
+  </div>
+</section>
+
+<!-- 1 warmup -->
+<section id="warm">
+  <h2><span class="num">1</span>Разминка · <span class="kr">다면체</span> или нет?</h2>
+  <div class="box text">
+    <span class="tag">Вспоминаем прошлый урок</span>
+    <p><span class="kr">다면체</span> ограничен <b>только многоугольниками</b>. У цилиндра, конуса и шара есть <b>кривая</b> поверхность, поэтому это <b>не</b> <span class="kr">다면체</span>. У них своё название: <span class="kr">회전체</span>.</p>
+    <p class="muted">Ещё одно напоминание: <span class="kr">선대칭도형</span> — фигура, которая совпадает сама с собой, если сложить её пополам по прямой (оси симметрии). Например, равнобедренный треугольник, круг, прямоугольник.</p>
+  </div>
+</section>
+
+<!-- 2 concept -->
+<section id="concept">
+  <h2><span class="num">2</span><span class="kr">회전체</span> · что такое тело вращения</h2>
+  <div class="box analogy">
+    <span class="tag">Представь</span>
+    <p>Приклей бумажный флажок к палочке и быстро покрути палочку между ладонями. Флажок мелькает и «рисует» в воздухе объёмную фигуру. Прямоугольный флажок даёт цилиндр, треугольный даёт конус. Палочка — это <span class="kr">회전축</span>, флажок — плоская фигура, а то, что ты видишь, — <span class="kr">회전체</span>.</p>
+    <p>Так же работает гончарный круг: мастер держит руку в одном положении, глина крутится, и получается кувшин, круглый в любом месте.</p>
+  </div>
+  <div class="box text">
+    <span class="tag">Учебник, стр. 169</span>
+    <ul class="def-list">
+      <li><span class="ko">(1) <b>회전체</b> : 평면도형을 한 직선을 회전축으로 하여 1회전 시킬 때 생기는 입체도형</span><span class="tr">Тело вращения — объёмная фигура, которая получается, если плоскую фигуру один раз полностью повернуть вокруг прямой (оси вращения).</span></li>
+      <li><span class="ko">① <b>회전축</b> : 회전체에서 축으로 사용한 직선</span><span class="tr">Ось вращения — прямая, которую использовали как ось.</span></li>
+      <li><span class="ko">② <b>모선</b> : 회전체의 옆면을 만드는 선분</span><span class="tr">Образующая — отрезок, который при вращении создаёт боковую поверхность.</span></li>
+      <li><span class="ko">(2) <b>원뿔대</b> : 원뿔을 밑면에 평행한 평면으로 자를 때 생기는 두 입체도형 중에서 원뿔이 아닌 쪽의 입체도형</span><span class="tr">Усечённый конус — из двух частей, которые получаются, если разрезать конус плоскостью, параллельной основанию, та часть, которая <b>не</b> конус. (Как <span class="kr">각뿔대</span> в прошлый раз!)</span></li>
+    </ul>
+  </div>
+  <div class="grid4" id="fourSolids"></div>
+  <p class="cap">Цветная половина — это плоская фигура, которую вращают. Пунктир — ось. Таблица учебника: <span class="kr">원기둥 ← 직사각형, 원뿔 ← 직각삼각형, 원뿔대 ← 두 각이 직각인 사다리꼴, 구 ← 반원</span>.</p>
+
+  <div class="box ex">
+    <span class="tag">Как понять, какое тело получится</span>
+    <ol class="steps">
+      <li>Найди сторону, которая лежит <b>на оси</b>. Она сама не двигается.</li>
+      <li>Стороны, <b>перпендикулярные</b> оси, превращаются в круги (основания, <span class="kr">밑면</span>).</li>
+      <li>Сторона, <b>параллельная</b> оси, даёт цилиндрическую стенку; <b>наклонная</b> сторона даёт конусную стенку.</li>
+      <li>Точка на оси при вращении стоит на месте. Поэтому вершина треугольника на оси становится вершиной конуса.</li>
+    </ol>
+  </div>
+  <div class="box warn">
+    <span class="tag">Осторожно</span>
+    <p><b>Прямоугольный треугольник надо крутить вокруг катета.</b> Если крутить вокруг гипотенузы (самая длинная сторона), получатся <b>два конуса, склеенные основаниями</b> (задача 508).</p>
+    <p><b>Если фигура не касается оси</b>, в теле будет <b>дырка</b> (как у бублика или трубы). Это важно в задачах типа 100.</p>
+    <p class="muted">У шара (<span class="kr">구</span>) осью может быть любой диаметр, поэтому <span class="kr">구의 회전축은 무수히 많다</span> — осей бесконечно много.</p>
+  </div>
+</section>
+
+<!-- 3 lab -->
+<section id="lab">
+  <h2><span class="num">3</span>Лаборатория · крути и режь</h2>
+  <div class="lab">
+    <div class="seg" role="group" aria-label="Фигура" id="shapeSeg"></div>
+    <div class="lab-grid">
+      <svg id="labSvg" viewBox="0 0 360 320" role="img" aria-label="Вращение фигуры вокруг оси"></svg>
+      <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+        <div class="ctrl">
+          <label for="rot"><span>Угол поворота</span><span id="rotV">0°</span></label>
+          <input type="range" id="rot" min="0" max="360" value="0">
+        </div>
+        <div class="seg"><button class="btn go" id="spin">▶ Повернуть на 360°</button><button class="btn" id="reset">Сначала</button></div>
+        <div class="ctrl">
+          <span style="font-size:14px;color:var(--muted)">Разрез (<span class="kr">단면</span>)</span>
+          <div class="seg cut" role="group" aria-label="Разрез" id="cutSeg">
+            <button data-c="none" aria-pressed="true">нет</button>
+            <button data-c="perp" aria-pressed="false">⟂ оси</button>
+            <button data-c="axis" aria-pressed="false">через ось</button>
+          </div>
+        </div>
+        <div class="ctrl" id="hCtrl" hidden>
+          <label for="cutH"><span>Высота разреза</span><span id="hV"></span></label>
+          <input type="range" id="cutH" min="2" max="98" value="40">
+        </div>
+        <div class="readout" id="readout"></div>
+      </div>
+    </div>
+    <p class="cap">Задание: выбери «треугольник 571», включи разрез ⟂ оси и найди высоту, где площадь сечения самая большая. Почему сечение — кольцо, а не круг?</p>
+  </div>
+</section>
+
+<!-- 4 sections -->
+<section id="cuts">
+  <h2><span class="num">4</span><span class="kr">회전체의 성질</span> · сечения</h2>
+  <div class="box analogy">
+    <span class="tag">Представь</span>
+    <p>Режешь колбасу кружочками поперёк — каждый кусочек круглый. Это сечение <b>перпендикулярно оси</b>. А если разрезать батон колбасы <b>вдоль</b>, ровно через середину, получится плоская фигура, у которой левая и правая половины одинаковые — как бабочка.</p>
+  </div>
+  <div class="box text">
+    <span class="tag">Учебник, стр. 169</span>
+    <ul class="def-list">
+      <li><span class="ko">① 회전체를 회전축에 <b>수직인</b> 평면으로 자른 단면은 <b>항상 원</b>이다.</span><span class="tr">Сечение тела вращения плоскостью, перпендикулярной оси, — всегда круг.</span></li>
+      <li><span class="ko">② 회전체를 회전축을 <b>포함하는</b> 평면으로 자른 단면은 모두 <b>합동</b>이고 회전축에 대하여 <b>선대칭도형</b>이다.</span><span class="tr">Все сечения плоскостями, проходящими через ось, равны между собой и симметричны относительно оси.</span></li>
+      <li><span class="ko">참고 : 구는 어느 방향으로 잘라도 그 단면이 항상 원이다.</span><span class="tr">Шар в любом направлении режется по кругу.</span></li>
+    </ul>
+  </div>
+  <div class="grid4" id="axialCards"></div>
+  <p class="cap">Сечение через ось = исходная фигура + её зеркальная копия. Поэтому: прямоугольник → <span class="kr">직사각형</span>, прямоугольный треугольник → <span class="kr">이등변삼각형</span>, трапеция → <span class="kr">등변사다리꼴</span>, полукруг → <span class="kr">원</span>.</p>
+  <div class="box warn">
+    <span class="tag">Осторожно: «кольцо» и «под углом»</span>
+    <p>Если в теле есть дырка, сечение ⟂ оси — <b>кольцо</b>: площадь = <span class="m">π</span>(<span class="m">R</span>² − <span class="m">r</span>²), большой круг минус дырка.</p>
+    <p>Плоскость <b>под углом</b> — это не случай ① и не случай ②. Цилиндр, разрезанный наискосок, даёт овал (эллипс) или фигуру с одним прямым краем, как арка (тип 99). Поэтому всегда проверяй, <b>как</b> режут.</p>
+  </div>
+</section>
+
+<!-- 5 nets -->
+<section id="nets">
+  <h2><span class="num">5</span><span class="kr">회전체의 전개도</span> · развёртки</h2>
+  <div class="box analogy">
+    <span class="tag">Представь</span>
+    <p>Сними этикетку с банки колы: получится прямоугольник. Разверни бумажный колпак для праздника: получится «кусок пиццы» — <span class="kr">부채꼴</span>. Стаканчик для попкорна (усечённый конус) разворачивается в кусок пиццы без кончика.</p>
+  </div>
+  <div class="grid4" id="netCards"></div>
+  <div class="box text">
+    <span class="tag">Учебник, стр. 169 · <span class="kr">참고</span></span>
+    <p class="ko">구의 전개도는 그릴 수 없다.</p>
+    <p class="muted">Развёртку шара нарисовать нельзя (шар нельзя развернуть на плоскость без разрывов — вспомни, как трудно ровно обернуть мяч бумагой).</p>
+  </div>
+  <div class="box warn">
+    <span class="tag">Частая ошибка</span>
+    <p>Боковая поверхность <span class="kr">원뿔대</span> в развёртке — <b>не трапеция</b>, а <span class="kr">부채꼴을 잘라 낸 모양</span> (дуга сверху и дуга снизу). И два круга-основания <b>разного размера</b>.</p>
+  </div>
+</section>
+
+<!-- 6 recipe -->
+<section id="recipe">
+  <h2><span class="num">6</span>Рецепт · как решать задачи</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Тип</th><th>Что спрашивают</th><th>Что делать</th></tr></thead>
+    <tbody>
+      <tr><td>97 <span class="kr">회전축</span></td><td>Вокруг какой стороны крутить?</td><td>Основания-круги получаются из сторон ⟂ оси. Для <span class="kr">원뿔대</span> две параллельные стороны должны стать основаниями → ось перпендикулярна им.</td></tr>
+      <tr><td>98–99 <span class="kr">단면의 모양</span></td><td>Какое сечение?</td><td>⟂ оси → круг. Через ось → фигура + зеркало. Наклонно → смотри по картинке.</td></tr>
+      <tr><td>100 <span class="kr">단면의 넓이</span></td><td>Наибольшая площадь сечения</td><td>⟂ оси: найди самый <b>большой радиус</b>. Если фигура не касается оси — вычти дырку: <span class="m">π</span>(<span class="m">R</span>²−<span class="m">r</span>²).</td></tr>
+      <tr><td>101 <span class="kr">전개도</span></td><td>Развёртка ↔ фигура</td><td>Прямоугольник = <span class="kr">원기둥</span>, <span class="kr">부채꼴</span> = <span class="kr">원뿔</span>, кусок кольца = <span class="kr">원뿔대</span>. Сколько кругов и какого размера?</td></tr>
+      <tr><td>102 <span class="kr">회전체의 이해</span></td><td>Найти неверное утверждение</td><td>Проверяй ключевые слова: <span class="kr">수직 / 포함 / 평행 / 항상 / 합동</span>.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="box warn">
+    <span class="tag">Больше всего ошибок здесь</span>
+    <p>Слова <span class="kr">수직인</span> (⟂, поперёк) и <span class="kr">포함하는</span> (через ось, вдоль) легко перепутать. Перед решением подчеркни, какое из них в задаче.</p>
+  </div>
+</section>
+
+<!-- 7 problems -->
+<section id="problems">
+  <h2><span class="num">7</span>Задачи из учебника</h2>
+  <p class="muted">Задачи с меткой <span class="badge rep">대표 유제</span> разобраны полностью. В остальных только подсказка — попробуй сам, потом сверимся на уроке. Рисунки перерисованы и могут немного отличаться от учебника.</p>
+
+  <!-- 개념 이해 -->
+  <div class="type">
+    <div class="type-h"><span class="tn">개념</span><b>개념 이해</b><span>стр. 170–171 · 506–510</span></div>
+
+    <div class="prob" id="p507">
+      <div class="phead"><span class="pno">507</span><span class="badge">중하</span><span class="badge rep">разбор</span></div>
+      <p class="pq">다음 그림과 같은 회전체는 다음 중 어떤 도형을 회전시킨 것인가?</p>
+      <p class="pt">Какую фигуру вращали, чтобы получить это тело?</p>
+      <div class="figsm"><svg id="f507" viewBox="0 0 240 175"></svg></div>
+      <div class="optfig" id="f507o"></div>
+      <details class="h"><summary>Подсказка</summary><div><p>Пунктир внутри — пустота в форме конуса. Где эта пустота касается оси, а где нет?</p></div></details>
+      <details class="s"><summary>Решение</summary><div>
+        <ol class="steps">
+          <li>Тело — <span class="kr">원뿔대</span>, внутри которого вырезан конус (пустой). Вершина пустого конуса — <b>внизу на оси</b>, а его верхний край совпадает с верхним краем тела.</li>
+          <li>Значит фигура касается оси <b>только в одной точке внизу</b>. Вверху фигура от оси отходит (там дырка).</li>
+          <li>Внешняя стенка наклонная: внизу шире, вверху уже. Сверху нет плоского кольца, значит верх фигуры — просто точка (вершина треугольника).</li>
+          <li>Подходит треугольник, у которого нижний правый угол на оси, а верхняя вершина далеко от оси: ⑤.</li>
+        </ol>
+        <p class="ans">Ответ: ⑤</p>
+      </div></details>
+    </div>
+
+    <div class="prob" id="p508">
+      <div class="phead"><span class="pno">508</span><span class="badge">중하</span><span class="badge rep">разбор</span></div>
+      <p class="pq">다음 그림과 같은 직각삼각형 ABC를 변 AB를 지나는 직선을 축으로 하여 회전시켰을 때 생기는 입체도형은?</p>
+      <p class="pt">Прямоугольный треугольник ABC вращают вокруг прямой AB. Какое тело получится?</p>
+      <div class="figsm"><svg id="f508" viewBox="0 0 240 110"></svg></div>
+      <div class="optfig" id="f508o"></div>
+      <details class="h"><summary>Подсказка</summary><div><p>AB — гипотенуза (напротив прямого угла C). Какие точки лежат на оси, а какая дальше всех от неё?</p></div></details>
+      <details class="s"><summary>Решение</summary><div>
+        <ol class="steps">
+          <li>A и B лежат на оси — они не двигаются и станут вершинами.</li>
+          <li>C — дальше всех от оси, она рисует самый большой круг.</li>
+          <li>Сторона AC даёт один конус (вершина A), сторона BC — другой конус (вершина B). Их основания — общий круг от точки C.</li>
+          <li>Получаются два конуса, склеенные основаниями: ②.</li>
+        </ol>
+        <p class="ans">Ответ: ②</p>
+      </div></details>
+    </div>
+
+    <div class="rest">
+      <details class="h"><summary><b>506</b>подсказка</summary><div><p class="pq">다음 입체도형 중에서 회전체로만 짝지어진 것은? ① 삼각기둥, 원뿔대, 구 ② 원기둥, 사각기둥, 오각기둥 ③ 구, 원뿔대, 원기둥 ④ 구, 오각기둥, 정팔면체 ⑤ 원뿔, 삼각뿔, 정사면체</p><p class="pt">Где только тела вращения?</p><p>Подсказка: всё со словами <span class="kr">각</span> или <span class="kr">면체</span> — это <span class="kr">다면체</span>. Ищи вариант, где все три названия начинаются с <span class="kr">원</span> или это <span class="kr">구</span>.</p></div></details>
+      <details class="h"><summary><b>509</b>подсказка</summary><div><p class="pq">원뿔을 회전축에 수직인 평면으로 자를 때의 단면과 회전축을 포함하는 평면으로 자를 때의 단면을 차례로 나열한 것은?</p><p class="pt">Сечения конуса: сначала ⟂ оси, потом через ось.</p><p>Подсказка: смотри раздел 4. Порядок в ответе важен: <b>сначала</b> <span class="kr">수직</span>, <b>потом</b> <span class="kr">포함</span>.</p></div></details>
+      <details class="h"><summary><b>510</b>подсказка</summary><div><p class="pq">다음 중 어느 방향으로 잘라도 잘린 면이 항상 같은 모양인 회전체는? ① 원 ② 원뿔 ③ 원기둥 ④ 원뿔대 ⑤ 구</p><p class="pt">Какое тело в любом направлении режется одинаково?</p><p>Подсказка: ловушка в ①: <span class="kr">원</span> — плоская фигура (круг), а не тело! Вспомни <span class="kr">참고</span> на стр. 169.</p></div></details>
+    </div>
+  </div>
+
+  <!-- 97 -->
+  <div class="type">
+    <div class="type-h"><span class="tn">97</span><b>회전축</b><span>стр. 185–186 · 559–562</span></div>
+    <div class="prob" id="p559">
+      <div class="phead"><span class="pno">559</span><span class="badge">중</span><span class="badge rep">대표 유제</span></div>
+      <p class="pq">다음 그림과 같은 도형에서 한 변을 축으로 하여 회전시켜 원뿔대를 만들려고 할 때 회전축으로 해야 할 변은?</p>
+      <p class="pt">Вокруг какой стороны вращать, чтобы получился усечённый конус?</p>
+      <div class="figsm"><svg id="f559" viewBox="0 0 220 170"></svg></div>
+      <ul class="opts"><li>① CD</li><li>② AC</li><li>③ AD</li><li>④ BC</li><li>⑤ AB</li></ul>
+      <details class="h"><summary>Подсказка</summary><div><p>У <span class="kr">원뿔대</span> два основания-круга, они параллельны. Какие две стороны трапеции параллельны? Ось должна быть им перпендикулярна.</p></div></details>
+      <details class="s"><summary>Решение</summary><div>
+        <ol class="steps">
+          <li>Углы A и D прямые, значит AB ∥ DC — это две параллельные стороны.</li>
+          <li>Основания-круги получаются из сторон, <b>перпендикулярных</b> оси. Значит ось ⟂ AB и ⟂ DC. Это сторона AD.</li>
+          <li>Крутим вокруг AD: AB рисует большой круг, DC — маленький, наклонная BC — боковую стенку. Получился <span class="kr">원뿔대</span> (лежит на боку).</li>
+          <li>Проверка: если крутить вокруг AB, сторона DC параллельна оси и даст цилиндрическую стенку — это уже не <span class="kr">원뿔대</span>.</li>
+        </ol>
+        <p class="ans">Ответ: ③ AD</p>
+      </div></details>
+    </div>
+    <div class="rest">
+      <details class="h"><summary><b>560</b>подсказка</summary><div><p class="pq">다음 그림과 같은 도형을 한 변을 축으로 하여 회전시켜서 원뿔대를 만들려고 한다. 어떤 변을 회전축으로 하면 되겠는가? ① AB ② BC ③ CD ④ AD ⑤ 만들 수 없다.</p><div class="figsm"><svg id="f560" viewBox="0 0 220 160"></svg></div><p>Подсказка: то же самое, что 559. Найди две параллельные стороны (смотри на прямые углы A и D).</p></div></details>
+      <details class="h"><summary><b>561</b>подсказка</summary><div><p class="pq">다음 그림과 같은 직각삼각형 ABC를 보기와 같이 직선을 축으로 하여 회전시켰을 때, 원뿔이 되는 것은 모두 몇 개인가? 〈보기〉 ㄱ. AC ㄴ. BC ㄷ. AB ㄹ. BD</p><div class="figsm"><svg id="f561" viewBox="0 0 200 170"></svg></div><p>Подсказка: AC — гипотенуза (вспомни 508). А BD — высота: она делит треугольник на два прямоугольных треугольника по разные стороны оси, оба с вершиной B. Что будет, если один конус окажется внутри другого?</p></div></details>
+      <details class="h"><summary><b>562</b>подсказка</summary><div><p class="pq">아래 그림은 주어진 평면도형을 한 바퀴 회전시킨 입체도형이다. 다음 중 회전축이 될 수 있는 것은? ① AB ② BC ③ CD ④ DE ⑤ EA</p><div class="figsm"><svg id="f562" viewBox="0 0 330 140"></svg></div><p>Подсказка: ось не обязана быть вертикальной на рисунке! Мысленно поверни фигуру. Откуда берётся пустой конус сверху? От наклонной стороны DE, один конец которой должен быть <b>на оси</b>.</p></div></details>
+    </div>
+  </div>
+
+  <!-- 98 -->
+  <div class="type">
+    <div class="type-h"><span class="tn">98</span><b>회전체의 단면의 모양(1)</b><span>стр. 186–187 · 563–566</span></div>
+    <div class="prob" id="p563">
+      <div class="phead"><span class="pno">563</span><span class="badge">중</span><span class="badge rep">대표 유제</span></div>
+      <p class="pq">다음 중 회전축에 수직인 평면으로 잘랐을 때 그 단면이 원이 <u>아닌</u> 것은?</p>
+      <p class="pt">У какого тела сечение ⟂ оси — <b>не</b> круг?</p>
+      <ul class="opts"><li>① 원뿔</li><li>② 원기둥</li><li>③ 구</li><li>④ 원뿔대</li><li>⑤ 답이 없다.</li></ul>
+      <details class="h"><summary>Подсказка</summary><div><p>Прочитай свойство ① в разделе 4. Там есть слово <span class="kr">항상</span>.</p></div></details>
+      <details class="s"><summary>Решение</summary><div>
+        <ol class="steps">
+          <li>Каждая точка фигуры при вращении рисует круг вокруг оси.</li>
+          <li>Поэтому любое сечение ⟂ оси у любого <span class="kr">회전체</span> — <span class="kr">항상 원</span>.</li>
+          <li>Значит среди ①–④ нет тела с другим сечением. Правильный выбор — «ответа нет».</li>
+        </ol>
+        <p class="ans">Ответ: ⑤ 답이 없다</p>
+      </div></details>
+    </div>
+    <div class="rest">
+      <details class="h"><summary><b>564</b>подсказка</summary><div><p class="pq">다음 중 회전체를 회전축을 포함하는 평면으로 잘랐을 때 그 단면이 이등변삼각형인 것은? ① 원기둥 ② 원뿔 ③ 원뿔대 ④ 반구 ⑤ 구</p><p>Подсказка: какая фигура + её зеркальная копия даёт равнобедренный треугольник? Смотри карточки в разделе 4.</p></div></details>
+      <details class="h"><summary><b>565</b>подсказка</summary><div><p class="pq">다음은 회전체와 그 회전체의 축을 포함하는 평면으로 잘랐을 때 생기는 단면의 모양을 짝 지은 것이다. 짝 지은 것으로 옳지 <u>않은</u> 것을 모두 고르면? (정답 2개) ① 구-원 ② 반구-반원 ③ 원기둥-등변사다리꼴 ④ 원뿔-이등변삼각형 ⑤ 원뿔대-평행사변형</p><p>Подсказка: проверь каждую пару по таблице раздела 4. Два неверных ответа. Сечение через ось всегда <span class="kr">선대칭</span> — у <span class="kr">평행사변형</span> нет оси симметрии, которая была бы осью тела.</p></div></details>
+      <details class="h"><summary><b>566</b>подсказка</summary><div><p class="pq">회전체를 그 회전축에 수직인 평면으로 자르면 그 잘린 면은 항상 ㉠ 이고, 회전축을 포함하는 평면으로 자르면 그 잘린 면은 모두 ㉡ 이다.</p><p>Подсказка: это почти дословно текст учебника (раздел 4). <span class="kr">닮음</span> — «подобные», <span class="kr">합동</span> — «равные».</p></div></details>
+    </div>
+  </div>
+
+  <!-- 99 -->
+  <div class="type">
+    <div class="type-h"><span class="tn">99</span><b>회전체의 단면의 모양(2)</b><span>стр. 187–189 · 567–570</span></div>
+    <div class="box text">
+      <span class="tag">Учебник, стр. 187</span>
+      <p class="ko">원기둥을 한 평면으로 자를 때 생기는 단면의 모양: ① 축을 지나는 세로 → 직사각형 ② 비스듬히, 밑면을 지나게 → 아치 모양 ③ 축에 수직 → 원 ④ 비스듬히 → 타원</p>
+      <p class="muted">Цилиндр, разрезанный по-разному: вдоль — прямоугольник; наискосок через основание — арка; поперёк — круг; наискосок через боковую стенку — овал.</p>
+    </div>
+    <div class="prob" id="p567">
+      <div class="phead"><span class="pno">567</span><span class="badge">중</span><span class="badge rep">대표 유제</span></div>
+      <p class="pq">다음 그림의 입체도형을 한 평면으로 여러 가지 방향에서 잘랐을 때, 생길 수 있는 단면이 <u>아닌</u> 것은?</p>
+      <p class="pt">Какое сечение у этого тела (трубы) получиться <b>не может</b>?</p>
+      <div class="figsm" style="max-width:200px"><svg id="f567" viewBox="0 0 200 200"></svg></div>
+      <div class="optfig" id="f567o"></div>
+      <details class="h"><summary>Подсказка</summary><div><p>Представь трубу из бумаги. Какие прямые линии вообще есть на трубе? В каких направлениях они идут?</p></div></details>
+      <details class="s"><summary>Решение</summary><div>
+        <ol class="steps">
+          <li>Через ось: стенка разрезана слева и справа, а дырка посередине → два прямоугольника ①.</li>
+          <li>Вдоль, но мимо дырки → один прямоугольник ②.</li>
+          <li>Наискосок, задевая дырку и основание → арка ③. Наискосок через всю трубу → овал с овальной дыркой ④.</li>
+          <li>Треугольник ⑤ невозможен. Прямые края сечения у трубы бывают только двух видов: вдоль стенки (все параллельны оси) и по основаниям (верхнее и нижнее параллельны друг другу). У треугольника три стороны, и никакие две не параллельны — так не получится.</li>
+        </ol>
+        <p class="ans">Ответ: ⑤</p>
+      </div></details>
+    </div>
+    <div class="rest">
+      <details class="h"><summary><b>568</b>подсказка</summary><div><p class="pq">다음 그림의 입체도형을 한 평면으로 여러 가지 방향에서 잘랐을 때, 생길 수 있는 단면의 모양이 아닌 것은?</p><p class="pt">Тело — два конуса, соединённые вершинами (как песочные часы), рисунок в учебнике, стр. 188.</p><p>Подсказка: поперёк — круг, наискосок — овал, через ось — «бантик» из двух треугольников. Может ли у этого тела получиться сечение с <b>вертикальными</b> прямыми сторонами? Вертикальных линий на поверхности нет.</p></div></details>
+      <details class="h"><summary><b>569</b>подсказка</summary><div><p class="pq">아래 그림과 같이 원뿔대를 평면으로 잘랐을 때, 다음 중 그 단면의 모양이 아닌 것은?</p><p class="pt">Варианты: полукруг-«шапочка», арка, овал, трапеция, прямоугольник (стр. 188).</p><p>Подсказка: та же идея, что в 567. У <span class="kr">원뿔대</span> боковые стенки наклонные. Нужны две параллельные вертикальные стороны — есть ли такие?</p></div></details>
+      <details class="h"><summary><b>570</b>подсказка</summary><div><p class="pq">다음 그림과 같은 원뿔을 평면 ①, ②, ③, ④, ⑤로 자를 때 생기는 단면의 모양으로 바르게 연결한 것은?</p><p class="pt">Пять плоскостей режут конус (стр. 189). Какая пара «плоскость — сечение» верна?</p><p>Подсказка: ② горизонтальная → круг, а не овал. ③ через вершину и ось → треугольник. ⑤ вертикальная, но мимо оси → «шапочка» с плоским низом. Проверь каждую пару.</p></div></details>
+    </div>
+  </div>
+
+  <!-- 100 -->
+  <div class="type">
+    <div class="type-h"><span class="tn">100</span><b>회전체의 단면의 넓이와 둘레의 길이</b><span>стр. 189–190 · 571–574</span></div>
+    <div class="box text">
+      <span class="tag">Учебник, стр. 189</span>
+      <ul class="def-list">
+        <li><span class="ko">(1) 회전축에 수직인 평면으로 자를 때 → 단면은 항상 원이므로 반지름의 길이를 찾아 원의 넓이와 둘레를 구하는 공식을 이용한다.</span><span class="tr">Сечение ⟂ оси — круг: найди радиус и используй формулы площади <span class="m">πr</span>² и длины окружности 2<span class="m">πr</span>.</span></li>
+        <li><span class="ko">(2) 회전축을 포함한 평면으로 자를 때 → 회전시키기 전의 평면도형의 변의 길이를 이용한다.</span><span class="tr">Сечение через ось — используй длины сторон исходной фигуры (она удваивается).</span></li>
+      </ul>
+    </div>
+    <div class="prob" id="p571">
+      <div class="phead"><span class="pno">571</span><span class="badge">중</span><span class="badge rep">대표 유제</span><span class="badge">2018 고1</span></div>
+      <p class="pq">그림과 같이 삼각형 ABC의 꼭짓점 A, B, C에서 직선 <span class="m">l</span>에 내린 수선의 발을 각각 D, E, F라 할 때, AD = CF = 4, BE = 6이다. 삼각형 ABC를 직선 <span class="m">l</span>을 회전축으로 하여 1회전시킬 때 생기는 회전체를 회전축에 수직인 평면으로 자른 단면의 넓이의 최댓값은?</p>
+      <p class="pt">Из вершин треугольника опустили перпендикуляры на ось <span class="m">l</span>: AD = CF = 4, BE = 6. Треугольник вращают вокруг <span class="m">l</span>. Найди наибольшую площадь сечения ⟂ оси.</p>
+      <div class="figsm" style="max-width:260px"><svg id="f571" viewBox="0 0 240 225"></svg></div>
+      <ul class="opts"><li>① 14π</li><li>② 16π</li><li>③ 18π</li><li>④ 20π</li><li>⑤ 22π</li></ul>
+      <details class="h"><summary>Подсказка</summary><div><p>Треугольник <b>не касается</b> оси. Что будет в середине тела? Проверь в лаборатории (фигура «треугольник 571»).</p></div></details>
+      <details class="s"><summary>Решение</summary><div>
+        <ol class="steps">
+          <li>Сторона AC вертикальная и стоит на расстоянии 4 от оси. При вращении она рисует цилиндрическую <b>дырку</b> радиуса 4.</li>
+          <li>Сечение ⟂ оси — <b>кольцо</b>: внутренний радиус всегда 4, внешний — расстояние от оси до сторон AB или BC.</li>
+          <li>Внешний радиус самый большой на высоте точки B: BE = 6.</li>
+          <li>Площадь кольца = большой круг − дырка = <span class="m">π</span>·6² − <span class="m">π</span>·4² = 36<span class="m">π</span> − 16<span class="m">π</span> = 20<span class="m">π</span>.</li>
+        </ol>
+        <p class="ans">Ответ: ④ 20π</p>
+        <p class="muted">Ловушка: ответ 36π (без дырки) среди вариантов даже нет — составители проверяют, заметил ли ты пустоту.</p>
+      </div></details>
+    </div>
+    <div class="rest">
+      <details class="h"><summary><b>572</b>подсказка</summary><div><p class="pq">등변사다리꼴 ABCD의 꼭짓점 A, B, C, D에서 직선 <span class="m">l</span>에 내린 수선의 발을 각각 E, F, G, H라 할 때, AE = DH = 5, BF = CG = 7이다. … 회전축에 수직인 평면으로 자른 단면의 넓이의 최댓값은?</p><div class="figsm" style="max-width:220px"><svg id="f572" viewBox="0 0 220 210"></svg></div><p>Подсказка: точно как 571. Внутренний радиус (дырка) = расстояние до AD. Внешний радиус максимален на участке BC.</p></div></details>
+      <details class="h"><summary><b>573</b>подсказка</summary><div><p class="pq">다음 그림과 같은 도형을 직선 <span class="m">l</span>을 축으로 하여 1회전시켰다. 이때 생기는 입체도형을 밑면에 평행인 평면으로 잘랐을 때, 넓이가 최대가 되는 단면의 넓이를 구하시오. (단, 원주율은 3으로 계산한다.)</p><div class="figsm" style="max-width:220px"><svg id="f573" viewBox="0 0 220 180"></svg></div><p>Подсказка: фигура касается оси — дырки нет, сечение — круг. Где фигура дальше всего от оси? <span class="kr">원주율</span> (число π) здесь считаем равным 3. Не забудь единицы: см².</p></div></details>
+      <details class="h"><summary><b>574</b>подсказка</summary><div><p class="pq">(та же фигура, что в 573) … 넓이가 최대가 되는 단면의 반지름의 길이는?</p><p>Подсказка: здесь спрашивают не площадь, а <b>радиус</b> этого самого большого сечения. Это одно из чисел на рисунке.</p></div></details>
+    </div>
+  </div>
+
+  <!-- 101 -->
+  <div class="type">
+    <div class="type-h"><span class="tn">101</span><b>회전체의 전개도</b><span>стр. 191–192 · 575–578</span></div>
+    <div class="prob" id="p575">
+      <div class="phead"><span class="pno">575</span><span class="badge">중</span><span class="badge rep">대표 유제</span></div>
+      <p class="pq">다음 도형을 직선 <span class="m">l</span>을 회전축으로 회전시켰을 때 생기는 회전체의 전개도는?</p>
+      <p class="pt">Какая развёртка у тела, полученного вращением этой фигуры?</p>
+      <div class="figsm" style="max-width:160px"><svg id="f575" viewBox="0 0 140 150"></svg></div>
+      <div class="optfig" id="f575o"></div>
+      <details class="h"><summary>Подсказка</summary><div><p>Сначала назови тело. Потом вспомни, как выглядит его боковая поверхность в развёртке (раздел 5).</p></div></details>
+      <details class="s"><summary>Решение</summary><div>
+        <ol class="steps">
+          <li>Фигура — трапеция с двумя прямыми углами, прямая сторона на оси, сверху короткое основание, снизу длинное.</li>
+          <li>Вращаем — получается <span class="kr">원뿔대</span>: маленький круг сверху, большой снизу.</li>
+          <li>Развёртка <span class="kr">원뿔대</span>: два круга <b>разного</b> размера + боковая поверхность в виде куска кольца (<span class="kr">부채꼴을 잘라 낸 모양</span>).</li>
+          <li>① — это конус (один круг), ②③ — боковая поверхность с прямыми краями (трапеция — неверно), ⑤ — цилиндр. Остаётся ④.</li>
+        </ol>
+        <p class="ans">Ответ: ④</p>
+      </div></details>
+    </div>
+    <div class="rest">
+      <details class="h"><summary><b>576</b>подсказка</summary><div><p class="pq">다음 그림과 같은 직사각형을 직선 <span class="m">l</span>을 축으로 하여 1회전시킬 때, 생기는 입체도형의 전개도는?</p><p>Подсказка: прямоугольник → какое тело? У этого тела оба круга <b>одинаковые</b>, а боковая поверхность — прямоугольник (этикетка с банки).</p></div></details>
+      <details class="h"><summary><b>577</b>подсказка</summary><div><p class="pq">아래 그림은 어느 회전체의 전개도이다. 다음 중 어느 평면도형을 회전시켜서 얻어진 것인가?</p><p class="pt">Развёртка: сектор сверху, прямоугольник посередине, один круг снизу (стр. 192).</p><p>Подсказка: сектор = крыша-конус, прямоугольник = цилиндр под ней, круг = дно. Значит тело — «карандаш»: конус на цилиндре. Какая фигура даёт прямоугольник + треугольник над ним?</p></div></details>
+      <details class="h"><summary><b>578</b>подсказка</summary><div><p class="pq">아래 그림은 어느 회전체의 전개도이다. 이 전개도로 만들어지는 입체도형은 다음 중 어느 평면도형을 회전시켜서 얻어진 것인가?</p><p>Подсказка: развёртка сверху вниз: конус, усечённый конус (сужается), усечённый конус (расширяется), конус. Нарисуй профиль: от оси наружу, потом внутрь, снова наружу и обратно к оси. Фигура касается оси только в двух точках — сверху и снизу.</p></div></details>
+    </div>
+  </div>
+
+  <!-- 102 -->
+  <div class="type">
+    <div class="type-h"><span class="tn">102</span><b>회전체의 이해</b><span>стр. 193 · 579–582</span></div>
+    <div class="prob" id="p579">
+      <div class="phead"><span class="pno">579</span><span class="badge">중</span><span class="badge rep">대표 유제</span></div>
+      <p class="pq">다음 중 회전체에 대한 설명으로 옳지 <u>않은</u> 것은?</p>
+      <ul class="opts" style="flex-direction:column"><li>① 구는 어떤 단면을 잘라도 항상 원이다.</li><li>② 회전축을 포함한 평면으로 자른 단면은 항상 합동이다.</li><li>③ 회전축에 수직인 평면으로 자른 단면은 항상 원이다.</li><li>④ 구의 회전축은 무수히 많다.</li><li>⑤ 원뿔대의 두 밑면은 서로 평행하고, 합동이다.</li></ul>
+      <details class="h"><summary>Подсказка</summary><div><p>Проверь каждое утверждение по тексту учебника. Вспомни вопрос про <span class="kr">각뿔대</span> с прошлого урока.</p></div></details>
+      <details class="s"><summary>Решение</summary><div>
+        <ol class="steps">
+          <li>①: шар в любом направлении режется по кругу — верно.</li>
+          <li>② и ③: это ровно свойства ② и ① из учебника — верно.</li>
+          <li>④: любой диаметр шара может быть осью — верно.</li>
+          <li>⑤: основания <span class="kr">원뿔대</span> параллельны, но верхнее <b>меньше</b> нижнего, значит они <b>не</b> <span class="kr">합동</span>. Если бы основания были равны, это был бы цилиндр.</li>
+        </ol>
+        <p class="ans">Ответ: ⑤</p>
+      </div></details>
+    </div>
+    <div class="rest">
+      <details class="h"><summary><b>580</b>подсказка</summary><div><p class="pq">① 구, 원기둥, 원뿔, 원뿔대는 모두 회전체에 속한다. ② 구는 어느 방향으로 잘라도 단면의 모양이 항상 원이다. ③ 회전체의 옆면을 만드는 선분을 모서리라고 한다. ④ 회전축을 포함하는 평면으로 자른 단면은 회전축을 대칭축으로 하는 선대칭도형이다. ⑤ 회전축에 수직인 평면으로 자른 단면은 항상 원이다.</p><p>Подсказка: одно слово перепутано с прошлым уроком. <span class="kr">모서리</span> (ребро) — у <span class="kr">다면체</span>. А у <span class="kr">회전체</span> как называется этот отрезок?</p></div></details>
+      <details class="h"><summary><b>581</b>подсказка</summary><div><p class="pq">③ 회전체를 회전축에 <b>평행한</b> 평면으로 자른 단면은 항상 원이다. (и другие)</p><p>Подсказка: внимательно читай слово про плоскость. <span class="kr">평행</span> — параллельно, <span class="kr">수직</span> — перпендикулярно. Круг получается только в одном из этих случаев.</p></div></details>
+      <details class="h"><summary><b>582</b>подсказка</summary><div><p class="pq">다음 회전체에 대한 설명으로 옳은 것을 모두 고르면? (정답 2개) ① 회전축을 포함하는 어느 평면으로 잘라도 그 단면은 모두 합동이다. ② 원기둥을 회전축에 수직인 평면으로 자른 단면은 직사각형이다. ③ 회전체를 회전축을 포함하는 평면으로 잘라보면 그 회전체가 어떤 도형을 회전시킨 것인지 알 수 있다. ④ 원뿔대의 전개도에서 옆면은 사다리꼴이다. ⑤ 구는 회전축이 한 개 있다.</p><p>Подсказка: здесь ищем <b>верные</b> (<span class="kr">옳은 것</span>), их два. Для ④ смотри «Частая ошибка» в разделе 5, для ⑤ — блок «Осторожно» в разделе 2. Для ③: сечение через ось = фигура + зеркало, значит половина сечения — это…?</p></div></details>
+    </div>
+  </div>
+</section>
+
+<!-- 8 cheat sheet -->
+<section id="sum">
+  <h2><span class="num">8</span>Шпаргалка</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Тело</th><th>Что вращаем</th><th>Сечение ⟂ оси</th><th>Сечение через ось</th><th>Развёртка (бок)</th></tr></thead>
+    <tbody>
+      <tr><td class="kr">원기둥</td><td class="kr">직사각형</td><td class="kr">원</td><td class="kr">직사각형</td><td class="kr">직사각형 + 원 2 (равные)</td></tr>
+      <tr><td class="kr">원뿔</td><td class="kr">직각삼각형</td><td class="kr">원</td><td class="kr">이등변삼각형</td><td class="kr">부채꼴 + 원 1</td></tr>
+      <tr><td class="kr">원뿔대</td><td class="kr">두 각이 직각인 사다리꼴</td><td class="kr">원</td><td class="kr">등변사다리꼴</td><td class="kr">부채꼴의 일부 + 원 2 (разные)</td></tr>
+      <tr><td class="kr">구</td><td class="kr">반원</td><td class="kr">원</td><td class="kr">원</td><td>нельзя нарисовать</td></tr>
+    </tbody>
+  </table></div>
+  <div class="box warn">
+    <span class="tag">Частые ошибки</span>
+    <ol class="mistakes">
+      <li>Путают <span class="kr">수직인 평면</span> (поперёк → круг) и <span class="kr">포함하는 평면</span> (через ось → фигура + зеркало).</li>
+      <li>Забывают дырку, когда фигура не касается оси (571, 572): площадь = <span class="m">π</span>(<span class="m">R</span>² − <span class="m">r</span>²).</li>
+      <li>Пишут, что основания <span class="kr">원뿔대</span> <span class="kr">합동</span>. Нет: они только <span class="kr">평행</span>.</li>
+      <li>Называют боковую сторону <span class="kr">회전체</span> <span class="kr">모서리</span>. Правильно: <span class="kr">모선</span>.</li>
+      <li>Думают, что у шара одна ось. Осей <span class="kr">무수히 많다</span>.</li>
+      <li>Считают, что прямоугольный треугольник всегда даёт один конус. Вокруг гипотенузы — два конуса.</li>
+      <li>В задаче на <span class="kr">원</span> (круг) выбирают его как тело. <span class="kr">원</span> — плоская фигура, <span class="kr">구</span> — тело.</li>
+    </ol>
+  </div>
+</section>
+</div>
+
+<script>
+(()=>{
+const NS="http://www.w3.org/2000/svg";
+function el(tag,a,p){const e=document.createElementNS(NS,tag);for(const k in a){if(k==="text")e.textContent=a[k];else e.setAttribute(k,a[k]);}if(p)p.appendChild(e);return e;}
+function d(pts,close=true){return pts.map((q,i)=>(i?"L":"M")+q[0].toFixed(1)+" "+q[1].toFixed(1)).join(" ")+(close?" Z":"");}
+const C={blue:"var(--blue)",bf:"var(--blue-fill)",coral:"var(--coral)",cf:"var(--coral-fill)",ink:"var(--ink)",mut:"var(--muted)",bg:"var(--surface)",line:"var(--line)",green:"var(--green)"};
+const K=0.3; // ellipse squash for oblique view
+
+/* solid renderer. prof: [[r,y],...] polygon in (radius, height); rings: [{y,r,top}]; hid: edge indexes drawn dashed */
+function solid(svg,o){
+  const {prof,cx,base,s}=o;const rings=o.rings||[];const hid=o.hid||[];
+  const g=el("g",{},svg);
+  const R=prof.map(q=>[cx+q[0]*s,base-q[1]*s]), L=prof.map(q=>[cx-q[0]*s,base-q[1]*s]);
+  el("path",{d:d(R),fill:o.fill||C.bf,stroke:"none"},g);el("path",{d:d(L),fill:o.fill||C.bf,stroke:"none"},g);
+  // rings
+  rings.forEach(rg=>{const y=base-rg.y*s,rx=rg.r*s,ry=rx*K;
+    if(rg.top){el("ellipse",{cx,cy:y,rx,ry,fill:o.topFill||"none",stroke:o.stroke||C.blue,"stroke-width":1.6},g);}
+    else{el("path",{d:`M${cx-rx} ${y} A${rx} ${ry} 0 0 0 ${cx+rx} ${y}`,fill:"none",stroke:o.stroke||C.blue,"stroke-width":1.6},g);
+         el("path",{d:`M${cx-rx} ${y} A${rx} ${ry} 0 0 1 ${cx+rx} ${y}`,fill:"none",stroke:o.stroke||C.blue,"stroke-width":1.1,"stroke-dasharray":"4 3"},g);}
+  });
+  // side edges
+  for(let i=0;i<prof.length;i++){const a=prof[i],b=prof[(i+1)%prof.length];
+    if(a[0]===0&&b[0]===0)continue; if(a[1]===b[1])continue; // axis or horizontal
+    const dash=hid.includes(i)?{"stroke-dasharray":"4 3","stroke-width":1.1}:{"stroke-width":1.6};
+    [R,L].forEach(P=>el("line",Object.assign({x1:P[i][0],y1:P[i][1],x2:P[(i+1)%prof.length][0],y2:P[(i+1)%prof.length][1],stroke:o.stroke||C.blue},dash),g));
+  }
+  if(o.axis!==false){const top=Math.max(...prof.map(q=>q[1]));el("line",{x1:cx,y1:base+12,x2:cx,y2:base-top*s-14,stroke:C.mut,"stroke-dasharray":"5 4","stroke-width":1},g);}
+  if(o.half){el("path",{d:d(R),fill:C.cf,stroke:C.coral,"stroke-width":1},g);}
+  return g;
+}
+function semi(R,n=24){const p=[[0,0]];for(let i=1;i<n;i++){const t=Math.PI*i/n;p.push([R*Math.sin(t),R-R*Math.cos(t)]);}p.push([0,2*R]);return p;}
+function polyS(svg,pts,o={}){return el("path",{d:d(pts,o.close!==false),fill:o.fill||C.bf,stroke:o.stroke||C.blue,"stroke-width":o.w||1.6},svg);}
+function T(svg,x,y,t,cls="lbl",anc="middle"){return el("text",{x,y,"text-anchor":anc,"dominant-baseline":"middle",class:cls,text:t},svg);}
+function axisV(svg,x,y1,y2,arrow=true){el("line",{x1:x,y1,x2:x,y2,stroke:C.ink,"stroke-width":1.4},svg);if(arrow){el("ellipse",{cx:x,cy:y1+8,rx:9,ry:3.5,fill:"none",stroke:C.ink,"stroke-width":1},svg);el("path",{d:`M${x+5} ${y1+4} l4 1 -3 3`,fill:"none",stroke:C.ink,"stroke-width":1},svg);}}
+function right(svg,x,y,dx,dy){el("path",{d:`M${x+dx} ${y} L${x+dx} ${y+dy} L${x} ${y+dy}`,fill:"none",stroke:C.ink,"stroke-width":1},svg);}
+
+/* ---- four solids ---- */
+const SH={
+  rect:{name:"직사각형",solid:"원기둥",ru:"цилиндр",prof:[[0,0],[2,0],[2,3],[0,3]],rings:[{y:0,r:2},{y:3,r:2,top:true}],axial:"직사각형"},
+  tri:{name:"직각삼각형",solid:"원뿔",ru:"конус",prof:[[0,0],[2,0],[0,3.2]],rings:[{y:0,r:2}],axial:"이등변삼각형"},
+  trap:{name:"사다리꼴",solid:"원뿔대",ru:"усечённый конус",prof:[[0,0],[2.1,0],[1.1,3],[0,3]],rings:[{y:0,r:2.1},{y:3,r:1.1,top:true}],axial:"등변사다리꼴"},
+  semi:{name:"반원",solid:"구",ru:"шар",prof:semi(1.6),rings:[{y:1.6,r:1.6}],axial:"원"},
+  ring:{name:"треугольник 571",solid:"тело с дыркой",ru:"тело с дыркой",prof:[[4,0],[6,1.1],[4,4]],rings:[{y:0,r:4},{y:1.1,r:6},{y:4,r:4,top:true}],hid:[2],axial:"два треугольника"}
+};
+const four=document.getElementById("fourSolids");
+["rect","tri","trap","semi"].forEach(k=>{const sh=SH[k];const c=document.createElement("div");c.className="card";
+  const sv=el("svg",{viewBox:"0 0 160 140",role:"img","aria-label":sh.solid});c.appendChild(sv);
+  solid(sv,{prof:sh.prof,rings:sh.rings,cx:80,base:118,s:30,half:true});
+  c.insertAdjacentHTML("beforeend",`<b>${sh.solid}</b><span>${sh.ru} ← <span class="kr">${sh.name}</span></span>`);four.appendChild(c);});
+
+/* ---- axial cards ---- */
+const ax=document.getElementById("axialCards");
+["rect","tri","trap","semi"].forEach(k=>{const sh=SH[k];const c=document.createElement("div");c.className="card";
+  const sv=el("svg",{viewBox:"0 0 160 140",role:"img","aria-label":sh.axial});c.appendChild(sv);
+  solid(sv,{prof:sh.prof,rings:sh.rings,cx:80,base:118,s:30});
+  const R=sh.prof.map(q=>[80+q[0]*30,118-q[1]*30]),L=sh.prof.map(q=>[80-q[0]*30,118-q[1]*30]);
+  el("path",{d:d(R),fill:C.cf,stroke:C.coral,"stroke-width":1.2},sv);el("path",{d:d(L),fill:C.cf,stroke:C.coral,"stroke-width":1.2},sv);
+  c.insertAdjacentHTML("beforeend",`<b>${sh.solid} → ${sh.axial}</b><span>сечение через ось</span>`);ax.appendChild(c);});
+
+/* ---- nets ---- */
+function sector(svg,cx,cy,R,a1,a2,o={}){const p=(r,a)=>[cx+r*Math.cos(a),cy+r*Math.sin(a)];const r0=o.r0||0;
+  const A=p(R,a1),B=p(R,a2);let s=`M${A[0]} ${A[1]} A${R} ${R} 0 0 1 ${B[0]} ${B[1]}`;
+  if(r0){const c2=p(r0,a2),c1=p(r0,a1);s+=` L${c2[0]} ${c2[1]} A${r0} ${r0} 0 0 0 ${c1[0]} ${c1[1]} Z`;}else s+=` L${cx} ${cy} Z`;
+  return el("path",{d:s,fill:o.fill||C.bf,stroke:o.stroke||C.blue,"stroke-width":1.5},svg);}
+function circ(svg,x,y,r){return el("circle",{cx:x,cy:y,r,fill:C.bf,stroke:C.blue,"stroke-width":1.5},svg);}
+const nets=document.getElementById("netCards");
+[["원기둥","прямоугольник + 2 равных круга",sv=>{circ(sv,80,22,14);el("rect",{x:28,y:36,width:104,height:58,fill:C.bf,stroke:C.blue,"stroke-width":1.5},sv);circ(sv,80,108,14);T(sv,140,65,"모선","sm","start");}],
+ ["원뿔","부채꼴 + 1 круг",sv=>{sector(sv,80,6,92,Math.PI*0.33,Math.PI*0.67);circ(sv,112,112,16);T(sv,40,56,"모선","sm");}],
+ ["원뿔대","кусок кольца + 2 круга разные",sv=>{sector(sv,80,-30,118,Math.PI*0.33,Math.PI*0.67,{r0:60});circ(sv,80,16,10);circ(sv,118,112,18);T(sv,28,62,"모선","sm");}]
+].forEach(([n,ru,f])=>{const c=document.createElement("div");c.className="card";const sv=el("svg",{viewBox:"0 0 160 135",role:"img","aria-label":"전개도 "+n});c.appendChild(sv);f(sv);c.insertAdjacentHTML("beforeend",`<b>${n}</b><span>${ru}</span>`);nets.appendChild(c);});
+
+/* ---- LAB ---- */
+const svg=document.getElementById("labSvg");const rot=document.getElementById("rot"),rotV=document.getElementById("rotV");
+const cutH=document.getElementById("cutH"),hV=document.getElementById("hV"),hCtrl=document.getElementById("hCtrl"),out=document.getElementById("readout");
+let key="rect",theta=0,cut="none",anim=null;
+const seg=document.getElementById("shapeSeg");
+["rect","tri","trap","semi","ring"].forEach(k=>{const b=document.createElement("button");b.textContent=k==="ring"?"треугольник 571":SH[k].name;b.className=k==="ring"?"":"kr";b.setAttribute("aria-pressed",k===key);b.onclick=()=>{key=k;theta=0;setCut("none");seg.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));draw();};seg.appendChild(b);});
+function scale(sh){const mr=Math.max(...sh.prof.map(q=>q[0])),my=Math.max(...sh.prof.map(q=>q[1]));return Math.min(140/mr,220/my);}
+function slice(prof,y){const xs=[];for(let i=0;i<prof.length;i++){const a=prof[i],b=prof[(i+1)%prof.length];if((a[1]<=y&&b[1]>y)||(b[1]<=y&&a[1]>y))xs.push(a[0]+(y-a[1])*(b[0]-a[0])/(b[1]-a[1]));}xs.sort((p,q)=>p-q);return xs.length?[xs[0],xs[xs.length-1]]:null;}
+const f2=v=>(+v.toFixed(2)).toString();
+function draw(){
+  svg.innerHTML="";const sh=SH[key],s=scale(sh),cx=180,base=280;const my=Math.max(...sh.prof.map(q=>q[1]));
+  rotV.textContent=Math.round(theta)+"°";rot.value=theta;
+  axisV(svg,cx,base-my*s-30,base+16);T(svg,cx+14,base-my*s-22,"회전축","sm","start");
+  const full=theta>=360;
+  if(full){solid(svg,{prof:sh.prof,rings:sh.rings,hid:sh.hid,cx,base,s,axis:false});}
+  else{
+    // trails
+    sh.prof.forEach(q=>{if(q[0]===0||theta<=0)return;const pts=[];for(let t=0;t<=theta;t+=4){const a=t*Math.PI/180;pts.push([cx+q[0]*s*Math.cos(a),base-q[1]*s+q[0]*s*K*Math.sin(a)]);}
+      el("path",{d:d(pts,false),fill:"none",stroke:C.blue,"stroke-width":1,"stroke-dasharray":"3 3",opacity:.8},svg);});
+    const a=theta*Math.PI/180;const P=sh.prof.map(q=>[cx+q[0]*s*Math.cos(a),base-q[1]*s+q[0]*s*K*Math.sin(a)]);
+    if(theta>0)polyS(svg,P,{fill:C.bf});
+  }
+  // original flat figure
+  const P0=sh.prof.map(q=>[cx+q[0]*s,base-q[1]*s]);polyS(svg,P0,{fill:full?"none":C.cf,stroke:C.coral,w:full?1:1.8});
+  // cut
+  let txt="";
+  if(full&&cut==="perp"){const y=my*cutH.value/100,sl=slice(sh.prof,y);const yy=base-y*s;
+    el("path",{d:`M${cx-170} ${yy+16} L${cx+130} ${yy+16} L${cx+170} ${yy-16} L${cx-130} ${yy-16} Z`,fill:"var(--coral-soft)",opacity:.55,stroke:C.coral,"stroke-width":.8},svg);
+    if(sl){const [r1,r2]=sl;el("ellipse",{cx,cy:yy,rx:r2*s,ry:r2*s*K,fill:C.cf,stroke:C.coral,"stroke-width":1.6},svg);
+      if(r1>1e-6)el("ellipse",{cx,cy:yy,rx:r1*s,ry:r1*s*K,fill:C.bg,stroke:C.coral,"stroke-width":1.2},svg);
+      hV.textContent="h = "+f2(y);
+      if(r1<1e-6)txt=`<span>Сечение: <b>원</b> (круг)</span><span>радиус <span class="m">r</span> = ${f2(r2)}</span><span>площадь = ${f2(r2*r2)}<span class="m">π</span></span>`;
+      else{const A=r2*r2-r1*r1;const best=key==="ring"&&Math.abs(r2-6)<0.08;
+        txt=`<span>Сечение: <b>кольцо</b> (с дыркой!)</span><span><span class="m">R</span> = ${f2(r2)}, дырка <span class="m">r</span> = ${f2(r1)}</span><span>площадь = (${f2(r2*r2)} − ${f2(r1*r1)})<span class="m">π</span> = ${f2(A)}<span class="m">π</span></span><span class="status ${best?"ok":""}">${best?"Нашёл максимум: 20π (как в 571)!":"Ищи, где R самый большой →"}</span>`;}
+    }}
+  else if(full&&cut==="axis"){const L=sh.prof.map(q=>[cx-q[0]*s,base-q[1]*s]),R=sh.prof.map(q=>[cx+q[0]*s,base-q[1]*s]);
+    el("path",{d:d(R),fill:C.cf,stroke:C.coral,"stroke-width":1.6},svg);el("path",{d:d(L),fill:C.cf,stroke:C.coral,"stroke-width":1.6},svg);
+    txt=`<span>Сечение через ось: <b class="kr">${sh.axial}</b></span><span class="muted">= фигура + зеркальная копия. Слева и справа одинаково (<span class="kr">선대칭</span>).</span>`;}
+  else if(full){txt=`<span>Получилось: <b class="kr">${sh.solid}</b>${key==="ring"?"":" ("+sh.ru+")"}</span><span class="muted">${key==="ring"?"Фигура не касается оси → внутри цилиндрическая дырка радиуса 4.":"Теперь попробуй разрезать тело."}</span>`;}
+  else{txt=`<span>Фигура: <b class="kr">${sh.name}</b></span><span class="muted">Поверни на 360°, чтобы увидеть тело. Пунктир — пути вершин (круги).</span>`;}
+  out.innerHTML=txt;
+}
+function setCut(c){cut=c;document.querySelectorAll("#cutSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.c===c));hCtrl.hidden=c!=="perp";if(c!=="none")theta=360;draw();}
+document.querySelectorAll("#cutSeg button").forEach(b=>b.onclick=()=>setCut(b.dataset.c));
+rot.oninput=()=>{theta=+rot.value;if(theta<360&&cut!=="none"){cut="none";document.querySelectorAll("#cutSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.c==="none"));hCtrl.hidden=true;}draw();};
+cutH.oninput=draw;
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+document.getElementById("spin").onclick=()=>{if(anim)cancelAnimationFrame(anim);if(reduce){theta=360;draw();return;}theta=0;const step=()=>{theta=Math.min(360,theta+4);draw();if(theta<360)anim=requestAnimationFrame(step);};anim=requestAnimationFrame(step);};
+document.getElementById("reset").onclick=()=>{if(anim)cancelAnimationFrame(anim);theta=0;setCut("none");};
+theta=150;draw();
+
+/* ---- problem figures ---- */
+// 507
+solid(document.getElementById("f507"),{prof:[[0,0],[3,0],[2.2,3.3]],rings:[{y:0,r:3},{y:3.3,r:2.2,top:true}],hid:[2],cx:120,base:142,s:30,axis:false});
+function optProfiles(id,list){const box=document.getElementById(id);list.forEach((f,i)=>{const fg=document.createElement("figure");const sv=el("svg",{viewBox:"0 0 100 100"});fg.appendChild(sv);f(sv);fg.insertAdjacentHTML("beforeend",`<figcaption>${"①②③④⑤"[i]}</figcaption>`);box.appendChild(fg);});}
+const AX=70;
+optProfiles("f507o",[
+ sv=>{axisV(sv,AX,6,96);polyS(sv,[[22,86],[34,20],[60,86]]);},
+ sv=>{axisV(sv,AX,6,96);polyS(sv,[[22,86],[38,22],[AX,22],[AX,86]]);},
+ sv=>{axisV(sv,AX,6,96);polyS(sv,[[24,86],[40,22],[58,22],[AX,86]]);},
+ sv=>{axisV(sv,AX,6,96);polyS(sv,[[18,86],[32,22],[56,22],[56,86]]);},
+ sv=>{axisV(sv,AX,6,96);polyS(sv,[[26,86],[40,20],[AX,86]]);}
+]);
+// 508
+(()=>{const sv=document.getElementById("f508");polyS(sv,[[30,86],[200,30],[200,86]],{fill:C.cf,stroke:C.coral});right(sv,190,76,10,10);
+T(sv,20,88,"B");T(sv,208,22,"A");T(sv,210,92,"C");})();
+optProfiles("f508o",[
+ sv=>solid(sv,{prof:[[0,0],[1.4,0],[2,2.5],[0,2.5]],rings:[{y:0,r:1.4},{y:2.5,r:2,top:true}],cx:50,base:86,s:28,axis:false}),
+ sv=>solid(sv,{prof:[[0,0],[1.8,1.9],[0,2.6]],rings:[{y:1.9,r:1.8,top:true}],cx:50,base:90,s:30,axis:false}),
+ sv=>solid(sv,{prof:[[0,0],[1.9,2.5],[0,2.5]],rings:[{y:2.5,r:1.9,top:true}],cx:50,base:88,s:30,axis:false}),
+ sv=>solid(sv,{prof:[[0,0],[1.9,0],[0,2.6]],rings:[{y:0,r:1.9}],cx:50,base:84,s:28,axis:false}),
+ sv=>solid(sv,{prof:[[0,0],[2,0],[1.3,2.6],[0,2.6]],rings:[{y:0,r:2},{y:2.6,r:1.3,top:true}],cx:50,base:86,s:28,axis:false})
+]);
+// 559
+(()=>{const sv=document.getElementById("f559");polyS(sv,[[60,30],[160,30],[160,110],[60,140]],{fill:C.cf,stroke:C.coral});right(sv,60,30,10,10);right(sv,150,30,10,10);
+T(sv,50,22,"A");T(sv,170,22,"D");T(sv,172,114,"C");T(sv,50,150,"B");})();
+// 560
+(()=>{const sv=document.getElementById("f560");polyS(sv,[[50,30],[170,30],[170,135],[50,95]],{fill:C.cf,stroke:C.coral});right(sv,50,30,10,10);right(sv,160,30,10,10);
+T(sv,42,22,"A");T(sv,180,22,"D");T(sv,180,142,"C");T(sv,40,100,"B");})();
+// 561
+(()=>{const sv=document.getElementById("f561");const A=[60,20],B=[60,150],Cc=[140,150];const t=((Cc[0]-A[0])*(B[0]-A[0])+(Cc[1]-A[1])*(B[1]-A[1]));
+const AC=[Cc[0]-A[0],Cc[1]-A[1]],k=((B[0]-A[0])*AC[0]+(B[1]-A[1])*AC[1])/(AC[0]**2+AC[1]**2),D=[A[0]+k*AC[0],A[1]+k*AC[1]];
+polyS(sv,[A,B,Cc],{fill:C.cf,stroke:C.coral});el("line",{x1:B[0],y1:B[1],x2:D[0],y2:D[1],stroke:C.coral,"stroke-width":1.4},sv);right(sv,60,140,10,10);
+T(sv,50,16,"A");T(sv,48,156,"B");T(sv,150,158,"C");T(sv,D[0]+10,D[1]-6,"D");})();
+// 562
+(()=>{const sv=document.getElementById("f562");polyS(sv,[[30,40],[100,40],[130,68],[130,110],[30,110]],{fill:C.cf,stroke:C.coral});
+T(sv,22,32,"A");T(sv,104,30,"E");T(sv,142,66,"D");T(sv,140,120,"C");T(sv,20,120,"B");T(sv,165,75,"⇨","sm");
+solid(sv,{prof:[[0,0],[2,0],[2,2.6],[0.8,2.6],[0,1.8]],rings:[{y:0,r:2},{y:2.6,r:2,top:true},{y:2.6,r:0.8,top:true}],hid:[3],cx:255,base:122,s:36,axis:false});})();
+// 567
+solid(document.getElementById("f567"),{prof:[[0.9,0],[2.4,0],[2.4,3.6],[0.9,3.6]],rings:[{y:0,r:2.4},{y:3.6,r:2.4,top:true},{y:3.6,r:0.9,top:true}],hid:[2],cx:100,base:160,s:36,axis:false});
+optProfiles("f567o",[
+ sv=>{polyS(sv,[[22,14],[40,14],[40,88],[22,88]],{fill:C.cf,stroke:C.coral});polyS(sv,[[60,14],[78,14],[78,88],[60,88]],{fill:C.cf,stroke:C.coral});},
+ sv=>polyS(sv,[[28,14],[72,14],[72,88],[28,88]],{fill:C.cf,stroke:C.coral}),
+ sv=>el("path",{d:"M12 88 A38 50 0 0 1 88 88 L74 88 A24 34 0 0 0 26 88 Z",fill:C.cf,stroke:C.coral,"stroke-width":1.6},sv),
+ sv=>{el("ellipse",{cx:50,cy:50,rx:32,ry:40,fill:C.cf,stroke:C.coral,"stroke-width":1.6},sv);el("ellipse",{cx:50,cy:56,rx:16,ry:24,fill:C.bg,stroke:C.coral,"stroke-width":1.4},sv);},
+ sv=>polyS(sv,[[50,14],[86,88],[14,88]],{fill:C.cf,stroke:C.coral})
+]);
+// 571
+(()=>{const sv=document.getElementById("f571");const lx=50,u=24,y0=205;const Y=v=>y0-v;
+axisV(sv,lx,6,220);T(sv,lx+18,10,"l");
+const A=[lx+4*u,Y(0)],B=[lx+6*u,Y(48)],Cc=[lx+4*u,Y(160)];
+[[A,"D",0],[B,"E",48],[Cc,"F",160]].forEach(([p,n,h])=>{el("line",{x1:lx,y1:p[1],x2:p[0],y2:p[1],stroke:C.mut,"stroke-dasharray":"3 3"},sv);right(sv,lx,p[1]-8,8,8);T(sv,lx-10,p[1]-8,n);});
+polyS(sv,[A,B,Cc],{fill:"var(--sunk)",stroke:C.ink});T(sv,A[0],A[1]+12,"A");T(sv,B[0]+12,B[1],"B");T(sv,Cc[0],Cc[1]-12,"C");
+T(sv,(lx+A[0])/2,A[1]+12,"4","sm");T(sv,(lx+B[0])/2+14,B[1]-8,"6","sm");T(sv,(lx+Cc[0])/2,Cc[1]-10,"4","sm");})();
+// 572
+(()=>{const sv=document.getElementById("f572");const lx=40,u=18;axisV(sv,lx,8,200);T(sv,lx-10,10,"l");
+const pts={D:[lx+5*u,30],C:[lx+7*u,62],B:[lx+7*u,130],A:[lx+5*u,162]};const feet={D:"H",C:"G",B:"F",A:"E"};
+Object.entries(pts).forEach(([n,p])=>{el("line",{x1:lx,y1:p[1],x2:p[0],y2:p[1],stroke:C.mut,"stroke-dasharray":"3 3"},sv);T(sv,lx-10,p[1],feet[n]);});
+polyS(sv,[pts.A,pts.B,pts.C,pts.D],{fill:C.bf});T(sv,pts.D[0],20,"D");T(sv,pts.C[0]+12,62,"C");T(sv,pts.B[0]+12,130,"B");T(sv,pts.A[0],174,"A");
+T(sv,lx+45,40,"5","sm");T(sv,lx+63,123,"7","sm");})();
+// 573
+(()=>{const sv=document.getElementById("f573");const ax=150,u=20,b=150;axisV(sv,ax,8,170);T(sv,ax+10,12,"l","lbl","start");
+const P=[[ax,b],[ax-6*u,b],[ax-6*u,b-2*u],[ax-3*u,b-6*u],[ax,b-6*u]];polyS(sv,P,{fill:"var(--green-soft)",stroke:C.green});
+right(sv,ax-10,b-10,10,10);right(sv,ax-10,b-6*u,10,10);right(sv,ax-6*u,b-10,10,10);
+T(sv,ax-1.5*u,b-6*u-10,"3cm","sm");T(sv,ax-3*u,b+12,"6cm","sm");T(sv,ax-6*u-18,b-u,"2cm","sm");T(sv,ax-5.3*u-14,b-4.3*u,"5cm","sm");T(sv,ax+22,b-3*u,"6cm","sm");})();
+// 575
+(()=>{const sv=document.getElementById("f575");axisV(sv,95,8,140);T(sv,84,10,"l");polyS(sv,[[95,120],[45,120],[70,40],[95,40]]);right(sv,85,40,10,10);right(sv,85,110,10,10);})();
+optProfiles("f575o",[
+ sv=>{sector(sv,50,0,70,Math.PI*0.3,Math.PI*0.7);circ(sv,72,80,13);},
+ sv=>{circ(sv,50,16,9);polyS(sv,[[34,30],[66,30],[84,64],[16,64]]);circ(sv,56,80,14);},
+ sv=>{circ(sv,32,16,9);polyS(sv,[[20,30],[62,30],[84,64],[20,64]]);circ(sv,58,80,13);},
+ sv=>{sector(sv,50,-40,104,Math.PI*0.36,Math.PI*0.64,{r0:58});circ(sv,50,10,8);circ(sv,58,84,13);},
+ sv=>{circ(sv,40,14,10);el("rect",{x:16,y:26,width:68,height:34,fill:C.bf,stroke:C.blue,"stroke-width":1.5},sv);circ(sv,56,76,12);}
+]);
+})();
+</script>

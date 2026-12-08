@@ -1,0 +1,660 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>다면체 세기 — урок</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif:ital,wght@0,400;1,400;1,600&family=Unbounded:wght@500;700&display=swap">
+<style>
+/* Layout: one reading column; the lab (rotate + cut) sits in the middle as the one interactive moment; problems grouped by 유형 below */
+:root{
+  --bg:#F2F5FA; --surface:#FFFFFF; --sunk:#E9EEF6; --line:#D5DCE8;
+  --ink:#14203A; --muted:#566281;
+  --blue:#2457C5; --blue-soft:#E3EAFA; --blue-fill:rgba(36,87,197,.16);
+  --coral:#CF4429; --coral-soft:#FBE8E3; --coral-fill:rgba(207,68,41,.38);
+  --green:#1A7B51; --green-soft:#E0F2E8; --green-fill:rgba(26,123,81,.24);
+  --amber:#A86A12; --amber-soft:#FBF0DC;
+  --f-body:"Golos Text","Noto Sans KR",system-ui,sans-serif;
+  --f-kr:"Noto Sans KR","Golos Text",system-ui,sans-serif;
+  --f-disp:"Unbounded","Golos Text",system-ui,sans-serif;
+  --f-math:"Noto Serif",Georgia,serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F1522; --surface:#172034; --sunk:#1D2840; --line:#2C3A57;
+  --ink:#E6ECF7; --muted:#9AA7C3;
+  --blue:#7FA4F5; --blue-soft:#1E2D52; --blue-fill:rgba(127,164,245,.18);
+  --coral:#F2876F; --coral-soft:#3A2220; --coral-fill:rgba(242,135,111,.42);
+  --green:#5CCB97; --green-soft:#16352A; --green-fill:rgba(92,203,151,.24);
+  --amber:#E6B35C; --amber-soft:#382C17; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F1522; --surface:#172034; --sunk:#1D2840; --line:#2C3A57;
+  --ink:#E6ECF7; --muted:#9AA7C3;
+  --blue:#7FA4F5; --blue-soft:#1E2D52; --blue-fill:rgba(127,164,245,.18);
+  --coral:#F2876F; --coral-soft:#3A2220; --coral-fill:rgba(242,135,111,.42);
+  --green:#5CCB97; --green-soft:#16352A; --green-fill:rgba(92,203,151,.24);
+  --amber:#E6B35C; --amber-soft:#382C17; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:400 17px/1.6 var(--f-body)}
+.wrap{max-width:820px;margin:0 auto;padding-block:28px 72px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:44px}
+section{display:flex;flex-direction:column;gap:16px;min-width:0}
+h1,h2,h3{text-wrap:balance;margin:0}
+h1{font:700 clamp(30px,6vw,44px)/1.15 var(--f-disp);display:flex;flex-direction:column;gap:6px}
+h1 .ru{font:500 clamp(17px,3vw,21px)/1.35 var(--f-body);color:var(--muted)}
+h2{font:700 21px/1.3 var(--f-body);display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+h2 .num{font:700 14px var(--f-disp);color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 8px}
+h3{font:700 18px/1.35 var(--f-body)}
+p{margin:0}
+.kr,.ko{font-family:var(--f-kr)}
+.m{font:italic 400 1.06em var(--f-math)}
+.muted{color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:500 13px var(--f-kr);padding:3px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--muted)}
+.lead{max-width:62ch;color:var(--ink)}
+.hero{display:flex;flex-direction:column;gap:14px}
+.box{border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.box .tag{font:600 12px var(--f-body);letter-spacing:.06em;text-transform:uppercase}
+.analogy{background:var(--amber-soft)} .analogy .tag{color:var(--amber)}
+.text{background:var(--surface);border:1px solid var(--line)} .text .tag{color:var(--blue)}
+.warn{background:var(--coral-soft)} .warn .tag{color:var(--coral)}
+.ex{background:var(--green-soft)} .ex .tag{color:var(--green)}
+.def-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.def-list li{display:flex;flex-direction:column;gap:2px}
+.def-list .ko{font-weight:500}
+.def-list .tr{color:var(--muted);font-size:15.5px}
+.vocab{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.vocab div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 11px;display:flex;flex-direction:column;gap:1px;min-width:0}
+.vocab b{font:700 17px var(--f-kr)}
+.vocab i{font-style:normal;font-weight:600;font-size:14.5px;color:var(--blue)}
+.vocab span{font-size:13.5px;color:var(--muted);line-height:1.4}
+.grid4{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center;min-width:0}
+.card b{font:700 16px var(--f-kr)} .card span{font-size:14px;color:var(--muted)}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--f-kr);fill:var(--ink);font-size:13px}
+svg .lbl{font:italic 15px var(--f-math);fill:var(--ink)}
+svg .sm{font-size:11px;fill:var(--muted)}
+.fig{display:flex;flex-direction:column;gap:6px}
+.cap{font-size:14.5px;color:var(--muted)}
+.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:5px}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:460px;font-size:15px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--sunk);font-weight:600}
+td .kr,th .kr{font-weight:500}
+/* lab */
+.lab{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.lab-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:620px){.lab-grid{grid-template-columns:1fr}}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.btn{font:500 14.5px var(--f-body);border:1px solid var(--line);background:var(--sunk);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--blue);color:var(--surface);border-color:var(--blue)}
+.seg.cut button[aria-pressed="true"]{background:var(--coral);border-color:var(--coral)}
+.btn.go{background:var(--blue);color:var(--surface);border-color:var(--blue)}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.ctrl{display:flex;flex-direction:column;gap:4px}
+.ctrl label{font-size:14px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--blue)}
+#cutH{accent-color:var(--coral)}
+.readout{background:var(--sunk);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;font-size:15.5px;min-height:96px}
+.readout b{font-family:var(--f-kr)}
+.status{font-weight:600;color:var(--coral)}
+.status.ok{color:var(--green)}
+/* problems */
+.type{display:flex;flex-direction:column;gap:12px;border-top:2px solid var(--line);padding-top:18px}
+.type-h{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.type-h .tn{font:700 14px var(--f-disp);color:var(--surface);background:var(--blue);border-radius:6px;padding:2px 8px}
+.type-h b{font:700 18px var(--f-kr)}
+.type-h span{color:var(--muted);font-size:15px}
+.prob{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.phead{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pno{font:700 22px var(--f-disp);color:var(--blue)}
+.badge{font:600 12px var(--f-kr);padding:2px 8px;border-radius:999px;background:var(--sunk);color:var(--muted)}
+.badge.rep{background:var(--green-soft);color:var(--green)}
+.pq{font:500 17px/1.6 var(--f-kr)}
+.pt{font-size:15px;color:var(--muted)}
+.opts{display:flex;flex-wrap:wrap;gap:4px 18px;font:500 16px var(--f-kr);margin:0;padding:0;list-style:none}
+details{border-radius:10px;border:1px solid var(--line)}
+details>summary{cursor:pointer;padding:8px 12px;font-weight:600;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"▸ ";color:var(--muted)}
+details[open]>summary::before{content:"▾ "}
+details.h>summary{color:var(--amber)}
+details.s>summary{color:var(--green)}
+details>div{padding:0 14px 12px;display:flex;flex-direction:column;gap:6px}
+.ans{font-weight:700;color:var(--green)}
+.rest{display:flex;flex-direction:column;gap:8px}
+.rest details>summary b{font-family:var(--f-disp);margin-right:6px;color:var(--ink)}
+.rest details>div .pq{font-size:16px}
+.optfig{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.optfig figure{margin:0;background:var(--sunk);border-radius:10px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.optfig figcaption{font:600 14px var(--f-kr)}
+.mistakes{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.figsm{max-width:340px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* --- extra for this lesson --- */
+.src{background:var(--surface);border:1.5px solid var(--amber);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.src .tag{font:600 12px var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--amber)}
+.src .ko{font:500 16px/1.6 var(--f-kr)}
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px}
+.nums div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 4px;text-align:center;display:flex;flex-direction:column}
+.nums b{font:700 18px var(--f-kr)}
+.nums span{font:600 14px var(--f-disp);color:var(--blue);font-variant-numeric:tabular-nums}
+.fam{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:560px){.fam{grid-template-columns:1fr}}
+.fam .card svg{max-width:200px}
+.cnt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cnt div{background:var(--surface);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.cnt b{font:700 26px var(--f-disp);font-variant-numeric:tabular-nums}
+.cnt span{font-size:13.5px;color:var(--muted);line-height:1.35}
+.cnt .k{font:700 15px var(--f-kr);color:var(--ink)}
+.g-bot{color:var(--blue)} .g-top{color:var(--green)} .g-lat{color:var(--coral)}
+.nm{font:700 22px var(--f-kr)}
+.recipe{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px}
+.recipe li::marker{font-weight:700;color:var(--blue)}
+.hot{background:var(--coral-soft);border-radius:8px;padding:6px 10px}
+.mini td,.mini th{text-align:center}
+.mini td:first-child,.mini th:first-child{text-align:left}
+.same{background:var(--green-soft)}
+</style>
+
+<div class="wrap">
+
+<header class="hero">
+  <div class="chips">
+    <span class="chip">NaBi school</span>
+    <span class="chip">III 입체도형의 성질 › 1 다면체와 회전체</span>
+    <span class="chip">стр. 172–177 · 유형 85–90</span>
+  </div>
+  <h1>다면체의 면·모서리·꼭짓점<span class="ru">Многогранники: считаем грани, рёбра и вершины</span></h1>
+  <p class="lead">Шесть типов задач (<span class="kr">유형</span> 85–90) держатся на одной таблице. Если понять, <b>откуда</b> берутся формулы <span class="m">n</span>+2, 3<span class="m">n</span>, 2<span class="m">n</span>, их не нужно зубрить: их можно посчитать прямо по рисунку.</p>
+</header>
+
+<!-- 0 vocab -->
+<section id="vocab">
+  <h2><span class="num">0</span>Словарь · <span class="kr">단어장</span></h2>
+  <p class="muted">Эти слова встречаются в задачах 511–534. На контрольной они будут только по-корейски.</p>
+  <div class="vocab">
+    <div><b>다면체</b><i>многогранник</i><span>тело, у которого все грани — многоугольники</span></div>
+    <div><b>면</b><i>грань</i><span>плоский многоугольник на поверхности тела</span></div>
+    <div><b>모서리</b><i>ребро</i><span>отрезок, где встречаются две грани</span></div>
+    <div><b>꼭짓점</b><i>вершина</i><span>точка, где сходятся рёбра</span></div>
+    <div><b>밑면</b><i>основание</i><span>грань, по которой тело называют</span></div>
+    <div><b>옆면</b><i>боковая грань</i><span>все грани, кроме оснований</span></div>
+    <div><b>각기둥</b><i>призма</i><span>два одинаковых основания + прямоугольники</span></div>
+    <div><b>각뿔</b><i>пирамида</i><span>одно основание + треугольники к верхушке</span></div>
+    <div><b>각뿔대</b><i>усечённая пирамида</i><span>пирамида со срезанной верхушкой</span></div>
+    <div><b>직육면체</b><i>прям. параллелепипед</i><span>«коробка», это 사각기둥</span></div>
+    <div><b>정육면체</b><i>куб</i><span>тоже 사각기둥: 6 граней, 12 рёбер, 8 вершин</span></div>
+    <div><b>직사각형</b><i>прямоугольник</i><span>боковая грань 각기둥</span></div>
+    <div><b>삼각형</b><i>треугольник</i><span>боковая грань 각뿔</span></div>
+    <div><b>사다리꼴</b><i>трапеция</i><span>боковая грань 각뿔대</span></div>
+    <div><b>이등변삼각형</b><i>равнобедренный треуг.</i><span>две стороны равны</span></div>
+    <div><b>평행사변형</b><i>параллелограмм</i><span>противоположные стороны параллельны</span></div>
+    <div><b>합동</b><i>равные (конгруэнтные)</i><span>совпадают при наложении</span></div>
+    <div><b>평행하다</b><i>параллельны</i><span>не пересекаются</span></div>
+    <div><b>개수</b><i>количество</i><span>면의 개수 = число граней</span></div>
+    <div><b>합</b><i>сумма</i><span>모서리의 개수와 면의 개수의 합</span></div>
+    <div><b>가장 많은 / 적은</b><i>больше / меньше всего</i><span>ищем максимум / минимум</span></div>
+    <div><b>다른 하나</b><i>отличающийся один</i><span>у всех одинаково, кроме одного</span></div>
+    <div><b>바르게 짝지어진</b><i>правильно составленная пара</i><span>ищем ВЕРНУЮ пару</span></div>
+    <div><b>잘못 / 옳지 않은</b><i>неверно / неправильное</i><span>ищем ОШИБКУ</span></div>
+  </div>
+  <h3>Числа в названиях · <span class="kr">한자어 수</span></h3>
+  <p>Число в названии — это <span class="m">n</span>, количество углов у <span class="kr">밑면</span>. <span class="kr">육각뿔</span> = <span class="kr">육</span> (6) + <span class="kr">각</span> (угол) + <span class="kr">뿔</span> (пирамида). А <span class="kr">팔면체</span> = тело с 8 гранями.</p>
+  <div class="nums">
+    <div><b>삼</b><span>3</span></div><div><b>사</b><span>4</span></div><div><b>오</b><span>5</span></div><div><b>육</b><span>6</span></div>
+    <div><b>칠</b><span>7</span></div><div><b>팔</b><span>8</span></div><div><b>구</b><span>9</span></div><div><b>십</b><span>10</span></div>
+    <div><b>십이</b><span>12</span></div><div><b>십오</b><span>15</span></div><div><b>이십</b><span>20</span></div>
+  </div>
+</section>
+
+<!-- 1 warm-up -->
+<section id="families">
+  <h2><span class="num">1</span>Разминка: три семьи · <span class="kr">각기둥 · 각뿔 · 각뿔대</span></h2>
+  <div class="box analogy">
+    <span class="tag">Представь</span>
+    <p><b><span class="kr">각기둥</span></b> — шестигранный карандаш: одинаковые «торцы» сверху и снизу, по бокам прямоугольники.
+    <b><span class="kr">각뿔</span></b> — палатка или пирамида в Египте: снизу пол, все стенки сходятся в одну точку.
+    <b><span class="kr">각뿔대</span></b> — ту же пирамиду срезали ножом параллельно полу и сняли верхушку. Получилось похоже на ведро с гранями.</p>
+  </div>
+  <div class="fam">
+    <div class="card"><svg id="fam1" viewBox="0 0 200 170"></svg><b>각기둥</b><span>2 основания, бока — <span class="kr">직사각형</span></span></div>
+    <div class="card"><svg id="fam2" viewBox="0 0 200 170"></svg><b>각뿔</b><span>1 основание, бока — <span class="kr">삼각형</span></span></div>
+    <div class="card"><svg id="fam3" viewBox="0 0 200 170"></svg><b>각뿔대</b><span>2 основания разного размера, бока — <span class="kr">사다리꼴</span></span></div>
+  </div>
+  <p class="cap"><span class="g-bot">Синий</span> — нижнее <span class="kr">밑면</span>, <span class="g-top">зелёный</span> — верхнее <span class="kr">밑면</span> или верхушка, <span class="g-lat">коралловый</span> — <span class="kr">옆면</span>. Эти цвета работают на всей странице.</p>
+</section>
+
+<!-- 2 lab -->
+<section id="lab">
+  <h2><span class="num">2</span>Лаборатория: считаем сами</h2>
+  <p>Выбери семью и число <span class="m">n</span>. Переключай «грани / рёбра / вершины» и смотри, из каких кусочков складывается формула.</p>
+  <div class="lab">
+    <div class="seg" id="kindSeg" role="group" aria-label="семья">
+      <button type="button" data-k="prism" aria-pressed="true">각기둥</button>
+      <button type="button" data-k="pyr" aria-pressed="false">각뿔</button>
+      <button type="button" data-k="fru" aria-pressed="false">각뿔대</button>
+    </div>
+    <div class="lab-grid">
+      <svg id="labSvg" viewBox="0 0 360 300" aria-label="многогранник"></svg>
+      <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+        <div class="ctrl"><label for="nR"><span>углов у основания <span class="m">n</span></span><b id="nV">6</b></label><input type="range" id="nR" min="3" max="10" value="6"></div>
+        <div class="ctrl"><label for="rotR"><span>повернуть</span><span></span></label><input type="range" id="rotR" min="0" max="360" value="0"></div>
+        <div class="seg cut" id="showSeg" role="group" aria-label="что считать">
+          <button type="button" data-s="F" aria-pressed="true">면</button>
+          <button type="button" data-s="E" aria-pressed="false">모서리</button>
+          <button type="button" data-s="V" aria-pressed="false">꼭짓점</button>
+        </div>
+        <div class="readout" id="ro"></div>
+      </div>
+    </div>
+    <div class="cnt" id="cnt"></div>
+  </div>
+</section>
+
+<!-- 3 table -->
+<section id="table">
+  <h2><span class="num">3</span>Главная таблица · <span class="kr">다면체의 성질</span></h2>
+  <div class="src">
+    <span class="tag">Учебник, стр. 167 · 참고</span>
+    <div class="tbl"><table class="mini">
+      <thead><tr><th></th><th><span class="m">n</span><span class="kr">각기둥</span></th><th><span class="m">n</span><span class="kr">각뿔</span></th><th><span class="m">n</span><span class="kr">각뿔대</span></th></tr></thead>
+      <tbody>
+        <tr><td><span class="kr">밑면의 모양</span> <span class="muted">форма основания</span></td><td><span class="m">n</span><span class="kr">각형</span></td><td><span class="m">n</span><span class="kr">각형</span></td><td><span class="m">n</span><span class="kr">각형</span></td></tr>
+        <tr><td><span class="kr">밑면의 개수</span> <span class="muted">сколько оснований</span></td><td>2</td><td>1</td><td>2</td></tr>
+        <tr><td><span class="kr">옆면의 모양</span> <span class="muted">боковая грань</span></td><td><span class="kr">직사각형</span></td><td><span class="kr">삼각형</span></td><td><span class="kr">사다리꼴</span></td></tr>
+        <tr class="same"><td><span class="kr">면의 개수</span> <span class="muted">грани</span></td><td><span class="m">n</span>+2</td><td><span class="m">n</span>+1</td><td><span class="m">n</span>+2</td></tr>
+        <tr class="same"><td><span class="kr">모서리의 개수</span> <span class="muted">рёбра</span></td><td>3<span class="m">n</span></td><td>2<span class="m">n</span></td><td>3<span class="m">n</span></td></tr>
+        <tr class="same"><td><span class="kr">꼭짓점의 개수</span> <span class="muted">вершины</span></td><td>2<span class="m">n</span></td><td><span class="m">n</span>+1</td><td>2<span class="m">n</span></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div class="box ex">
+    <span class="tag">Как запомнить</span>
+    <ul class="mistakes">
+      <li><span class="kr">각기둥</span> и <span class="kr">각뿔대</span> — <b>близнецы по числам</b>: у обоих два основания по <span class="m">n</span> вершин. Отличаются только формой <span class="kr">옆면</span>.</li>
+      <li>У <span class="kr">각뿔</span> одно основание + верхушка: граней <span class="m">n</span>+1 и вершин <span class="m">n</span>+1 — <b>поровну</b>.</li>
+      <li>Рёбра: «колец» из <span class="m">n</span> рёбер у призмы три (низ, верх, бока) → 3<span class="m">n</span>; у пирамиды два (низ, бока) → 2<span class="m">n</span>.</li>
+    </ul>
+  </div>
+  <div class="box warn">
+    <span class="tag">Особые тела</span>
+    <p><span class="kr">직육면체</span> и <span class="kr">정육면체</span> — это <span class="kr">사각기둥</span> (<span class="m">n</span>=4): 6 граней, 12 рёбер, 8 вершин. <span class="kr">정다면체</span> (стр. 167, следующая тема) берём из таблицы: <span class="kr">정사면체</span> 4·6·4, <span class="kr">정팔면체</span> 8·12·6, <span class="kr">정십이면체</span> 12·30·20, <span class="kr">정이십면체</span> 20·30·12 (грани·рёбра·вершины).</p>
+  </div>
+</section>
+
+<!-- 4 recipe -->
+<section id="recipe">
+  <h2><span class="num">4</span>Рецепт для всех шести типов</h2>
+  <ol class="recipe">
+    <li>Прочитай число в названии → это <span class="m">n</span>. <span class="kr">칠각뿔대</span> → <span class="m">n</span> = 7.</li>
+    <li>Прочитай конец слова → семья: <span class="kr">…기둥</span>, <span class="kr">…뿔</span> или <span class="kr">…뿔대</span>. Внимание: <span class="kr">뿔</span> и <span class="kr">뿔대</span> отличаются одним слогом!</li>
+    <li>Подставь <span class="m">n</span> в нужную строку таблицы.</li>
+    <li class="hot">Прочитай вопрос ещё раз: <span class="kr">가장 많은</span>? <span class="kr">가장 적은</span>? <span class="kr">다른</span>? <span class="kr">바르게</span> или <span class="kr">잘못 / 옳지 않은</span>? Больше всего ошибок именно здесь — посчитали верно, а выбрали не то.</li>
+  </ol>
+  <p class="muted">Ниже каждый <span class="kr">유형</span> разобран отдельно. Задача с меткой <span class="badge rep">대표 유제</span> решена полностью. В остальных только подсказка — реши сам, проверим на уроке.</p>
+</section>
+
+<!-- 85 -->
+<section id="t85">
+  <div class="type">
+    <div class="type-h"><span class="tn">85</span><b>다면체의 면의 개수</b><span>Число граней · стр. 172 · 511–514</span></div>
+    <div class="src"><span class="tag">Учебник</span>
+      <p class="ko">각기둥, 각뿔, 각뿔대의 면의 개수는 다음과 같다. — <span class="m">n</span>각기둥: <span class="m">n</span>+2, <span class="m">n</span>각뿔: <span class="m">n</span>+1, <span class="m">n</span>각뿔대: <span class="m">n</span>+2</p>
+      <p class="pt">Граней: <span class="m">n</span> боковых + основания (2 у призмы и усечённой, 1 у пирамиды).</p>
+    </div>
+    <div class="prob">
+      <div class="phead"><span class="pno">511</span><span class="badge">중</span><span class="badge rep">대표 유제</span></div>
+      <p class="pq">다음 중 면의 개수가 가장 적은 입체도형은?</p>
+      <p class="pt">У какого тела меньше всего граней?</p>
+      <ul class="opts"><li>① 사각기둥</li><li>② 육각뿔대</li><li>③ 육각기둥</li><li>④ 오각뿔대</li><li>⑤ 육각뿔</li></ul>
+      <details class="h"><summary>Подсказка</summary><div><p>Для каждого найди <span class="m">n</span> и семью, потом формулу граней. Не угадывай по самому маленькому числу в названии — у пирамиды формула другая.</p></div></details>
+      <details class="s"><summary>Решение</summary><div>
+        <ol class="steps">
+          <li>① <span class="kr">사각기둥</span>: <span class="m">n</span>=4, <span class="m">n</span>+2 = <b>6</b></li>
+          <li>② <span class="kr">육각뿔대</span>: <span class="m">n</span>=6, <span class="m">n</span>+2 = 8</li>
+          <li>③ <span class="kr">육각기둥</span>: <span class="m">n</span>=6, <span class="m">n</span>+2 = 8</li>
+          <li>④ <span class="kr">오각뿔대</span>: <span class="m">n</span>=5, <span class="m">n</span>+2 = 7</li>
+          <li>⑤ <span class="kr">육각뿔</span>: <span class="m">n</span>=6, <span class="m">n</span>+1 = 7</li>
+          <li>Вопрос: <span class="kr">가장 적은</span> = меньше всего → 6.</li>
+        </ol>
+        <p class="ans">Ответ: ① 사각기둥</p>
+      </div></details>
+    </div>
+    <div class="rest">
+      <details class="h"><summary><b>512</b>подсказка</summary><div><p class="pq">다음 중 면의 개수가 가장 많은 입체도형은? ① 오각기둥 ② 직육면체 ③ 육각뿔 ④ 사각뿔대 ⑤ 육각뿔대</p><p class="pt">У какого тела больше всего граней?</p><p>Подсказка: <span class="kr">직육면체</span> = <span class="kr">사각기둥</span>. Посчитай все пять и выбери <b>самое большое</b> (<span class="kr">가장 많은</span>).</p></div></details>
+      <details class="h"><summary><b>513</b>подсказка</summary><div><p class="pq">다음 다면체 중에서 면의 개수가 <u>다른</u> 하나를 고르면? ① 오각뿔 ② 사각기둥 ③ 사각뿔대 ④ 오각기둥 ⑤ 정육면체</p><p class="pt">У какого многогранника число граней отличается от остальных?</p><p>Подсказка: у четырёх получится одно и то же число. Осторожно с ① — у <span class="kr">각뿔</span> <span class="m">n</span>+1, а не <span class="m">n</span>+2.</p></div></details>
+      <details class="h"><summary><b>514</b>подсказка</summary><div><p class="pq">다음 중 면의 개수가 가장 많은 것은? ① 삼각기둥 ② 오각뿔 ③ 육각기둥 ④ 오각뿔대 ⑤ 직육면체</p><p class="pt">У чего больше всего граней?</p><p>Подсказка: то же, что 512. Сравни ③ и ④: у них разное <span class="m">n</span>, но одна и та же формула.</p></div></details>
+    </div>
+  </div>
+</section>
+
+<!-- 86 -->
+<section id="t86">
+  <div class="type">
+    <div class="type-h"><span class="tn">86</span><b>다면체의 모서리의 개수</b><span>Число рёбер · стр. 173 · 515–518</span></div>
+    <div class="src"><span class="tag">Учебник</span>
+      <p class="ko">각기둥, 각뿔, 각뿔대의 모서리의 개수는 다음과 같다. — <span class="m">n</span>각기둥: 3<span class="m">n</span>, <span class="m">n</span>각뿔: 2<span class="m">n</span>, <span class="m">n</span>각뿔대: 3<span class="m">n</span></p>
+      <p class="pt">Рёбра идут «кольцами» по <span class="m">n</span> штук: призма и усечённая — 3 кольца, пирамида — 2.</p>
+    </div>
+    <div class="prob">
+      <div class="phead"><span class="pno">515</span><span class="badge">중</span><span class="badge rep">대표 유제</span></div>
+      <p class="pq">다음 중 모서리의 수가 <u>다른</u> 다면체는?</p>
+      <p class="pt">У какого многогранника другое число рёбер?</p>
+      <ul class="opts"><li>① 십각기둥</li><li>② 십오각뿔</li><li>③ 십오각뿔대</li><li>④ 정십이면체</li><li>⑤ 정이십면체</li></ul>
+      <details class="h"><summary>Подсказка</summary><div><p><span class="kr">십</span> = 10, <span class="kr">십오</span> = 15. Для <span class="kr">정십이면체</span> и <span class="kr">정이십면체</span> загляни в рамку «Особые тела» в разделе 3.</p></div></details>
+      <details class="s"><summary>Решение</summary><div>
+        <ol class="steps">
+          <li>① <span class="kr">십각기둥</span>: 3·10 = 30</li>
+          <li>② <span class="kr">십오각뿔</span>: 2·15 = 30</li>
+          <li>③ <span class="kr">십오각뿔대</span>: 3·15 = <b>45</b></li>
+          <li>④ <span class="kr">정십이면체</span>: 30 (из таблицы <span class="kr">정다면체</span>)</li>
+          <li>⑤ <span class="kr">정이십면체</span>: 30</li>
+          <li>Четыре тела по 30, одно — 45. Ловушка: ② и ③ оба «15», но <span class="kr">뿔</span> и <span class="kr">뿔대</span> — разные семьи.</li>
+        </ol>
+        <p class="ans">Ответ: ③ 십오각뿔대</p>
+      </div></details>
+    </div>
+    <div class="rest">
+      <details class="h"><summary><b>516</b>подсказка</summary><div><p class="pq">다음 중 모서리의 개수가 나머지와 다른 하나는? ① 사각뿔대 ② 오각기둥 ③ 정육면체 ④ 육각뿔 ⑤ 정팔면체</p><p class="pt">У какого число рёбер не такое, как у остальных?</p><p>Подсказка: <span class="kr">정육면체</span> = куб, рёбер 12. <span class="kr">정팔면체</span> — смотри раздел 3. У четырёх получится 12.</p></div></details>
+      <details class="h"><summary><b>517</b>подсказка</summary><div><p class="pq">다음 중 다면체와 그 모서리의 개수가 잘못 짝지어진 것은? ① 오각뿔대: 15 ② 사각기둥: 12 ③ 삼각뿔: 6 ④ 육각기둥: 18 ⑤ 팔각뿔: 20</p><p class="pt">Где число рёбер указано НЕВЕРНО?</p><p>Подсказка: проверь каждую пару формулой. <span class="kr">팔</span> = 8, а у <span class="kr">각뿔</span> рёбер 2<span class="m">n</span>.</p></div></details>
+      <details class="h"><summary><b>518</b>подсказка</summary><div><p class="pq">다음 중 오각기둥의 모서리의 개수와 같은 것은? ① 사각기둥 ② 사각뿔 ③ 사각뿔대 ④ 오각뿔 ⑤ 오각뿔대</p><p class="pt">У чего столько же рёбер, сколько у пятиугольной призмы?</p><p>Подсказка: сначала посчитай <span class="kr">오각기둥</span> (3·5). Вспомни, у кого числа такие же, как у призмы («близнецы» из раздела 3).</p></div></details>
+    </div>
+  </div>
+</section>
+
+<!-- 87 -->
+<section id="t87">
+  <div class="type">
+    <div class="type-h"><span class="tn">87</span><b>다면체의 꼭짓점의 개수</b><span>Число вершин · стр. 174 · 519–522</span></div>
+    <div class="src"><span class="tag">Учебник</span>
+      <p class="ko">각기둥, 각뿔, 각뿔대의 꼭짓점의 개수는 다음과 같다. — <span class="m">n</span>각기둥: 2<span class="m">n</span>, <span class="m">n</span>각뿔: <span class="m">n</span>+1, <span class="m">n</span>각뿔대: 2<span class="m">n</span></p>
+      <p class="pt">Все вершины лежат на основаниях: два основания → 2<span class="m">n</span>; у пирамиды одно основание + 1 верхушка.</p>
+    </div>
+    <div class="prob">
+      <div class="phead"><span class="pno">519</span><span class="badge">중</span><span class="badge rep">대표 유제</span></div>
+      <p class="pq">다음 중 다면체와 그 꼭짓점의 개수가 바르게 짝 지어진 것은?</p>
+      <p class="pt">Где многогранник и число его вершин указаны ВЕРНО?</p>
+      <ul class="opts"><li>① 육각기둥: 6</li><li>② 사각뿔: 8</li><li>③ 오각뿔대: 15</li><li>④ 칠각뿔대: 7</li><li>⑤ 사각기둥: 8</li></ul>
+      <details class="h"><summary>Подсказка</summary><div><p>Посчитай верное число для каждого и сравни с написанным. Обрати внимание: в вариантах часто пишут <span class="m">n</span> или 3<span class="m">n</span> — это число рёбер или углов, а не вершин.</p></div></details>
+      <details class="s"><summary>Решение</summary><div>
+        <ol class="steps">
+          <li>① <span class="kr">육각기둥</span>: 2·6 = 12, а не 6 ✗</li>
+          <li>② <span class="kr">사각뿔</span>: 4+1 = 5, а не 8 ✗</li>
+          <li>③ <span class="kr">오각뿔대</span>: 2·5 = 10, а не 15 (15 — это рёбра) ✗</li>
+          <li>④ <span class="kr">칠각뿔대</span>: 2·7 = 14, а не 7 ✗</li>
+          <li>⑤ <span class="kr">사각기둥</span>: 2·4 = 8 ✓</li>
+        </ol>
+        <p class="ans">Ответ: ⑤</p>
+      </div></details>
+    </div>
+    <div class="rest">
+      <details class="h"><summary><b>520</b>подсказка</summary><div><p class="pq">다음 중 다면체와 그 꼭짓점의 개수가 잘못 짝지어진 것은? ① 오각뿔대: 10 ② 육각기둥: 12 ③ 칠각기둥: 14 ④ 칠각뿔: 14 ⑤ 사각기둥: 8</p><p class="pt">Где число вершин указано НЕВЕРНО?</p><p>Подсказка: здесь наоборот, ищем <span class="kr">잘못</span>. Сравни ③ и ④: одно и то же число 14 у <span class="kr">기둥</span> и у <span class="kr">뿔</span> — может ли так быть?</p></div></details>
+      <details class="h"><summary><b>521</b>подсказка</summary><div><p class="pq">다음 중 꼭짓점의 개수가 가장 많은 것은? ① 육각뿔대 ② 오각기둥 ③ 오각뿔대 ④ 십각뿔 ⑤ 사각뿔대</p><p class="pt">У чего больше всего вершин?</p><p>Подсказка: у <span class="kr">십각뿔</span> самое большое <span class="m">n</span>, но вершин всего <span class="m">n</span>+1. Сравни с 2<span class="m">n</span> у остальных.</p></div></details>
+      <details class="h"><summary><b>522</b>подсказка</summary><div><p class="pq">다음 중 꼭짓점의 개수가 가장 적은 것은? ① 오각뿔 ② 오각기둥 ③ 오각뿔대 ④ 육각뿔 ⑤ 사각기둥</p><p class="pt">У чего меньше всего вершин?</p><p>Подсказка: у пирамид вершин примерно вдвое меньше, чем у призм с тем же <span class="m">n</span>. Сравни две пирамиды между собой.</p></div></details>
+    </div>
+  </div>
+</section>
+
+<!-- 88 -->
+<section id="t88">
+  <div class="type">
+    <div class="type-h"><span class="tn">88</span><b>다면체의 면, 모서리, 꼭짓점의 개수의 활용</b><span>Обратная задача · стр. 175 · 523–526</span></div>
+    <div class="src"><span class="tag">Учебник</span>
+      <p class="ko">면, 모서리, 꼭짓점의 개수 중 어느 하나가 주어진 각기둥의 이름은 다음과 같은 순서로 구한다.<br>(ⅰ) 구하는 각기둥을 <span class="m">n</span>각기둥이라 한다.<br>(ⅱ) 면, 모서리, 꼭짓점의 개수를 이용하여 <span class="m">n</span>의 값을 구한다.<br>⇨ 각뿔, 각뿔대도 같은 방법으로 구한다.</p>
+      <p class="pt">Если дано число граней, рёбер или вершин: (ⅰ) обозначь тело «<span class="m">n</span>-угольная призма», (ⅱ) составь уравнение и найди <span class="m">n</span>. Для пирамиды и усечённой — так же.</p>
+    </div>
+    <div class="box analogy">
+      <span class="tag">Сумма — частая подача</span>
+      <p>В задачах дают не одно число, а <span class="kr">합</span> (сумму) двух. Сложи формулы заранее:</p>
+      <div class="tbl"><table class="mini">
+        <thead><tr><th>сумма</th><th><span class="kr">각기둥 / 각뿔대</span></th><th><span class="kr">각뿔</span></th></tr></thead>
+        <tbody>
+          <tr><td><span class="kr">모서리 + 면</span></td><td>3<span class="m">n</span> + (<span class="m">n</span>+2) = 4<span class="m">n</span>+2</td><td>2<span class="m">n</span> + (<span class="m">n</span>+1) = 3<span class="m">n</span>+1</td></tr>
+          <tr><td><span class="kr">모서리 + 꼭짓점</span></td><td>3<span class="m">n</span> + 2<span class="m">n</span> = 5<span class="m">n</span></td><td>2<span class="m">n</span> + (<span class="m">n</span>+1) = 3<span class="m">n</span>+1</td></tr>
+          <tr><td><span class="kr">면 + 꼭짓점</span></td><td>(<span class="m">n</span>+2) + 2<span class="m">n</span> = 3<span class="m">n</span>+2</td><td>(<span class="m">n</span>+1) + (<span class="m">n</span>+1) = 2<span class="m">n</span>+2</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="prob">
+      <div class="phead"><span class="pno">523</span><span class="badge">중</span><span class="badge rep">대표 유제</span></div>
+      <p class="pq">모서리의 개수와 면의 개수의 합이 42인 각기둥의 밑면의 모양은?</p>
+      <p class="pt">Сумма числа рёбер и числа граней призмы равна 42. Какой формы её основание?</p>
+      <ul class="opts"><li>① 오각형</li><li>② 칠각형</li><li>③ 팔각형</li><li>④ 구각형</li><li>⑤ 십각형</li></ul>
+      <details class="h"><summary>Подсказка</summary><div><p>Шаг (ⅰ) из учебника: пусть это <span class="m">n</span>각기둥. Сложи формулы рёбер и граней и приравняй к 42.</p></div></details>
+      <details class="s"><summary>Решение</summary><div>
+        <ol class="steps">
+          <li>Пусть это <span class="m">n</span><span class="kr">각기둥</span>. <span class="kr">모서리</span> = 3<span class="m">n</span>, <span class="kr">면</span> = <span class="m">n</span>+2.</li>
+          <li>3<span class="m">n</span> + (<span class="m">n</span>+2) = 42 → 4<span class="m">n</span> + 2 = 42 → 4<span class="m">n</span> = 40 → <span class="m">n</span> = 10.</li>
+          <li>Это <span class="kr">십각기둥</span>. Спрашивают <span class="kr">밑면의 모양</span> (форму основания), а не название тела → <span class="kr">십각형</span>.</li>
+          <li>Проверка: рёбер 30, граней 12, 30 + 12 = 42 ✓</li>
+        </ol>
+        <p class="ans">Ответ: ⑤ 십각형</p>
+      </div></details>
+    </div>
+    <div class="rest">
+      <details class="h"><summary><b>524</b>подсказка</summary><div><p class="pq">모서리의 개수와 면의 개수의 합이 34인 각뿔대의 밑면의 모양은? ① 사각형 ② 오각형 ③ 육각형 ④ 칠각형 ⑤ 팔각형</p><p class="pt">У усечённой пирамиды рёбра + грани = 34. Форма основания?</p><p>Подсказка: у <span class="kr">각뿔대</span> те же формулы, что у призмы → 4<span class="m">n</span>+2 = 34.</p></div></details>
+      <details class="h"><summary><b>525</b>подсказка</summary><div><p class="pq">어떤 각뿔대의 모서리의 수와 면의 수의 합이 34개였다. 이 각뿔대의 이름은? ① 사각뿔대 ② 오각뿔대 ③ 육각뿔대 ④ 칠각뿔대 ⑤ 팔각뿔대</p><p class="pt">Та же сумма 34, но теперь спрашивают название тела.</p><p>Подсказка: уравнение такое же, как в 524. Разница только в том, что выбрать: название тела (<span class="kr">이름</span>), а не форму основания.</p></div></details>
+      <details class="h"><summary><b>526</b>подсказка</summary><div><p class="pq">어떤 <span class="m">n</span>각뿔의 모서리와 꼭짓점의 개수를 더하였더니 25개였다. 이때 이 입체도형의 면의 개수를 구하시오.</p><p class="pt">У <span class="m">n</span>-угольной пирамиды рёбра + вершины = 25. Найди число граней.</p><p>Подсказка: два шага. Сначала 2<span class="m">n</span> + (<span class="m">n</span>+1) = 25 → найди <span class="m">n</span>. Потом спрашивают <b>грани</b> (<span class="kr">면</span>), а не <span class="m">n</span>!</p></div></details>
+    </div>
+  </div>
+</section>
+
+<!-- 89 -->
+<section id="t89">
+  <div class="type">
+    <div class="type-h"><span class="tn">89</span><b>다면체의 옆면의 모양</b><span>Форма боковой грани · стр. 176 · 527–530</span></div>
+    <div class="src"><span class="tag">Учебник</span>
+      <p class="ko">각기둥, 각뿔, 각뿔대의 옆면의 모양은 다음과 같다. — 각기둥: 직사각형, 각뿔: 삼각형, 각뿔대: 사다리꼴</p>
+      <p class="pt">Боковые грани: призма — прямоугольники, пирамида — треугольники, усечённая пирамида — трапеции. Число <span class="m">n</span> здесь <b>ни на что не влияет</b>.</p>
+    </div>
+    <div class="fam">
+      <div class="card"><svg id="side1" viewBox="0 0 200 170"></svg><b>사각기둥</b><span>옆면 = <span class="kr">직사각형</span></span></div>
+      <div class="card"><svg id="side2" viewBox="0 0 200 170"></svg><b>사각뿔</b><span>옆면 = <span class="kr">삼각형</span></span></div>
+      <div class="card"><svg id="side3" viewBox="0 0 200 170"></svg><b>사각뿔대</b><span>옆면 = <span class="kr">사다리꼴</span></span></div>
+    </div>
+    <p class="cap">Одна боковая грань выделена. Справа от каждого тела она нарисована плоско. Рисунки перерисованы, в учебнике они чуть другие.</p>
+    <div class="box warn">
+      <span class="tag">Ловушка</span>
+      <p>Форма <span class="kr">옆면</span> не зависит от числа в названии: у <span class="kr">칠각뿔</span> боковые грани — <span class="kr">삼각형</span>, а не <span class="kr">칠각형</span>. Семиугольник — это <span class="kr">밑면</span>.</p>
+    </div>
+    <div class="prob">
+      <div class="phead"><span class="pno">527</span><span class="badge">중</span><span class="badge rep">대표 유제</span></div>
+      <p class="pq">다음 중 다면체와 그 옆면의 모양이 바르게 짝 지어진 것은?</p>
+      <p class="pt">Где многогранник и форма его боковой грани указаны ВЕРНО?</p>
+      <ul class="opts"><li>① 사각기둥－삼각형</li><li>② 오각뿔－이등변삼각형</li><li>③ 육각기둥－평행사변형</li><li>④ 칠각뿔대－사다리꼴</li><li>⑤ 오각뿔대－직사각형</li></ul>
+      <details class="h"><summary>Подсказка</summary><div><p>Смотри только на последний слог названия (<span class="kr">기둥 / 뿔 / 뿔대</span>) и сравни с таблицей учебника. Нужен ответ, совпадающий с ней дословно.</p></div></details>
+      <details class="s"><summary>Решение</summary><div>
+        <ol class="steps">
+          <li>① <span class="kr">각기둥</span> → <span class="kr">직사각형</span>, не <span class="kr">삼각형</span> ✗</li>
+          <li>② <span class="kr">각뿔</span> → <span class="kr">삼각형</span>. Равнобедренным он бывает не всегда (если верхушка смещена вбок, стороны треугольника разные), поэтому <span class="kr">이등변삼각형</span> — неверно ✗</li>
+          <li>③ <span class="kr">각기둥</span> → <span class="kr">직사각형</span>. По учебнику пара должна быть «призма — прямоугольник», <span class="kr">평행사변형</span> не подходит ✗</li>
+          <li>④ <span class="kr">각뿔대</span> → <span class="kr">사다리꼴</span> ✓</li>
+          <li>⑤ <span class="kr">각뿔대</span> → <span class="kr">사다리꼴</span>, а не <span class="kr">직사각형</span> ✗</li>
+        </ol>
+        <p class="ans">Ответ: ④ 칠각뿔대－사다리꼴</p>
+      </div></details>
+    </div>
+    <div class="rest">
+      <details class="h"><summary><b>528</b>подсказка</summary><div><p class="pq">다음 중 입체도형과 그 옆면을 이루는 다각형을 잘못 짝지은 것은? ① 삼각뿔－삼각형 ② 삼각기둥－직사각형 ③ 사각뿔대－삼각형 ④ 사각뿔－삼각형 ⑤ 육각뿔대－사다리꼴</p><p class="pt">Где пара «тело — боковая грань» НЕВЕРНА?</p><p>Подсказка: ищи <span class="kr">뿔대</span>, у которого написан не <span class="kr">사다리꼴</span>.</p></div></details>
+      <details class="h"><summary><b>529</b>подсказка</summary><div><p class="pq">다음 중 다면체와 그 옆면의 모양을 짝지은 것으로 옳은 것은? ① 삼각뿔대－삼각형 ② 사각뿔－사다리꼴 ③ 오각기둥－직사각형 ④ 칠각뿔－칠각형 ⑤ 육각뿔대－직사각형</p><p class="pt">Какая пара ВЕРНА?</p><p>Подсказка: в ① и ④ ловушка с числом в названии (смотри рамку «Ловушка» выше). Верная пара только одна.</p></div></details>
+      <details class="h"><summary><b>530</b>подсказка</summary><div><p class="pq">다음 중 입체도형과 그 옆면의 모양을 짝지은 것으로 옳지 않은 것은? ① 삼각기둥 - 직사각형 ② 사각뿔대 - 삼각형 ③ 오각뿔 - 삼각형 ④ 정육면체 - 정사각형 ⑤ 칠각뿔대 - 사다리꼴</p><p class="pt">Какая пара НЕВЕРНА?</p><p>Подсказка: ④ — правда: у куба все грани квадраты (<span class="kr">정사각형</span>). Ищи <span class="kr">뿔대</span> с треугольником.</p></div></details>
+    </div>
+  </div>
+</section>
+
+<!-- 90 -->
+<section id="t90">
+  <div class="type">
+    <div class="type-h"><span class="tn">90</span><b>다면체의 이해</b><span>Верно / неверно · стр. 177 · 531–534</span></div>
+    <div class="src"><span class="tag">Учебник</span>
+      <p class="ko">(1) 각기둥 : 두 밑면이 서로 평행하고 합동인 다각형이고, 옆면이 모두 직사각형인 다면체<br>(2) 각뿔 : 밑면이 다각형이고, 옆면이 모두 삼각형인 다면체<br>(3) 각뿔대 : 각뿔을 밑면에 평행한 평면으로 자를 때 생기는 두 다면체 중 각뿔이 아닌 쪽의 다면체</p>
+      <p class="pt">(1) Призма: два основания параллельны и равны (<span class="kr">합동</span>), боковые грани — прямоугольники. (2) Пирамида: основание — многоугольник, боковые грани — треугольники. (3) Усечённая пирамида: режем пирамиду плоскостью, параллельной основанию; та часть, что <b>не</b> пирамида.</p>
+    </div>
+    <div class="box warn">
+      <span class="tag">Главная ловушка 각뿔대</span>
+      <p>Основания <span class="kr">각뿔대</span> <b>параллельны</b> (<span class="kr">평행</span>), но <b>не равны</b> (не <span class="kr">합동</span>): верхнее меньше нижнего. Слово <span class="kr">합동</span> относится только к <span class="kr">각기둥</span>.</p>
+    </div>
+    <div class="prob">
+      <div class="phead"><span class="pno">531</span><span class="badge">중</span><span class="badge rep">대표 유제</span></div>
+      <p class="pq">다음 설명 중 옳지 <u>않은</u> 것은?</p>
+      <p class="pt">Какое утверждение НЕВЕРНО?</p>
+      <ul class="opts" style="flex-direction:column"><li>① 원뿔의 전개도에서 옆면은 부채꼴이다.</li><li>② 각뿔대의 두 밑면은 서로 평행하다.</li><li>③ <span class="m">n</span>각뿔의 면의 개수는 (<span class="m">n</span>+2)이다.</li><li>④ <span class="m">n</span>각뿔대의 모서리의 개수는 3<span class="m">n</span>이다.</li><li>⑤ 각뿔은 꼭짓점의 개수와 면의 개수가 같다.</li></ul>
+      <details class="h"><summary>Подсказка</summary><div><p>Проверяй каждое утверждение по таблице раздела 3. ① — из прошлого урока про <span class="kr">회전체</span>: развёртка конуса.</p></div></details>
+      <details class="s"><summary>Решение</summary><div>
+        <ol class="steps">
+          <li>① На развёртке (<span class="kr">전개도</span>) конуса боковая поверхность — сектор (<span class="kr">부채꼴</span>) ✓</li>
+          <li>② Основания <span class="kr">각뿔대</span> параллельны — по определению (режем параллельно основанию) ✓</li>
+          <li>③ У <span class="m">n</span><span class="kr">각뿔</span> граней <span class="m">n</span>+1 (одно основание), а не <span class="m">n</span>+2 ✗</li>
+          <li>④ У <span class="m">n</span><span class="kr">각뿔대</span> рёбер 3<span class="m">n</span> ✓</li>
+          <li>⑤ У <span class="kr">각뿔</span> вершин <span class="m">n</span>+1 и граней <span class="m">n</span>+1 — поровну ✓</li>
+        </ol>
+        <p class="ans">Ответ: ③</p>
+      </div></details>
+    </div>
+    <div class="rest">
+      <details class="h"><summary><b>532</b>подсказка</summary><div><p class="pq">다음 설명 중 옳지 않은 것은? ① 다각형인 면으로만 둘러싸인 입체도형을 다면체라 한다. ② 두 밑면이 평행하며 서로 합동인 다각형이고 옆면이 모두 직사각형인 다면체를 각기둥이라 한다. ③ 밑면이 다각형이고 옆면이 모두 삼각형인 다면체를 각뿔이라 한다. ④ 삼각뿔대는 오면체이다. ⑤ 각뿔은 옆면의 모양에 따라 삼각뿔, 사각뿔, 오각뿔, 육각뿔, …이라 한다.</p><p class="pt">Какое утверждение неверно?</p><p>Подсказка: ①–③ — это определения из учебника слово в слово. Для ④ посчитай грани <span class="kr">삼각뿔대</span>. В ⑤ подумай: по какой грани называют пирамиду — по <span class="kr">밑면</span> или по <span class="kr">옆면</span>?</p></div></details>
+      <details class="h"><summary><b>533</b>подсказка</summary><div><p class="pq">다음 중 각뿔대에 대한 설명으로 옳지 않은 것은? ① 두 밑면은 합동이다. ② 옆면은 사다리꼴이다. ③ 두 밑면은 평행하다. ④ 사각뿔대는 사각뿔보다 면의 개수가 1개 더 많다. ⑤ 육각뿔대는 팔면체이다.</p><p class="pt">Что про усечённую пирамиду НЕВЕРНО?</p><p>Подсказка: перечитай рамку «Главная ловушка 각뿔대» выше. ④ и ⑤ проверь счётом: 6 и 5 граней; 6+2.</p></div></details>
+      <details class="h"><summary><b>534</b>подсказка</summary><div><p class="pq">다음 중 각뿔에 대한 설명으로 옳지 않은 것은? ① 밑면은 다각형이다. ② 옆면은 모두 삼각형이다. ③ <span class="m">n</span>각뿔의 꼭짓점의 개수는 (<span class="m">n</span>+1)이다. ④ <span class="m">n</span>각뿔의 면의 개수는 (<span class="m">n</span>+1)이다. ⑤ 육각뿔의 모서리의 개수는 7이다.</p><p class="pt">Что про пирамиду НЕВЕРНО?</p><p>Подсказка: ③ и ④ — обе формулы <span class="m">n</span>+1, это правда. Посчитай рёбра <span class="kr">육각뿔</span> по формуле 2<span class="m">n</span>.</p></div></details>
+    </div>
+  </div>
+</section>
+
+<!-- summary -->
+<section id="sum">
+  <h2><span class="num">5</span>Шпаргалка · <span class="kr">정리</span></h2>
+  <div class="tbl"><table>
+    <thead><tr><th><span class="kr">유형</span></th><th>Что спрашивают</th><th>Что делать</th></tr></thead>
+    <tbody>
+      <tr><td>85 <span class="kr">면</span></td><td>Число граней</td><td><span class="kr">기둥·뿔대</span> <span class="m">n</span>+2, <span class="kr">뿔</span> <span class="m">n</span>+1</td></tr>
+      <tr><td>86 <span class="kr">모서리</span></td><td>Число рёбер</td><td><span class="kr">기둥·뿔대</span> 3<span class="m">n</span>, <span class="kr">뿔</span> 2<span class="m">n</span></td></tr>
+      <tr><td>87 <span class="kr">꼭짓점</span></td><td>Число вершин</td><td><span class="kr">기둥·뿔대</span> 2<span class="m">n</span>, <span class="kr">뿔</span> <span class="m">n</span>+1</td></tr>
+      <tr><td>88 <span class="kr">활용</span></td><td>Дана сумма → найти тело</td><td>Пусть <span class="m">n</span>…, уравнение, найти <span class="m">n</span>, ответить на <b>тот</b> вопрос</td></tr>
+      <tr><td>89 <span class="kr">옆면</span></td><td>Форма боковой грани</td><td><span class="kr">직사각형 / 삼각형 / 사다리꼴</span>, число <span class="m">n</span> не важно</td></tr>
+      <tr><td>90 <span class="kr">이해</span></td><td>Верно / неверно</td><td>Определения + таблица; <span class="kr">뿔대</span> — <span class="kr">평행</span>, но не <span class="kr">합동</span></td></tr>
+    </tbody>
+  </table></div>
+  <div class="box warn">
+    <span class="tag">Частые ошибки</span>
+    <ul class="mistakes">
+      <li>Перепутать <span class="kr">각뿔</span> и <span class="kr">각뿔대</span> — разница в одном слоге, а формулы разные.</li>
+      <li>Рёбра пирамиды считать как 3<span class="m">n</span>. Правильно 2<span class="m">n</span>.</li>
+      <li>В задачах 88 найти <span class="m">n</span> и остановиться. Спрашивают <span class="kr">밑면의 모양</span>, <span class="kr">이름</span> или <span class="kr">면의 개수</span>.</li>
+      <li>Думать, что у <span class="kr">칠각뿔</span> боковая грань — <span class="kr">칠각형</span>.</li>
+      <li>Писать, что основания <span class="kr">각뿔대</span> <span class="kr">합동</span>.</li>
+      <li>Пропустить слово <span class="kr">않은 / 잘못</span> и выбрать верное утверждение.</li>
+    </ul>
+  </div>
+  <div class="box ex">
+    <span class="tag">Бонус-проверка</span>
+    <p>Для любого из этих тел: вершины − рёбра + грани = 2. Например, <span class="kr">육각기둥</span>: 12 − 18 + 8 = 2. Если не получилось 2 — где-то ошибка в счёте.</p>
+  </div>
+</section>
+
+</div>
+
+<script>
+(()=>{
+const NS="http://www.w3.org/2000/svg";
+function el(tag,a,p){const e=document.createElementNS(NS,tag);for(const k in a){if(k==="text")e.textContent=a[k];else e.setAttribute(k,a[k]);}if(p)p.appendChild(e);return e;}
+function dpath(pts){return pts.map((q,i)=>(i?"L":"M")+q[0].toFixed(1)+" "+q[1].toFixed(1)).join(" ")+" Z";}
+const COL={bot:"var(--blue)",top:"var(--green)",lat:"var(--coral)",ink:"var(--ink)",mut:"var(--muted)"};
+const FILL={bot:"var(--blue-fill)",top:"var(--green-fill)",lat:"var(--coral-fill)"};
+const E=0.36, CE=Math.cos(E), SE=Math.sin(E), VIEW=[0,SE,CE];
+
+/* build polyhedron: kind prism|pyr|fru */
+function build(kind,n,rot){
+  const H=kind==="pyr"?1.55:1.25, rTop=kind==="fru"?0.52:1;
+  const P=[];const base=-Math.PI/2+Math.PI/n+rot; // a face toward viewer
+  for(let i=0;i<n;i++){const t=base+2*Math.PI*i/n;P.push([Math.cos(t),0,-Math.sin(t)]);}
+  // note z=-sin so angle increases clockwise from above; front = +z
+  if(kind==="pyr")P.push([0,H,0]);
+  else for(let i=0;i<n;i++){const t=base+2*Math.PI*i/n;P.push([rTop*Math.cos(t),H,-rTop*Math.sin(t)]);}
+  const F=[];F.push({v:[...Array(n).keys()],g:"bot"});
+  if(kind!=="pyr")F.push({v:[...Array(n).keys()].map(i=>n+i),g:"top"});
+  const sideStart=F.length;
+  for(let i=0;i<n;i++){const j=(i+1)%n;F.push({v:kind==="pyr"?[i,j,n]:[i,j,n+j,n+i],g:"lat"});}
+  const c=[0,H/2,0];
+  F.forEach(f=>{let nx=0,ny=0,nz=0;const vs=f.v.map(k=>P[k]);
+    for(let a=0;a<vs.length;a++){const p=vs[a],q=vs[(a+1)%vs.length];nx+=(p[1]-q[1])*(p[2]+q[2]);ny+=(p[2]-q[2])*(p[0]+q[0]);nz+=(p[0]-q[0])*(p[1]+q[1]);}
+    const m=vs.reduce((s,p)=>[s[0]+p[0]/vs.length,s[1]+p[1]/vs.length,s[2]+p[2]/vs.length],[0,0,0]);
+    if(nx*(m[0]-c[0])+ny*(m[1]-c[1])+nz*(m[2]-c[2])<0){nx=-nx;ny=-ny;nz=-nz;}
+    f.vis=(nx*VIEW[0]+ny*VIEW[1]+nz*VIEW[2])>1e-6;f.depth=m[1]*SE+m[2]*CE;});
+  const Ed=[];
+  for(let i=0;i<n;i++){const j=(i+1)%n,si=sideStart+i,sp=sideStart+(i-1+n)%n;
+    Ed.push({a:i,b:j,f:[0,si],g:"bot"});
+    if(kind!=="pyr")Ed.push({a:n+i,b:n+j,f:[1,si],g:"top"});
+    Ed.push({a:i,b:kind==="pyr"?n:n+i,f:[sp,si],g:"lat"});}
+  Ed.forEach(e=>e.vis=e.f.some(k=>F[k].vis));
+  const V=P.map((p,k)=>{let g=k<n?"bot":"top";const adj=F.map((f,fi)=>f.v.includes(k)?fi:-1).filter(x=>x>=0);return{k,g,vis:adj.some(fi=>F[fi].vis)};});
+  return{P,F,Ed,V,H,sideStart};
+}
+function proj(p,cx,cy,S,H){const y=p[1]-H/2;return[cx+p[0]*S,cy-(y*CE-p[2]*SE)*S];}
+
+/* draw. mode: F|E|V|plain ; hl: index of side face to highlight */
+function draw(svg,kind,n,rot,o){
+  while(svg.firstChild)svg.removeChild(svg.firstChild);
+  const M=build(kind,n,rot);const {cx,cy,S,mode}=o;
+  const Q=M.P.map(p=>proj(p,cx,cy,S,M.H));
+  const faces=M.F.map((f,i)=>Object.assign({i},f)).sort((a,b)=>(a.vis-b.vis)||(a.depth-b.depth));
+  faces.forEach(f=>{
+    let fill="none";
+    if(mode==="F")fill=FILL[f.g];
+    if(o.hl!==undefined){fill=(f.i===M.sideStart+o.hl)?FILL.lat:(f.g==="lat"?"none":FILL[f.g]);}
+    if(o.fam){fill=FILL[f.g];}
+    if(fill!=="none")el("path",{d:dpath(f.v.map(k=>Q[k])),fill,"fill-opacity":f.vis?1:.35,stroke:"none"},svg);
+  });
+  if(o.hl!==undefined){const f=M.F[M.sideStart+o.hl];el("path",{d:dpath(f.v.map(k=>Q[k])),fill:"none",stroke:COL.lat,"stroke-width":2.6,"stroke-linejoin":"round"},svg);}
+  const ed=[...M.Ed].sort((a,b)=>a.vis-b.vis);
+  ed.forEach(e=>{const col=mode==="E"?COL[e.g]:(o.fam?COL[e.g==="lat"?"ink":e.g]:COL.ink);
+    const w=mode==="E"?(e.vis?2.6:1.5):(e.vis?1.6:1.1);
+    const a={x1:Q[e.a][0],y1:Q[e.a][1],x2:Q[e.b][0],y2:Q[e.b][1],stroke:col,"stroke-width":w,"stroke-linecap":"round"};
+    if(!e.vis)a["stroke-dasharray"]="4 3";el("line",a,svg);});
+  if(mode==="V"){M.V.forEach(v=>{const col=COL[v.g];el("circle",{cx:Q[v.k][0],cy:Q[v.k][1],r:v.vis?5:4.2,fill:v.vis?col:"var(--surface)",stroke:col,"stroke-width":1.8},svg);});}
+  return M;
+}
+
+/* --- family + side-face figures --- */
+draw(document.getElementById("fam1"),"prism",5,0,{cx:100,cy:88,S:58,fam:true});
+draw(document.getElementById("fam2"),"pyr",5,0,{cx:100,cy:84,S:58,fam:true});
+draw(document.getElementById("fam3"),"fru",5,0,{cx:100,cy:88,S:58,fam:true});
+function flat(svg,shape){const g=el("g",{},svg);const x=158,y=85;let pts;
+  if(shape==="rect")pts=[[x-16,y-26],[x+16,y-26],[x+16,y+26],[x-16,y+26]];
+  else if(shape==="tri")pts=[[x,y-30],[x+20,y+26],[x-20,y+26]];
+  else pts=[[x-11,y-24],[x+11,y-24],[x+22,y+24],[x-22,y+24]];
+  el("path",{d:dpath(pts),fill:FILL.lat,stroke:COL.lat,"stroke-width":2},g);}
+[["side1","prism","rect"],["side2","pyr","tri"],["side3","fru","trap"]].forEach(([id,k,s])=>{const svg=document.getElementById(id);
+  draw(svg,k,4,0.4,{cx:70,cy:86,S:52,hl:3});flat(svg,s);
+  el("path",{d:"M118 85 l14 0 m-5 -4 l5 4 -5 4",fill:"none",stroke:COL.mut,"stroke-width":1.4},svg);});
+
+/* --- lab --- */
+const KN=["","일","이","삼","사","오","육","칠","팔","구"];
+function kn(m){if(m<10)return KN[m];const t=Math.floor(m/10),u=m%10;return (t>1?KN[t]:"")+"십"+(u?KN[u]:"");}
+const RU=["","","","треугольная","четырёхугольная","пятиугольная","шестиугольная","семиугольная","восьмиугольная","девятиугольная","десятиугольная"];
+const FAM={prism:{ko:"각기둥",ru:"призма",side:"직사각형",ruside:"прямоугольники"},pyr:{ko:"각뿔",ru:"пирамида",side:"삼각형",ruside:"треугольники"},fru:{ko:"각뿔대",ru:"усечённая пирамида",side:"사다리꼴",ruside:"трапеции"}};
+const st={k:"prism",n:6,rot:0,s:"F"};
+const svg=document.getElementById("labSvg"),ro=document.getElementById("ro"),cnt=document.getElementById("cnt");
+function sp(g,t){return `<span class="g-${g}">${t}</span>`;}
+function render(){
+  const {k,n,s}=st;draw(svg,k,n,st.rot*Math.PI/180,{cx:180,cy:150,S:k==="pyr"?92:98,mode:s});
+  document.getElementById("nV").textContent=n;
+  const pyr=k==="pyr";const F=pyr?n+1:n+2,Ed=pyr?2*n:3*n,V=pyr?n+1:2*n;
+  ro.innerHTML=`<span class="nm">${kn(n)}${FAM[k].ko}</span><span class="muted">${RU[n]} ${FAM[k].ru}</span>`+
+   `<span><span class="kr">밑면</span>: ${kn(n)}각형 · <span class="kr">옆면</span>: <span class="kr">${FAM[k].side}</span></span>`+
+   `<span><span class="kr">면</span> ${F} → это <b class="kr">${kn(F)}면체</b></span>`;
+  const f= pyr? `${sp("bot","1 основание")} + ${sp("lat",n+" боковых")} = <span class="m">n</span>+1`
+               : `${sp("bot","1")} + ${sp("top","1")} основание + ${sp("lat",n+" боковых")} = <span class="m">n</span>+2`;
+  const e= pyr? `${sp("bot",n+" у основания")} + ${sp("lat",n+" к верхушке")} = 2<span class="m">n</span>`
+               : `${sp("bot",n+" внизу")} + ${sp("top",n+" вверху")} + ${sp("lat",n+" по бокам")} = 3<span class="m">n</span>`;
+  const v= pyr? `${sp("bot",n+" у основания")} + ${sp("top","1 верхушка")} = <span class="m">n</span>+1`
+               : `${sp("bot",n+" внизу")} + ${sp("top",n+" вверху")} = 2<span class="m">n</span>`;
+  const box=(key,lab,num,txt)=>`<div style="outline:${s===key?"2px solid var(--coral)":"1px solid var(--line)"}"><span class="k">${lab}</span><b>${num}</b><span>${txt}</span></div>`;
+  cnt.innerHTML=box("F","면",F,f)+box("E","모서리",Ed,e)+box("V","꼭짓점",V,v);
+}
+function seg(id,key,attr){document.getElementById(id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  st[key]=b.dataset[attr];document.querySelectorAll("#"+id+" button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));render();});}
+seg("kindSeg","k","k");seg("showSeg","s","s");
+document.getElementById("nR").addEventListener("input",e=>{st.n=+e.target.value;render();});
+document.getElementById("rotR").addEventListener("input",e=>{st.rot=+e.target.value;render();});
+render();
+})();
+</script>

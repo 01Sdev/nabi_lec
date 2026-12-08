@@ -1,0 +1,580 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>부채꼴 넓이 — урок</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif:ital,wght@0,400;1,400;1,600&family=Unbounded:wght@500;700&display=swap">
+<style>
+/* Layout: one reading column; the lab (rotate + cut) sits in the middle as the one interactive moment; problems grouped by 유형 below */
+:root{
+  --bg:#F2F5FA; --surface:#FFFFFF; --sunk:#E9EEF6; --line:#D5DCE8;
+  --ink:#14203A; --muted:#566281;
+  --blue:#2457C5; --blue-soft:#E3EAFA; --blue-fill:rgba(36,87,197,.16);
+  --coral:#CF4429; --coral-soft:#FBE8E3; --coral-fill:rgba(207,68,41,.38);
+  --green:#1A7B51; --green-soft:#E0F2E8;
+  --amber:#A86A12; --amber-soft:#FBF0DC;
+  --f-body:"Golos Text","Noto Sans KR",system-ui,sans-serif;
+  --f-kr:"Noto Sans KR","Golos Text",system-ui,sans-serif;
+  --f-disp:"Unbounded","Golos Text",system-ui,sans-serif;
+  --f-math:"Noto Serif",Georgia,serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F1522; --surface:#172034; --sunk:#1D2840; --line:#2C3A57;
+  --ink:#E6ECF7; --muted:#9AA7C3;
+  --blue:#7FA4F5; --blue-soft:#1E2D52; --blue-fill:rgba(127,164,245,.18);
+  --coral:#F2876F; --coral-soft:#3A2220; --coral-fill:rgba(242,135,111,.42);
+  --green:#5CCB97; --green-soft:#16352A;
+  --amber:#E6B35C; --amber-soft:#382C17; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F1522; --surface:#172034; --sunk:#1D2840; --line:#2C3A57;
+  --ink:#E6ECF7; --muted:#9AA7C3;
+  --blue:#7FA4F5; --blue-soft:#1E2D52; --blue-fill:rgba(127,164,245,.18);
+  --coral:#F2876F; --coral-soft:#3A2220; --coral-fill:rgba(242,135,111,.42);
+  --green:#5CCB97; --green-soft:#16352A;
+  --amber:#E6B35C; --amber-soft:#382C17; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:400 17px/1.6 var(--f-body)}
+.wrap{max-width:820px;margin:0 auto;padding-block:28px 72px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:44px}
+section{display:flex;flex-direction:column;gap:16px;min-width:0}
+h1,h2,h3{text-wrap:balance;margin:0}
+h1{font:700 clamp(30px,6vw,44px)/1.15 var(--f-disp);display:flex;flex-direction:column;gap:6px}
+h1 .ru{font:500 clamp(17px,3vw,21px)/1.35 var(--f-body);color:var(--muted)}
+h2{font:700 21px/1.3 var(--f-body);display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+h2 .num{font:700 14px var(--f-disp);color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 8px}
+h3{font:700 18px/1.35 var(--f-body)}
+p{margin:0}
+.kr,.ko{font-family:var(--f-kr)}
+.m{font:italic 400 1.06em var(--f-math)}
+.muted{color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:500 13px var(--f-kr);padding:3px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--muted)}
+.lead{max-width:62ch;color:var(--ink)}
+.hero{display:flex;flex-direction:column;gap:14px}
+.box{border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.box .tag{font:600 12px var(--f-body);letter-spacing:.06em;text-transform:uppercase}
+.analogy{background:var(--amber-soft)} .analogy .tag{color:var(--amber)}
+.text{background:var(--surface);border:1px solid var(--line)} .text .tag{color:var(--blue)}
+.warn{background:var(--coral-soft)} .warn .tag{color:var(--coral)}
+.ex{background:var(--green-soft)} .ex .tag{color:var(--green)}
+.def-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.def-list li{display:flex;flex-direction:column;gap:2px}
+.def-list .ko{font-weight:500}
+.def-list .tr{color:var(--muted);font-size:15.5px}
+.vocab{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.vocab div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 11px;display:flex;flex-direction:column;gap:1px;min-width:0}
+.vocab b{font:700 17px var(--f-kr)}
+.vocab i{font-style:normal;font-weight:600;font-size:14.5px;color:var(--blue)}
+.vocab span{font-size:13.5px;color:var(--muted);line-height:1.4}
+.grid4{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center;min-width:0}
+.card b{font:700 16px var(--f-kr)} .card span{font-size:14px;color:var(--muted)}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--f-kr);fill:var(--ink);font-size:13px}
+svg .lbl{font:italic 15px var(--f-math);fill:var(--ink)}
+svg .sm{font-size:11px;fill:var(--muted)}
+.fig{display:flex;flex-direction:column;gap:6px}
+.cap{font-size:14.5px;color:var(--muted)}
+.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:5px}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:460px;font-size:15px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--sunk);font-weight:600}
+td .kr,th .kr{font-weight:500}
+/* lab */
+.lab{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.lab-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:620px){.lab-grid{grid-template-columns:1fr}}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.btn{font:500 14.5px var(--f-body);border:1px solid var(--line);background:var(--sunk);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--blue);color:var(--surface);border-color:var(--blue)}
+.seg.cut button[aria-pressed="true"]{background:var(--coral);border-color:var(--coral)}
+.btn.go{background:var(--blue);color:var(--surface);border-color:var(--blue)}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.ctrl{display:flex;flex-direction:column;gap:4px}
+.ctrl label{font-size:14px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--blue)}
+#cutH{accent-color:var(--coral)}
+.readout{background:var(--sunk);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;font-size:15.5px;min-height:96px}
+.readout b{font-family:var(--f-kr)}
+.status{font-weight:600;color:var(--coral)}
+.status.ok{color:var(--green)}
+/* problems */
+.type{display:flex;flex-direction:column;gap:12px;border-top:2px solid var(--line);padding-top:18px}
+.type-h{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.type-h .tn{font:700 14px var(--f-disp);color:var(--surface);background:var(--blue);border-radius:6px;padding:2px 8px}
+.type-h b{font:700 18px var(--f-kr)}
+.type-h span{color:var(--muted);font-size:15px}
+.prob{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.phead{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pno{font:700 22px var(--f-disp);color:var(--blue)}
+.badge{font:600 12px var(--f-kr);padding:2px 8px;border-radius:999px;background:var(--sunk);color:var(--muted)}
+.badge.rep{background:var(--green-soft);color:var(--green)}
+.pq{font:500 17px/1.6 var(--f-kr)}
+.pt{font-size:15px;color:var(--muted)}
+.opts{display:flex;flex-wrap:wrap;gap:4px 18px;font:500 16px var(--f-kr);margin:0;padding:0;list-style:none}
+details{border-radius:10px;border:1px solid var(--line)}
+details>summary{cursor:pointer;padding:8px 12px;font-weight:600;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"▸ ";color:var(--muted)}
+details[open]>summary::before{content:"▾ "}
+details.h>summary{color:var(--amber)}
+details.s>summary{color:var(--green)}
+details>div{padding:0 14px 12px;display:flex;flex-direction:column;gap:6px}
+.ans{font-weight:700;color:var(--green)}
+.rest{display:flex;flex-direction:column;gap:8px}
+.rest details>summary b{font-family:var(--f-disp);margin-right:6px;color:var(--ink)}
+.rest details>div .pq{font-size:16px}
+.optfig{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.optfig figure{margin:0;background:var(--sunk);border-radius:10px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.optfig figcaption{font:600 14px var(--f-kr)}
+.mistakes{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.figsm{max-width:340px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* lesson-specific */
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;margin:0 2px;font-size:.88em}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.fr>span:last-child{padding:0 3px}
+.formula{font:400 18px/2 var(--f-math);background:var(--sunk);border-radius:10px;padding:8px 14px;overflow-x:auto}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.fcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.fcard .k{font:700 16px var(--f-kr)}
+.fcard .r{font-size:14.5px;color:var(--muted)}
+.strat{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.strat .fcard .k::before{content:attr(data-n);font:700 13px var(--f-disp);color:var(--surface);background:var(--green);border-radius:6px;padding:1px 7px;margin-right:8px}
+svg .solid{fill:none;stroke:var(--ink);stroke-width:2.2}
+svg .dash{fill:none;stroke:var(--muted);stroke-width:1.6;stroke-dasharray:5 4}
+svg .hl{fill:none;stroke:var(--coral);stroke-width:4.5;stroke-linecap:round}
+svg .seg{stroke:var(--blue);stroke-width:2.2}
+svg .tri{fill:var(--blue-fill);stroke:none}
+svg .ang{fill:none;stroke:var(--coral);stroke-width:2}
+svg .secA{fill:var(--blue-fill);stroke:none}
+svg .rh{fill:var(--coral-fill);stroke:none}
+svg .shade{fill:var(--coral-fill);stroke:var(--ink);stroke-width:1.8}
+svg .plain{fill:none;stroke:var(--ink);stroke-width:1.8}
+svg .bg{fill:var(--surface);stroke:none}
+svg .dot{fill:var(--ink)}
+svg .lb{font:italic 15px var(--f-math);fill:var(--ink)}
+svg .lb.c{fill:var(--coral);font-style:normal;font-weight:600}
+svg .lb.b{fill:var(--blue);font-style:normal;font-weight:600}
+.stepnote{background:var(--sunk);border-radius:10px;padding:10px 12px;font-size:15.5px;line-height:1.75;min-height:74px}
+#lab input[type=range]{accent-color:var(--blue)}
+</style>
+
+<div class="wrap">
+
+<header class="hero">
+  <div class="chips">
+    <span class="chip">중1 수학</span>
+    <span class="chip">II 평면도형의 성질 › 2 원과 부채꼴</span>
+    <span class="chip">стр. 137–138 · 150–153</span>
+  </div>
+  <h1><span class="ko">부채꼴의 호의 길이와 넓이</span><span class="ru">Длина дуги и площадь сектора · задача 410 и «закрашенные фигуры»</span></h1>
+  <p class="lead">Любая «хитрая» фигура из кругов собирается из простых кусочков: целых кругов, <span class="kr">부채꼴</span> (секторов), треугольников и прямоугольников. Научимся разбирать фигуру на кусочки и считать <span class="kr">둘레의 길이</span> (периметр) и <span class="kr">넓이</span> (площадь).</p>
+</header>
+
+<section id="vocab">
+  <h2><span class="num">0</span>Словарь · <span class="kr">단어장</span></h2>
+  <div class="vocab">
+    <div><b>원</b><i>круг, окружность</i><span>все точки на одном расстоянии от центра</span></div>
+    <div><b>중심</b><i>центр</i><span>точка O в середине круга</span></div>
+    <div><b>반지름</b><i>радиус</i><span>от центра до края, обозначают r</span></div>
+    <div><b>지름</b><i>диаметр</i><span>через центр от края до края = 2r</span></div>
+    <div><b>원주율 π</b><i>число пи</i><span>둘레 ÷ 지름 ≈ 3,14</span></div>
+    <div><b>둘레의 길이</b><i>длина границы, периметр</i><span>сколько «пройти» по краю фигуры</span></div>
+    <div><b>넓이</b><i>площадь</i><span>сколько места внутри фигуры</span></div>
+    <div><b>부채꼴</b><i>сектор («веер»)</i><span>кусок круга, как кусок пиццы</span></div>
+    <div><b>호</b><i>дуга</i><span>кривая часть границы сектора, l</span></div>
+    <div><b>중심각</b><i>центральный угол</i><span>угол сектора в центре, x°</span></div>
+    <div><b>현</b><i>хорда</i><span>отрезок между двумя точками окружности</span></div>
+    <div><b>반원</b><i>полукруг</i><span>сектор с углом 180°</span></div>
+    <div><b>실선 / 점선</b><i>сплошная / пунктирная линия</i><span>в 410 считаем только сплошную</span></div>
+    <div><b>서로의 중심을 지나다</b><i>проходить через центры друг друга</i><span>каждый круг проходит через центр другого</span></div>
+    <div><b>정삼각형</b><i>правильный треугольник</i><span>все стороны равны, все углы 60°</span></div>
+    <div><b>마름모</b><i>ромб</i><span>четыре равные стороны</span></div>
+    <div><b>색칠한 부분</b><i>закрашенная часть</i><span>то, что нужно посчитать</span></div>
+    <div><b>직사각형 / 정사각형</b><i>прямоугольник / квадрат</i><span>площадь = ширина × высота</span></div>
+    <div><b>트랙</b><i>беговая дорожка (стадион)</i><span>прямоугольник + два полукруга</span></div>
+    <div><b>폭</b><i>ширина (дорожки)</i><span>расстояние между внешним и внутренним краем</span></div>
+  </div>
+</section>
+
+<section id="warm">
+  <h2><span class="num">1</span>Формулы, которые нужны · <span class="kr">복습</span></h2>
+  <div class="box analogy">
+    <span class="tag">Сравнение</span>
+    <p>Сектор — это кусок пиццы. Если пицца разрезана на 360 одинаковых кусочков по 1°, то сектор с углом <span class="m">x</span>° — это <span class="m">x</span> таких кусочков. Значит, это доля <span class="fr"><span class="m">x</span><span>360</span></span> от всей пиццы: и от её корочки (<span class="kr">호</span>), и от её площади (<span class="kr">넓이</span>).</p>
+  </div>
+  <div class="fgrid">
+    <div class="fcard"><span class="k">원의 둘레의 길이</span><span class="formula"><span class="m">l</span> = 2π<span class="m">r</span></span><span class="r">длина окружности</span></div>
+    <div class="fcard"><span class="k">원의 넓이</span><span class="formula"><span class="m">S</span> = π<span class="m">r</span>²</span><span class="r">площадь круга</span></div>
+    <div class="fcard"><span class="k">부채꼴의 호의 길이</span><span class="formula"><span class="m">l</span> = 2π<span class="m">r</span> × <span class="fr"><span class="m">x</span><span>360</span></span></span><span class="r">длина дуги = доля от окружности</span></div>
+    <div class="fcard"><span class="k">부채꼴의 넓이</span><span class="formula"><span class="m">S</span> = π<span class="m">r</span>² × <span class="fr"><span class="m">x</span><span>360</span></span></span><span class="r">площадь сектора = доля от круга</span></div>
+    <div class="fcard"><span class="k">호의 길이로 넓이 구하기</span><span class="formula"><span class="m">S</span> = <span class="fr"><span>1</span><span>2</span></span><span class="m">rl</span></span><span class="r">если известны радиус и длина дуги (угол не нужен)</span></div>
+    <div class="fcard"><span class="k">부채꼴의 둘레</span><span class="formula">둘레 = <span class="m">l</span> + 2<span class="m">r</span></span><span class="r">у сектора граница = дуга + <b>два радиуса</b>. Их часто забывают!</span></div>
+  </div>
+</section>
+
+<section id="p410">
+  <h2><span class="num">2</span>Задача 410 · разбор по шагам</h2>
+  <div class="box text">
+    <span class="tag">Учебник, стр. 138 · 중하 · 2008년 6월 고1</span>
+    <p class="pq">반지름의 길이가 15인 두 원이 서로의 중심을 지나도록 다음 그림과 같은 도형을 만들었을 때, 실선으로 이루어진 도형의 둘레의 길이는?</p>
+    <p class="pt">Два круга радиуса 15 положили так, что каждый проходит через центр другого. Найди длину границы фигуры, нарисованной <b>сплошной линией</b> (<span class="kr">실선</span>).</p>
+    <ul class="opts"><li>① 38π</li><li>② 40π</li><li>③ 42π</li><li>④ 44π</li><li>⑤ 46π</li></ul>
+  </div>
+
+  <div class="box analogy">
+    <span class="tag">Сравнение</span>
+    <p>Представь два одинаковых обруча на полу, которые наполовину заходят друг на друга. Муравей идёт только по <b>внешнему краю</b> всей фигуры. Внутренние кусочки обручей (пунктир) он не проходит. Нам надо понять: какую <b>часть</b> каждого обруча он проходит?</p>
+  </div>
+
+  <div class="lab">
+    <div class="lab-grid">
+      <div class="fig"><svg id="f410" viewBox="0 0 360 250" role="img" aria-label="Две окружности радиуса 15, проходящие через центры друг друга"></svg></div>
+      <div class="ctrl" style="gap:10px">
+        <div class="seg" id="s410">
+          <button type="button" id="b410-0" data-s="0" aria-pressed="true">Рисунок</button>
+          <button type="button" id="b410-1" data-s="1">Шаг 1</button>
+          <button type="button" id="b410-2" data-s="2">Шаг 2</button>
+          <button type="button" id="b410-3" data-s="3">Шаг 3</button>
+          <button type="button" id="b410-4" data-s="4">Ответ</button>
+          <button type="button" id="b410-5" data-s="5">А площадь?</button>
+        </div>
+        <div class="stepnote" id="n410"></div>
+        <div style="display:flex;gap:8px"><button type="button" class="btn" id="prev410">← Назад</button><button type="button" class="btn go" id="next410">Дальше →</button></div>
+      </div>
+    </div>
+    <p class="cap">Рисунок перерисован по учебнику. Нажимай «Дальше», чтобы увидеть следующий шаг.</p>
+  </div>
+
+  <details class="s"><summary>Полное решение (как писать в тетради)</summary><div>
+    <ol class="steps">
+      <li>Соединим центры <span class="m">O</span>, <span class="m">O′</span> и точки пересечения <span class="m">A</span>, <span class="m">B</span>. <span class="m">OO′</span> = 15 (центр второго круга лежит на первом круге), <span class="m">OA</span> = <span class="m">O′A</span> = 15 (радиусы).</li>
+      <li>Значит △<span class="m">AOO′</span> — <span class="kr">정삼각형</span>, ∠<span class="m">AOO′</span> = 60°. Так же ∠<span class="m">BOO′</span> = 60°.</li>
+      <li>∠<span class="m">AOB</span> = 60° + 60° = 120°. Это угол <b>пунктирной</b> дуги. Сплошная дуга круга <span class="m">O</span> имеет <span class="kr">중심각</span> 360° − 120° = <b>240°</b>.</li>
+      <li>Длина одной сплошной дуги: 2π × 15 × <span class="fr"><span>240</span><span>360</span></span> = 30π × <span class="fr"><span>2</span><span>3</span></span> = 20π.</li>
+      <li>Таких дуг две (у каждого круга): 2 × 20π = <b>40π</b>.</li>
+    </ol>
+    <p class="ans">Ответ: ② 40π</p>
+  </div></details>
+
+  <div class="box warn">
+    <span class="tag">Осторожно · 주의</span>
+    <p>Частая ошибка: взять 2 целых окружности (2 × 30π = 60π) или вычесть половину. Пунктир — это <b>треть</b> окружности (120° из 360°), а не половина. Угол 120° появляется только если заметить <span class="kr">정삼각형</span>.</p>
+  </div>
+</section>
+
+<section id="lab">
+  <h2><span class="num">3</span>Лаборатория сектора · <span class="kr">부채꼴 실험실</span></h2>
+  <p>Двигай угол и радиус. Смотри, как дуга и площадь меняются вместе с долей <span class="fr"><span class="m">x</span><span>360</span></span>. Кнопка «как в 410» ставит r = 15 и угол 240°.</p>
+  <div class="lab">
+    <div class="lab-grid">
+      <div class="fig"><svg id="fsec" viewBox="0 0 300 250" role="img" aria-label="Сектор круга"></svg></div>
+      <div class="ctrl" style="gap:10px">
+        <div class="ctrl"><label for="rngX"><span><span class="kr">중심각</span> x</span><b id="vx">240°</b></label><input id="rngX" type="range" min="10" max="360" step="10" value="240"></div>
+        <div class="ctrl"><label for="rngR"><span><span class="kr">반지름</span> r</span><b id="vr">15</b></label><input id="rngR" type="range" min="1" max="15" step="1" value="15"></div>
+        <div class="readout" id="secOut"></div>
+        <div class="seg"><button type="button" class="btn" id="pre410">как в 410</button><button type="button" class="btn" id="preHalf">полукруг</button><button type="button" class="btn" id="preQ">четверть</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="area">
+  <h2><span class="num">4</span>Как находить площадь · <span class="kr">색칠한 부분의 넓이</span></h2>
+  <div class="box analogy">
+    <span class="tag">Сравнение</span>
+    <p>Закрашенная фигура — как печенье, вырезанное формочкой. Её площадь почти никогда нельзя посчитать «одной формулой». Зато её можно: <b>(1)</b> получить из большого теста, вырезав дырку; <b>(2)</b> сложить из одинаковых кусочков; <b>(3)</b> разрезать на знакомые куски и сложить или вычесть.</p>
+  </div>
+  <div class="strat">
+    <div class="fcard"><span class="k" data-n="1">전체 − 빈 부분</span><span>Всё целиком <b>минус</b> то, что не закрашено.</span><span class="r">Пример: дорожка (<span class="kr">트랙</span>) = большой «стадион» − маленький «стадион». Кольцо = большой круг − маленький круг.</span></div>
+    <div class="fcard"><span class="k" data-n="2">같은 부분 × 개수</span><span>Найди <b>одинаковые</b> кусочки: посчитай один и умножь на их количество.</span><span class="r">Пример: «лепестки» в квадрате, 4 одинаковых «полумесяца» в задаче 457.</span></div>
+    <div class="fcard"><span class="k" data-n="3">나누어서 합·차</span><span>Разрежь фигуру на <span class="kr">부채꼴</span>, <span class="kr">반원</span>, треугольники, прямоугольники. Сложи или вычти.</span><span class="r">Пример: полукруги на сторонах прямоугольного треугольника (458).</span></div>
+  </div>
+
+  <div class="box ex">
+    <span class="tag">Пример · фигура из задачи 410</span>
+    <p>Нажми в задаче 410 кнопку <b>«А площадь?»</b>. Видно, что вся фигура = <b>2 сектора по 240°</b> (синие) + <b><span class="kr">마름모</span></b> в середине (оранжевый ромб из двух <span class="kr">정삼각형</span>).</p>
+    <p class="formula">2 × π × 15² × <span class="fr"><span>240</span><span>360</span></span> = 2 × 150π = 300π &nbsp;→&nbsp; 넓이 = 300π + (마름모의 넓이)</p>
+    <p>Площадь <span class="kr">정삼각형</span> со стороной 15 считают с корнем (√), его проходят в 중3. Поэтому в 중1 у такой фигуры спрашивают только <span class="kr">둘레</span>, как в 410. Но <b>способ</b> тот же: разрезать на <span class="kr">부채꼴</span> и многоугольники.</p>
+  </div>
+</section>
+
+<section id="recipe">
+  <h2><span class="num">5</span>Рецепт решения · <span class="kr">풀이 순서</span></h2>
+  <div class="fgrid">
+    <div class="fcard">
+      <span class="k">둘레의 길이 (граница)</span>
+      <ol class="steps">
+        <li>Обведи пальцем всю границу закрашенной части.</li>
+        <li>Раздели её на куски: дуги (<span class="kr">호</span>) и прямые отрезки.</li>
+        <li>Для каждой дуги найди <b>радиус</b> и <b>угол</b>.</li>
+        <li>Сложи все дуги и все отрезки.</li>
+      </ol>
+      <span class="r" style="color:var(--coral)">Чаще всего забывают прямые отрезки (радиусы, стороны дорожки).</span>
+    </div>
+    <div class="fcard">
+      <span class="k">넓이 (площадь)</span>
+      <ol class="steps">
+        <li>Ищи симметрию и одинаковые куски.</li>
+        <li>Выбери способ: 1 (минус дырка), 2 (× количество) или 3 (разрезать).</li>
+        <li>Каждый кусок — по формуле <span class="m">πr</span>² × <span class="fr"><span class="m">x</span><span>360</span></span> или площадь многоугольника.</li>
+        <li>Ответ оставь с π: например 16π + 60.</li>
+      </ol>
+      <span class="r" style="color:var(--coral)">Внимание: если дан <span class="kr">지름</span>, радиус в 2 раза меньше!</span>
+    </div>
+  </div>
+</section>
+
+<section id="problems">
+  <h2><span class="num">6</span>Задачи из учебника</h2>
+  <p class="muted">Задачи с меткой <span class="badge rep">대표 유제</span> разобраны полностью. В остальных только подсказка: попробуй сам, потом сверимся на уроке. Рисунки перерисованы и могут немного отличаться от учебника.</p>
+
+  <div class="type">
+    <div class="type-h"><span class="tn">78</span><b>색칠한 부분의 둘레의 길이</b><span>периметр · стр. 150–151</span></div>
+    <div class="prob" id="p448">
+      <div class="phead"><span class="pno">448</span><span class="badge">중</span><span class="badge rep">대표 유제</span></div>
+      <p class="pq">다음 그림에서 AB = BC = CD이고, AD는 원의 지름이다. AD = 15 cm일 때, 색칠한 부분의 둘레의 길이는?</p>
+      <p class="pt">AB = BC = CD, AD — диаметр круга, AD = 15 см. Найди периметр закрашенной части.</p>
+      <div class="figsm"><svg id="f448" viewBox="0 0 300 200"></svg></div>
+      <ul class="opts"><li>① 9π cm</li><li>② 11π cm</li><li>③ 13π cm</li><li>④ 15π cm</li><li>⑤ 17π cm</li></ul>
+      <details class="h"><summary>Подсказка</summary><div><p>Граница состоит из 4 полукругов. У каждого найди <span class="kr">지름</span>: это AC, CD, BD или AB.</p></div></details>
+      <details class="s"><summary>Решение</summary><div>
+        <ol class="steps">
+          <li>AB = BC = CD = 15 ÷ 3 = 5 см.</li>
+          <li>Длина полукруга с диаметром <span class="m">d</span> = <span class="fr"><span>1</span><span>2</span></span> × π<span class="m">d</span>.</li>
+          <li>Полукруги: на AC (<span class="m">d</span> = 10) → 5π; на BD (<span class="m">d</span> = 10) → 5π; на AB (<span class="m">d</span> = 5) → 2,5π; на CD (<span class="m">d</span> = 5) → 2,5π.</li>
+          <li>Сумма: 5π + 5π + 2,5π + 2,5π = 15π см.</li>
+        </ol>
+        <p>Интересно: это ровно длина окружности большого круга (π × 15). Так бывает всегда в такой фигуре «инь-ян».</p>
+        <p class="ans">Ответ: ④ 15π cm</p>
+      </div></details>
+    </div>
+    <div class="rest">
+      <details class="h"><summary><b>449</b>подсказка</summary><div><p class="pq">지름인 AD의 길이가 21 cm인 원. AB = BC = CD일 때, 색칠한 부분의 둘레의 길이는?</p><p class="pt">Та же фигура, что в 448, только AD = 21 см.</p><p>Подсказка: каждый кусок = 21 ÷ 3 = 7. Сложи 4 полукруга, как в 448. Проверь себя: должно совпасть с π × 21?</p></div></details>
+      <details class="h"><summary><b>450</b>подсказка</summary><div><p class="pq">트랙 모양에서 색칠한 부분의 둘레의 길이는? (단, 곡선은 반원이다.)</p><p class="pt">Дорожка: внутри прямоугольник длиной 10 и высотой 4, ширина дорожки 2.</p><p>Подсказка: внутренний полукруг имеет <span class="kr">반지름</span> 2, внешний — 2 + 2 = 4. Два полукруга = целый круг. Граница = внешний круг + внутренний круг + 4 прямых отрезка по 10.</p></div></details>
+      <details class="h"><summary><b>451</b>подсказка</summary><div><p class="pq">트랙 모양에서 색칠한 부분의 둘레의 길이는?</p><p class="pt">Вертикальная дорожка: внутри 20 × 8, ширина 4.</p><p>Подсказка: внутренний радиус 8 ÷ 2 = 4, внешний 4 + 4 = 8. Не забудь 4 прямых отрезка по 20.</p></div></details>
+      <details class="h"><summary><b>452</b>подсказка</summary><div><p class="pq">두 도형의 색칠한 부분의 둘레의 길이의 합은?</p><p class="pt">Слева: сектор 60° радиуса 8 без маленького сектора радиуса 4. Справа: два круга радиуса 5, как в 410.</p><p>Подсказка: слева 2 дуги (r = 8 и r = 4, угол 60°) + 2 отрезка по 4. Справа — это задача 410 в маленьком виде: закрашенная граница = дуга 240° одного круга + дуга 120° другого.</p></div></details>
+    </div>
+  </div>
+
+  <div class="type">
+    <div class="type-h"><span class="tn">79</span><b>색칠한 부분의 넓이 구하기(1)</b><span>способы 1 и 2 · стр. 151–152</span></div>
+    <div class="prob" id="p453">
+      <div class="phead"><span class="pno">453</span><span class="badge">중</span><span class="badge rep">대표 유제</span></div>
+      <p class="pq">다음 그림과 같이 폭이 2 m인 육상 트랙이 있다. 이 트랙의 넓이는?</p>
+      <p class="pt">Беговая дорожка шириной 2 м. Найди её площадь.</p>
+      <div class="figsm"><svg id="f453" viewBox="0 0 320 170"></svg></div>
+      <ul class="opts"><li>① (4π+60) m²</li><li>② (9π+55) m²</li><li>③ (12π+60) m²</li><li>④ (14π+55) m²</li><li>⑤ (16π+60) m²</li></ul>
+      <details class="h"><summary>Подсказка</summary><div><p>Раздели дорожку на 2 прямые полосы и 2 изогнутых куска. Два изогнутых куска вместе — это кольцо.</p></div></details>
+      <details class="s"><summary>Решение</summary><div>
+        <ol class="steps">
+          <li><b>Прямые части:</b> две полосы 15 × 2 → 2 × 30 = 60 m².</li>
+          <li><b>Изогнутые части:</b> внутренний радиус = 6 ÷ 2 = 3, внешний = 3 + 2 = 5. Два полукольца = одно целое кольцо.</li>
+          <li>Кольцо = большой круг − маленький круг (способ 1): π × 5² − π × 3² = 25π − 9π = 16π m².</li>
+          <li>Вместе: 16π + 60 m².</li>
+        </ol>
+        <p class="ans">Ответ: ⑤ (16π + 60) m²</p>
+      </div></details>
+    </div>
+    <div class="rest">
+      <details class="h"><summary><b>454</b>подсказка</summary><div><p class="pq">폭이 10 m인 육상트랙을 만들려고 한다. 트랙의 넓이는?</p><p class="pt">Ширина дорожки 10, внутренний «просвет» 6, длина прямой части 50.</p><p>Подсказка: как в 453. Внутренний радиус 3, внешний 3 + 10 = 13. Прямые полосы: 2 × (50 × 10).</p></div></details>
+      <details class="h"><summary><b>455</b>подсказка</summary><div><p class="pq">색칠한 부분의 둘레의 길이와 넓이를 차례대로 구하면?</p><p class="pt">Найди периметр и площадь (по порядку). Маленький отрезок = 3 см.</p><p>Подсказка: радиус большого круга = 3 + 3 = 6. Закрашено: верхний большой полукруг + нижний полукруг радиуса 3 слева. Маленький белый полукруг сверху и маленький закрашенный снизу справа <b>одинаковые</b>: один вычитаем, другой прибавляем, они сокращаются.</p></div></details>
+      <details class="h"><summary><b>456</b>подсказка</summary><div><p class="pq">큰 원의 지름 AB = 16 cm일 때, 색칠한 부분의 넓이는?</p><p class="pt">В большом круге 4 маленьких круга. Закрашено 2 «полумесяца».</p><p>Подсказка (способ 2): работай в одной четверти большого круга (r = 8). Четверть = 16π. В ней лежат две половинки маленьких кругов (r = 4), они перекрываются «лепестком». Лепесток = 2 × (четверть маленького круга − треугольник 4 × 4 ÷ 2). Белое = 8π + 8π − лепесток. Полумесяц = четверть − белое. Закрашенных четвертей — 2.</p></div></details>
+      <details class="h"><summary><b>457</b>подсказка</summary><div><p class="pq">큰 원의 지름 AB = 24 cm일 때, 색칠한 부분의 넓이는?</p><p class="pt">Та же фигура, что в 456, но AB = 24 и закрашены все 4 полумесяца.</p><p>Подсказка: решай как 456 с радиусами 12 и 6, потом умножь на 4.</p></div></details>
+    </div>
+  </div>
+
+  <div class="type">
+    <div class="type-h"><span class="tn">80</span><b>색칠한 부분의 넓이 구하기(2)</b><span>способ 3 · стр. 153</span></div>
+    <div class="prob" id="p458">
+      <div class="phead"><span class="pno">458</span><span class="badge">중</span><span class="badge rep">대표 유제</span></div>
+      <p class="pq">다음 그림은 직각삼각형 ABC의 세 변을 지름으로 하는 반원을 그린 것이다. 색칠한 부분의 넓이를 구하시오.</p>
+      <p class="pt">На трёх сторонах прямоугольного треугольника ABC как на диаметрах построены полукруги. Найди площадь закрашенной части. AB = 12, AC = 5, BC = 13 см.</p>
+      <div class="figsm"><svg id="f458" viewBox="0 0 320 200"></svg></div>
+      <details class="h"><summary>Подсказка</summary><div><p>Собери всю фигуру сверху: два маленьких полукруга + треугольник. Потом вычти большой полукруг (на BC).</p></div></details>
+      <details class="s"><summary>Решение</summary><div>
+        <ol class="steps">
+          <li>Закрашено = (полукруг на AB) + (полукруг на AC) + △ABC − (полукруг на BC).</li>
+          <li>Полукруг на AB: r = 6 → <span class="fr"><span>1</span><span>2</span></span> × π × 6² = 18π.</li>
+          <li>Полукруг на AC: r = <span class="fr"><span>5</span><span>2</span></span> → <span class="fr"><span>1</span><span>2</span></span> × π × <span class="fr"><span>25</span><span>4</span></span> = <span class="fr"><span>25</span><span>8</span></span>π.</li>
+          <li>Полукруг на BC: r = <span class="fr"><span>13</span><span>2</span></span> → <span class="fr"><span>1</span><span>2</span></span> × π × <span class="fr"><span>169</span><span>4</span></span> = <span class="fr"><span>169</span><span>8</span></span>π.</li>
+          <li>△ABC = <span class="fr"><span>1</span><span>2</span></span> × 12 × 5 = 30.</li>
+          <li>18π + <span class="fr"><span>25</span><span>8</span></span>π − <span class="fr"><span>169</span><span>8</span></span>π = <span class="fr"><span>144 + 25 − 169</span><span>8</span></span>π = 0. Все π сократились!</li>
+        </ol>
+        <p>Закрашенная площадь = площадь треугольника. Это правило работает в <b>любом</b> прямоугольном треугольнике с такими полукругами.</p>
+        <p class="ans">Ответ: 30 cm²</p>
+      </div></details>
+    </div>
+    <div class="rest">
+      <details class="h"><summary><b>459</b>подсказка</summary><div><p class="pq">직각삼각형 ABC의 두 변 AB, AC를 지름으로 하는 반원을 그린 것이다. 이때 색칠한 부분의 넓이는?</p><p class="pt">AB = 8, AC = 6, BC = 10.</p><p>Подсказка: это та же картинка, что 458. Вспомни, чему равна закрашенная площадь в 458.</p></div></details>
+      <details class="h"><summary><b>460</b>подсказка</summary><div><p class="pq">직사각형 ABCD와 DC를 지름으로 하는 반원을 붙여 놓은 것이다. 이때 색칠한 부분의 넓이는?</p><p class="pt">Прямоугольник 12 × 8 и полукруг на DC.</p><p>Подсказка (способ 1): всё = прямоугольник + полукруг (r = 4). Белый треугольник имеет основание AB = 8 и высоту 12 + 4 = 16 (до самой правой точки полукруга). Вычти его.</p></div></details>
+      <details class="h"><summary><b>461</b>подсказка</summary><div><p class="pq">한 변의 길이가 8 cm인 정사각형 ABCD와 CD를 지름으로 하는 반원. 호 CM = 호 DM일 때, 색칠한 부분의 넓이는?</p><p class="pt">Квадрат 8 × 8, полукруг на CD, M — середина дуги.</p><p>Подсказка: пусть O′ — центр полукруга (середина CD). Закрашено = четверть круга O′CM (r = 4) + △BCO′ − △BO′M. Площади треугольников: основание × высота ÷ 2.</p></div></details>
+    </div>
+  </div>
+</section>
+
+<section id="sum">
+  <h2><span class="num">7</span>Шпаргалка · <span class="kr">정리</span></h2>
+  <div class="tbl"><table>
+    <tr><th>Что ищем</th><th>Формула</th><th>Где встречалось</th></tr>
+    <tr><td><span class="kr">호의 길이</span> (дуга)</td><td>2π<span class="m">r</span> × <span class="fr"><span class="m">x</span><span>360</span></span></td><td>410: 240° → 20π</td></tr>
+    <tr><td><span class="kr">부채꼴의 넓이</span></td><td>π<span class="m">r</span>² × <span class="fr"><span class="m">x</span><span>360</span></span> = <span class="fr"><span>1</span><span>2</span></span><span class="m">rl</span></td><td>площадь фигуры 410</td></tr>
+    <tr><td><span class="kr">반원</span> (полукруг)</td><td>дуга π<span class="m">r</span>, площадь <span class="fr"><span>1</span><span>2</span></span>π<span class="m">r</span>²</td><td>448, 458</td></tr>
+    <tr><td>кольцо / дорожка</td><td>π<span class="m">R</span>² − π<span class="m">r</span>² (+ прямые полосы)</td><td>453, 454</td></tr>
+    <tr><td>два круга через центры</td><td><span class="kr">정삼각형</span> → 60°, 120°, 240°</td><td>410, 452</td></tr>
+  </table></div>
+  <div class="box warn">
+    <span class="tag">Частые ошибки</span>
+    <ul class="mistakes">
+      <li>Дан <span class="kr">지름</span>, а в формулу поставили его вместо <span class="kr">반지름</span>.</li>
+      <li>В <span class="kr">둘레</span> сектора забыли два радиуса, в дорожке — прямые отрезки.</li>
+      <li>В 410 считали пунктир частью границы или взяли 180° вместо 120°.</li>
+      <li>Перепутали <span class="kr">둘레</span> (длина, см) и <span class="kr">넓이</span> (площадь, см²).</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<script>
+(function(){
+const NS='http://www.w3.org/2000/svg';
+function mk(svg,tag,a,txt){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;svg.appendChild(e);return e;}
+function view(ox,oy,s){return {X:x=>ox+s*x,Y:y=>oy-s*y,s:s};}
+const rad=d=>d*Math.PI/180;
+// points along arc (math coords, degrees, counter-clockwise if a1>a0)
+function arcPts(V,cx,cy,r,a0,a1){const n=Math.max(8,Math.ceil(Math.abs(a1-a0)/3));const p=[];for(let i=0;i<=n;i++){const a=rad(a0+(a1-a0)*i/n);p.push([V.X(cx+r*Math.cos(a)),V.Y(cy+r*Math.sin(a))]);}return p;}
+function d(pts,move){return pts.map((q,i)=>((i===0&&move)?'M':'L')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' ');}
+function arcD(V,cx,cy,r,a0,a1,move){return d(arcPts(V,cx,cy,r,a0,a1),move);}
+function P(V,x,y){return V.X(x).toFixed(1)+' '+V.Y(y).toFixed(1);}
+function text(svg,V,x,y,t,cls,dx,dy){return mk(svg,'text',{x:V.X(x)+(dx||0),y:V.Y(y)+(dy||0),class:cls||'lb','text-anchor':'middle','dominant-baseline':'middle'},t);}
+
+/* ---------- 410 ---------- */
+const s410=document.getElementById('f410');const V=view(127.5,125,7);
+const h=15*Math.sqrt(3)/2;
+const notes=[
+ '<b>Рисунок.</b> Два круга радиуса 15. Каждый проходит через центр другого. Сплошная линия — граница, которую надо найти. Пунктир не считаем.',
+ '<b>Шаг 1.</b> Соединим центры O, O′ и точки пересечения A, B. Все синие отрезки — радиусы, значит каждый = 15. △AOO′ и △BOO′ — <span class="kr">정삼각형</span>, все углы по 60°.',
+ '<b>Шаг 2.</b> ∠AOB = 60° + 60° = <b>120°</b>. Это угол пунктирной (внутренней) дуги круга O.',
+ '<b>Шаг 3.</b> Сплошная дуга круга O: 360° − 120° = <b>240°</b>, то есть <span class="fr"><span>2</span><span>3</span></span> окружности. Длина: 2π × 15 × <span class="fr"><span>240</span><span>360</span></span> = 20π. У круга O′ — так же.',
+ '<b>Ответ.</b> 20π + 20π = <b>40π</b> → <b>②</b>.',
+ '<b>Площадь фигуры</b> = 2 синих <span class="kr">부채꼴</span> по 240° + оранжевый <span class="kr">마름모</span>. Секторы: 2 × π·15² × <span class="fr"><span>2</span><span>3</span></span> = 300π. Ромб = 2 <span class="kr">정삼각형</span> (это уже 중3).'
+];
+let st=0;
+function draw410(){
+  s410.innerHTML='';
+  if(st===5){
+    mk(s410,'path',{d:'M'+P(V,0,0)+' '+arcD(V,0,0,15,60,300,false)+' Z',class:'secA'});
+    mk(s410,'path',{d:'M'+P(V,15,0)+' '+arcD(V,15,0,15,120,-120,false)+' Z',class:'secA'});
+    mk(s410,'path',{d:'M'+P(V,0,0)+' L'+P(V,7.5,h)+' L'+P(V,15,0)+' L'+P(V,7.5,-h)+' Z',class:'rh'});
+  }
+  if(st>=1&&st<=4){
+    mk(s410,'path',{d:'M'+P(V,0,0)+' L'+P(V,7.5,h)+' L'+P(V,15,0)+' L'+P(V,7.5,-h)+' Z',class:'tri'});
+  }
+  // dashed inner arcs
+  mk(s410,'path',{d:arcD(V,0,0,15,-60,60,true),class:'dash'});
+  mk(s410,'path',{d:arcD(V,15,0,15,120,240,true),class:'dash'});
+  // solid outer arcs
+  mk(s410,'path',{d:arcD(V,0,0,15,60,300,true),class:st>=3&&st<=4?'hl':'solid'});
+  mk(s410,'path',{d:arcD(V,15,0,15,120,-120,true),class:st>=3&&st<=4?'hl':'solid'});
+  if(st>=1&&st<=4){
+    [[0,0,15,0],[0,0,7.5,h],[15,0,7.5,h],[0,0,7.5,-h],[15,0,7.5,-h]].forEach(s=>mk(s410,'line',{x1:V.X(s[0]),y1:V.Y(s[1]),x2:V.X(s[2]),y2:V.Y(s[3]),class:'seg'}));
+    text(s410,V,7.5,0,'15','lb b',0,-9);
+    text(s410,V,3.75,h/2,'15','lb b',-10,-4);
+    text(s410,V,11.25,h/2,'15','lb b',10,-4);
+  }
+  if(st===1){text(s410,V,0,0,'60°','lb c',30,-12);text(s410,V,0,0,'60°','lb c',30,13);}
+  if(st>=2&&st<=4){
+    mk(s410,'path',{d:arcD(V,0,0,3,-60,60,true),class:'ang'});
+    text(s410,V,0,0,'120°','lb c',36,16);
+  }
+  if(st>=3&&st<=4){
+    mk(s410,'path',{d:arcD(V,0,0,2.4,60,300,true),class:'ang'});
+    text(s410,V,0,0,'240°','lb c',-42,-14);
+    text(s410,V,-13,13,'20π','lb c');
+    text(s410,V,28,13,'20π','lb c');
+  }
+  if(st===5){text(s410,V,-6,0,'240°','lb b');text(s410,V,21,0,'240°','lb b');}
+  // points
+  [[0,0,'O',-12,12],[15,0,'O′',14,12],[7.5,h,'A',0,-12],[7.5,-h,'B',0,14]].forEach(q=>{mk(s410,'circle',{cx:V.X(q[0]),cy:V.Y(q[1]),r:3,class:'dot'});if(st>0)text(s410,V,q[0],q[1],q[2],'lb',q[3],q[4]);});
+  document.getElementById('n410').innerHTML=notes[st];
+  document.querySelectorAll('#s410 button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.s===st)));
+}
+document.querySelectorAll('#s410 button').forEach(b=>b.addEventListener('click',()=>{st=+b.dataset.s;draw410();}));
+document.getElementById('next410').addEventListener('click',()=>{st=Math.min(5,st+1);draw410();});
+document.getElementById('prev410').addEventListener('click',()=>{st=Math.max(0,st-1);draw410();});
+draw410();
+
+/* ---------- sector lab ---------- */
+const ssec=document.getElementById('fsec');const rx=document.getElementById('rngX'),rr=document.getElementById('rngR');
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a||1;}
+function piFrac(n,dn){const g=gcd(n,dn);n/=g;dn/=g;if(dn===1)return (n===1?'':n)+'π';return '<span class="fr"><span>'+n+'</span><span>'+dn+'</span></span>π';}
+function drawSec(){
+  const x=+rx.value,r=+rr.value;const W=view(150,125,7);
+  ssec.innerHTML='';
+  mk(ssec,'circle',{cx:150,cy:125,r:r*7,class:'dash'});
+  if(x>=360){mk(ssec,'circle',{cx:150,cy:125,r:r*7,class:'secA'});mk(ssec,'circle',{cx:150,cy:125,r:r*7,class:'hl'});}
+  else{
+    mk(ssec,'path',{d:'M'+P(W,0,0)+' '+arcD(W,0,0,r,0,x,false)+' Z',class:'secA'});
+    mk(ssec,'path',{d:arcD(W,0,0,r,0,x,true),class:'hl'});
+    mk(ssec,'path',{d:'M'+P(W,r*Math.cos(rad(x)),r*Math.sin(rad(x)))+' L'+P(W,0,0)+' L'+P(W,r,0),class:'plain'});
+    const ar=Math.min(2.2,r*0.35);
+    mk(ssec,'path',{d:arcD(W,0,0,ar,0,x,true),class:'ang'});
+  }
+  const am=rad(x/2);const lr=Math.max(r*0.5,3.2);
+  mk(ssec,'text',{x:W.X(lr*Math.cos(am)),y:W.Y(lr*Math.sin(am)),class:'lb c','text-anchor':'middle','dominant-baseline':'middle'},x+'°');
+  mk(ssec,'circle',{cx:150,cy:125,r:3,class:'dot'});
+  document.getElementById('vx').textContent=x+'°';document.getElementById('vr').textContent=r;
+  const g=gcd(x,360);
+  document.getElementById('secOut').innerHTML=
+   '<span>Доля круга: <span class="fr"><span>'+x+'</span><span>360</span></span> = '+(x/g===360/g?'1':'<span class="fr"><span>'+x/g+'</span><span>'+360/g+'</span></span>')+'</span>'+
+   '<span><b>호</b> <span class="m">l</span> = 2π·'+r+' × <span class="fr"><span>'+x+'</span><span>360</span></span> = <b>'+piFrac(r*x,180)+'</b></span>'+
+   '<span><b>넓이</b> <span class="m">S</span> = π·'+r+'² × <span class="fr"><span>'+x+'</span><span>360</span></span> = <b>'+piFrac(r*r*x,360)+'</b></span>'+
+   '<span class="muted">둘레 сектора = '+(x>=360?piFrac(r*x,180)+' (целый круг)':piFrac(r*x,180)+' + '+2*r)+'</span>';
+}
+rx.addEventListener('input',drawSec);rr.addEventListener('input',drawSec);
+document.getElementById('pre410').addEventListener('click',()=>{rx.value=240;rr.value=15;drawSec();});
+document.getElementById('preHalf').addEventListener('click',()=>{rx.value=180;drawSec();});
+document.getElementById('preQ').addEventListener('click',()=>{rx.value=90;drawSec();});
+drawSec();
+
+/* ---------- 448 ---------- */
+(function(){const s=document.getElementById('f448');const W=view(150,100,11.5);
+ mk(s,'circle',{cx:150,cy:100,r:7.5*11.5,class:'plain'});
+ const dd='M'+P(W,-7.5,0)+' '+arcD(W,-2.5,0,5,180,0,false)+' '+arcD(W,5,0,2.5,180,360,false)+' '+arcD(W,2.5,0,5,0,-180,false)+' '+arcD(W,-5,0,2.5,0,180,false)+' Z';
+ mk(s,'path',{d:dd,class:'shade'});
+ mk(s,'line',{x1:W.X(-7.5),y1:100,x2:W.X(7.5),y2:100,class:'dash'});
+ [[-7.5,'A',-12,0],[-2.5,'B',-9,-12],[2.5,'C',9,12],[7.5,'D',12,0]].forEach(q=>{mk(s,'circle',{cx:W.X(q[0]),cy:100,r:2.6,class:'dot'});text(s,W,q[0],0,q[1],'lb',q[2],q[3]);});
+})();
+
+/* ---------- 453 ---------- */
+(function(){const s=document.getElementById('f453');const W=view(90,85,9);
+ function stad(r){return 'M'+P(W,0,r)+' L'+P(W,15,r)+' '+arcD(W,15,0,r,90,-90,false)+' L'+P(W,0,-r)+' '+arcD(W,0,0,r,270,90,false)+' Z';}
+ mk(s,'path',{d:stad(5)+' '+stad(3),class:'shade','fill-rule':'evenodd'});
+ mk(s,'line',{x1:W.X(0),y1:W.Y(5),x2:W.X(0),y2:W.Y(-5),class:'dash'});
+ mk(s,'line',{x1:W.X(15),y1:W.Y(5),x2:W.X(15),y2:W.Y(-5),class:'dash'});
+ mk(s,'line',{x1:W.X(0),y1:W.Y(0),x2:W.X(15),y2:W.Y(0),class:'dash'});
+ text(s,W,7.5,0,'15 m','lb',0,-10);
+ text(s,W,15,0,'6 m','lb',-20,8);
+ text(s,W,15,4,'2 m','lb',-20,0);
+ text(s,W,15,-4,'2 m','lb',-20,0);
+})();
+
+/* ---------- 458 ---------- */
+(function(){const s=document.getElementById('f458');const W=view(40,180,18);
+ const A=[144/13,60/13],B=[0,0],C=[13,0];
+ const th=Math.atan2(A[1],A[0])*180/Math.PI;const ps=Math.atan2(C[1]-A[1],C[0]-A[0])*180/Math.PI;
+ const mAB=[A[0]/2,A[1]/2],mAC=[(A[0]+C[0])/2,(A[1]+C[1])/2];
+ mk(s,'path',{d:arcD(W,mAB[0],mAB[1],6,th,th+180,true)+' Z',class:'shade',stroke:'none'});
+ mk(s,'path',{d:arcD(W,mAC[0],mAC[1],2.5,ps,ps+180,true)+' Z',class:'shade',stroke:'none'});
+ mk(s,'path',{d:arcD(W,6.5,0,6.5,0,180,true)+' Z',class:'bg'});
+ mk(s,'path',{d:arcD(W,mAB[0],mAB[1],6,th,th+180,true),class:'plain'});
+ mk(s,'path',{d:arcD(W,mAC[0],mAC[1],2.5,ps,ps+180,true),class:'plain'});
+ mk(s,'path',{d:arcD(W,6.5,0,6.5,0,180,true),class:'plain'});
+ mk(s,'path',{d:'M'+P(W,0,0)+' L'+P(W,A[0],A[1])+' L'+P(W,13,0)+' Z',class:'plain'});
+ text(s,W,0,0,'B','lb',-10,8);text(s,W,13,0,'C','lb',10,8);text(s,W,A[0],A[1],'A','lb',6,-12);
+ text(s,W,6.5,0,'13 cm','lb',0,13);text(s,W,mAB[0],mAB[1],'12 cm','lb',4,-10);text(s,W,mAC[0],mAC[1],'5 cm','lb',-16,4);
+})();
+})();
+</script>
